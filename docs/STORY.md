@@ -4,7 +4,7 @@ This is the story bible. It gives away everything. The words the game shows are 
 
 ## In one breath
 
-Wren Calder runs a lost property office. One Tuesday a box is handed in, and the four-thousand-year-old tag inside says **YOU HID IT WELL**, in Wren's own handwriting. So Wren lies down on a hypnotist's sofa and goes back to find out what they hid, who from, and whether it should ever have been hidden at all.
+Wren Calder runs a lost property office. One Tuesday a box is handed in, and the four-thousand-year-old tag inside says **YOU HID IT WELL**, in her own handwriting. So Wren lies down on a hypnotist's sofa and goes back to find out what she hid, who from, and whether it should ever have been hidden at all.
 
 ## Where it comes from
 
@@ -30,7 +30,7 @@ The secret is a lullaby. The keepers split it into three lines and hid one in ea
 
 ### Now
 
-**Wren Calder**, 34, lost property clerk at Marrow Street Station. Dry, exact, kind when nobody is looking. Has spent eleven years giving people back their umbrellas, and owns nothing they'd miss. Hums four notes when nervous and doesn't know where they came from. Yellow raincoat.
+**Wren Calder**, 34, lost property clerk at Marrow Street Station. Dry, exact, kind when nobody is looking. Has spent eleven years giving people back their umbrellas, and owns nothing she'd miss. Hums four notes when nervous and doesn't know where they came from. Yellow raincoat.
 
 **Ambrose Teague**, 71. Mended radios for forty years, and now puts people under and records it on tape. Gentle, precise, over-generous with biscuits. Counts his clients down from ten. There isn't a match in his house. He has a mark round his left wrist like an old burn, and has had it since he was born.
 
