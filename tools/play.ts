@@ -98,6 +98,34 @@ for (const [i, spot] of (life.last?.hides ?? []).entries()) {
   });
 }
 
+const asking = life.beats.find((b) => b.choose && b.aside);
+if (asking) {
+  const at = life.people.find((p) => p.id === asking.at)!.at.day!;
+  const facts = [...known.filter((x) => !x.startsWith(`${id}:`)), ...full(asking.needs)];
+  // Whoever leaves while a question is on the screen is asked again.
+  parts.push({
+    name: "left-asking", hour: 0, facts,
+    steps: (shot) => [
+      ...stand(beside(at[0], at[1], 1.9)), "press enter", "until view.play.mPanel.picked == 0 40s", "set view.pilot false", "wait 500ms", "press back", "wait 300ms", shot("back"),
+      "relaunch", `expect storage /^(?!.*${id}:${asking.gives![0]}\\b)/`,
+    ],
+  });
+  // A finger picks an answer, where no zone for walking may swallow it.
+  parts.push({
+    name: "touch", hour: 0, facts,
+    steps: (shot) => [
+      ...stand(beside(at[0], at[1], 1.9)), "press enter", "until view.play.mPanel.picked == 0 40s", "set view.pilot false", "wait 700ms", shot("asked"),
+      "tap 233 390", "wait 900ms", shot("tapped"), "set view.pilot true", ...quiet, `expect storage /${id}:${asking.gives![0]}/`,
+    ],
+  });
+}
+if (life.last?.mercy) {
+  parts.push({
+    name: "mercy", hour: 3, facts: [...new Set([...known, `${id}:cure`])],
+    steps: (shot) => ["tap 233 20", "wait 700ms", "press enter", "wait 300ms", ...shut, "until view.play.mCount.mSpared == true 100s", "wait 300ms", shot("spared"), "wait 12s", shot("later"), "expect view.play.mCount.mAt == 8"],
+  });
+}
+
 const mj = (process.env.MJ ?? "mj").split(" ");
 const only = flag("--only", "");
 const todo = parts.map((p, i) => ({ ...p, tag: `${String(i + 1).padStart(2, "0")}-${p.name}` })).filter((p) => p.tag.includes(only));

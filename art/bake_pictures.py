@@ -83,6 +83,27 @@ def stars(folder):
     save_paint(folder / "deep-top.png", np.clip(top * 1.2, 0, 1), (top.max(-1) > 0.35).astype(float), 60)
 
 
+def aurora(folder):
+    """Two curtains of light on black, to be added to a sky. The right edge joins the left."""
+    wide, high = 480, 132
+    x = np.arange(wide) / wide * 2 * math.pi
+    row = np.arange(high)[:, None]
+    out = np.zeros((high, wide, 3))
+    rng = np.random.default_rng(5)
+    for turn, hem, part in ((0.0, 100, 1.0), (2.3, 82, 0.55)):
+        hem = hem + 13 * np.sin(2 * x + turn) + 7 * np.sin(5 * x + 1 + turn)
+        folds = 0.5 + 0.3 * np.sin(3 * x + turn) + 0.2 * np.sin(8 * x + 4 * np.sin(x))
+        streaks = sum(np.sin(k * x + rng.uniform(0, 6.3)) for k in range(24, 90, 6)) / 11
+        level = np.clip(folds + 0.55 * streaks, 0.05, 1.1) * part
+        tall = 58 + 22 * np.sin(4 * x + 2 + turn)
+        up = (hem - row) / tall
+        body = np.where(up >= 0, np.exp(-2.6 * up) * np.clip(1.25 - up, 0, 1), np.exp(-((up * tall / 5) ** 2)))
+        mix = np.clip(up, 0, 1)[..., None]
+        out += (level * body)[..., None] * ((1 - mix) * np.array([0.16, 0.92, 0.62]) + mix * np.array([0.52, 0.22, 0.86]))
+    out *= np.clip(row / 14, 0, 1)[..., None]
+    save_paint(folder / "aurora.png", np.clip(out * 0.95, 0, 1), np.ones((high, wide)), 250)
+
+
 def dots(picture, rng, count, bright, size):
     y, x = np.mgrid[0:TILE, 0:TILE]
     for _ in range(count):
@@ -111,10 +132,11 @@ def main():
     people, scenes = faces(folder), plates(folder)
     sea(folder)
     stars(folder)
+    aurora(folder)
     icon(T.ROOT / "resources" / "icon")
     lines = [f'    <bitmap id="Face{n.capitalize()}" filename="face-{n}.png" automaticPalette="true" dithering="none"/>' for n in people]
     lines += [f'    <bitmap id="Plate{n.capitalize()}" filename="plate-{n}.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>' for n in scenes]
-    lines += [f'    <bitmap id="{i}" filename="{f}.png" automaticPalette="true" dithering="none"/>' for i, f in (("Sea", "sea"), ("SeaTop", "sea-top"), ("Deep", "deep"), ("DeepTop", "deep-top"))]
+    lines += [f'    <bitmap id="{i}" filename="{f}.png" automaticPalette="true" dithering="none"/>' for i, f in (("Sea", "sea"), ("SeaTop", "sea-top"), ("Deep", "deep"), ("DeepTop", "deep-top"), ("Aurora", "aurora"))]
     (folder / "pictures.xml").write_text("<drawables>\n" + "\n".join(lines) + "\n</drawables>\n")
     pick = lambda what, names: "\n".join(f'    if (name.equals("{n}")) {{ return Rez.Drawables.{what}{n.capitalize()}; }}' for n in names[1:]) + f"\n    return Rez.Drawables.{what}{names[0].capitalize()};"
     (T.ROOT / "source" / "baked" / "Pictures.mc").write_text(f"""// Written by art/bake_pictures.py.

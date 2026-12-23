@@ -37,7 +37,7 @@ export const house: Life = {
     { needs: ["khay"], text: "WHEN DOES IT POINT?" },
     { needs: ["khay", "geese"], text: "FOLLOW THE SHADOW" },
     { needs: ["whistle"], text: "WHO CAN UNSTOP IT?" },
-    { needs: ["line"], text: "WHO IS IN THE HOUSE TONIGHT?" },
+    { needs: ["line"], text: "WHO CAME AT DUSK?" },
     { needs: ["line", "burns"], text: "TELL IPUT" },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
   ],

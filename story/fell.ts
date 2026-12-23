@@ -54,6 +54,17 @@ export const fell: Life = {
     { at: "stones", say: [["nan", "Nine. There's a gap on the north side, like a missing tooth."]] },
 
     {
+      at: "wat", needs: ["line", "ellen"], hours: ["night"], without: ["ready", "up"], gives: ["ready", "up"],
+      say: [
+        ["wat", "Yan. Tan. Tethera. Methera. Pimp. Get in, tha daft beggars."],
+        ["wat", "They're coming up the lane with torches, lass. Whole village. Half of 'em tha delivered."],
+        ["nan", "He's counting down, the man in front. Do you never count down?"],
+        ["wat", "Why'd you count down? You'd run out."],
+        ["wat", "Whatever tha's got there, put it somewhere. I'd say run, but tha won't."],
+        ["nan", "In these boots?"],
+      ],
+    },
+    {
       at: "wat", needs: ["line", "ellen"], hours: ["night"], without: ["ready"], gives: ["ready"],
       say: [
         ["wat", "They're coming up the lane with torches, lass. Whole village. Half of 'em tha delivered."],
@@ -204,6 +215,7 @@ export const fell: Life = {
       { id: "step", label: "UNDER THE DOORSTEP", x: 8.6, y: 1.4, z: 0, say: "Under my own doorstep. Everyone's been over it. Nobody's looked down." },
       { id: "snowman", label: "IN THE SNOWMAN", x: 4.6, y: -11.4, z: 0, say: "In the snowman. I know. I know. But look at him." },
     ],
+    mercy: { at: 8, call: "...Willow. HIDE THE BELL." },
     burner: { model: "crale", face: "crale", from: [2.4, -9.0, 330], calls: ["Stand back, good people. TEN.", "NINE.", "EIGHT.", "SEVEN.", "SIX.", "FIVE.", "FOUR.", "THREE.", "TWO.", "ONE."] },
     fires: [[-2.6, -3.2, 1.2], [4.2, -1.8, 1.2], [-5.4, 0.6, 1.1], [6.4, -5.4, 1.1], [-3.8, -9.6, 1.2], [5.2, 8.6, 1.1], [-6.0, 7.0, 1.0]],
   },
@@ -218,6 +230,7 @@ export const fell: Life = {
   after: [
     { picture: "snow", when: "cure", say: [["", "He got to three."], ["", "Then he put his torch down in the snow, and said, 'Willow', and walked home."], ["", "It was eleven miles. He never burned anybody again. Nobody knew what to do, so they went to bed."]] },
     { picture: "fire", when: "!cure", say: [["", "He got to one."], ["nan", "It was all right. It was quick, and it was snowing. I was thinking about willow bark."], ["nan", "I was thinking, I should have told him. It wasn't even mine."]] },
+    { picture: "snow", when: "taught", hum: [2], say: [["", "Down the lane, Tamsin was singing the baby to sleep. She did the end the way you showed her. Slower."]] },
     { picture: "reel", say: [
       ["teague", "All right, Wren. Come away from there. I'll count you further down. Ten. Nine."],
       ["teague", "Eight. Seven. Six."],

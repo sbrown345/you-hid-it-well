@@ -107,6 +107,8 @@ export interface Life {
   goals: { needs: string[]; text: string }[];
   /** How it ends. The Place Between has no last hour. */
   last?: {
+    /** Where the count stops, by index, and what is said there, if the player gave away the cure. */
+    mercy?: { at: number; call: string };
     /** The fact that opens it. */
     ready: string;
     thing: string;

@@ -29,11 +29,15 @@ class Count {
     private var mSaid as String?;
     private var mHotMs as Number = 0;
     private var mStopped as Boolean = false;
+    // What he says instead of the rest of the count, and at which number, if he was told what he needed to know.
+    private var mMercy as Dictionary?;
+    private var mSpared as Boolean = false;
     private var mNumeral as Picture?;
     private var mNumeralAt as Number = -1;
 
-    function initialize(last as Dictionary, cast as Cast, world as World, fx as Fx, sound as Sound) {
+    function initialize(last as Dictionary, cast as Cast, world as World, fx as Fx, sound as Sound, spared as Boolean) {
         mCast = cast;
+        mMercy = spared ? last["mercy"] as Dictionary? : null;
         mWorld = world;
         mFx = fx;
         mSound = sound;
@@ -111,12 +115,19 @@ class Count {
             }
         }
         go(ms);
-        if (mStopped) { return; }
+        if (mStopped || mSpared) { return; }
         mMs += ms;
         if (mMs < CALL_MS) { return; }
         mMs = 0;
         mAt++;
         if (mAt >= mCalls.size()) { return; }
+        var mercy = mMercy;
+        if (mercy != null && mAt == mercy["at"] as Number) {
+            mSpared = true;
+            mBurner.pose = 0;
+            mSaid = mercy["call"] as String;
+            return;
+        }
         mSaid = mCalls[mAt];
         mSound.play(SOUND_TICK);
         mFx.shake = 2.0 + mAt * 0.7;
@@ -127,6 +138,7 @@ class Count {
     private function go(ms as Number) as Void {
         var next = mLit.size();
         mBurner.advance(ms);
+        if (mSpared) { return; }
         if (next >= mFires.size() || next >= mAt) {
             mBurner.pose = BURNER_HOLD;
             return;
@@ -160,7 +172,7 @@ class Count {
 
     // The number hangs in the sky for a moment.
     function draw(dc as Graphics.Dc, eye as Eye, width as Number) as Void {
-        if (mAt < 0 || mAt >= NUMBERS.size() || mMs > NUMERAL_MS || mStopped) { return; }
+        if (mAt < 0 || mAt >= NUMBERS.size() || mMs > NUMERAL_MS || mStopped || mSpared) { return; }
         if (mNumeral == null || mNumeralAt != mAt) {
             mNumeralAt = mAt;
             var high = Graphics.getFontHeight(Graphics.FONT_NUMBER_THAI_HOT);

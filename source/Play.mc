@@ -80,6 +80,8 @@ class Play {
     // What still has to happen of what the player set off, first to last.
     private var mSteps as Array<Array> = [] as Array<Array>;
     private var mChoices as Array<Dictionary> = [] as Array<Dictionary>;
+    // What is known once any of them is made.
+    private var mChoiceGives as Array<String> = [] as Array<String>;
     private var mNear as Number = -1;
     private var mNearLabel as String = "";
     private var mLeaving as Number = 0;
@@ -444,16 +446,19 @@ class Play {
         }
         var to = spotAt(spot) as Array<Float>;
         w.hero.lookAt(to[0], to[1]);
-        if (mIndex == BETWEEN && spot >= mPeople.size() && mStory.knows(mId, "asked") && (beat["gives"] as Array).size() == 0) { mMisses++; }
+        if (mIndex == BETWEEN && spot >= mPeople.size() && mStory.knows(mId, "asked") && (beat["gives"] as Array).size() == 0) {
+            mMisses++;
+            if (mMisses == MISSES) { hint(); }
+        }
         mSteps = [[:say, beat["say"]]] as Array<Array>;
         var act = beat["act"] as String?;
         if (act != null) {
             mSteps.add([act.equals("learn") ? :learn : act.equals("song") ? :song : :countUp]);
             mSteps.add([:say, beat["then"]]);
         }
-        mSteps.add([:give, beat["gives"]]);
         var choose = beat["choose"];
-        if (choose != null) { mSteps.add([:choose, choose]); }
+        // Leaving in the middle of a choice must not count as having made it.
+        mSteps.add(choose == null ? [:give, beat["gives"]] : [:choose, choose, beat["gives"]]);
         start();
     }
 
@@ -477,7 +482,7 @@ class Play {
         var steps = [] as Array<Array>;
         if (choice["tune"] as Boolean) { steps.add([:recall]); }
         steps.add([:say, choice["say"]]);
-        steps.add([:give, choice["gives"]]);
+        steps.add([:give, ([] as Array<String>).addAll(mChoiceGives).addAll(choice["gives"] as Array<String>)]);
         var ends = choice["ends"] as String;
         if (ends.length() > 0) { steps.add([:end, ends.equals("keep") ? STAGE_KEEP : STAGE_GIVE]); }
         mSteps = steps.addAll(mSteps);
@@ -506,6 +511,7 @@ class Play {
                 return;
             } else if (what == :choose) {
                 mChoices = step[1] as Array<Dictionary>;
+                mChoiceGives = step[2] as Array<String>;
                 var texts = [] as Array<String>;
                 for (var i = 0; i < mChoices.size(); i++) { texts.add(mChoices[i]["text"] as String); }
                 mPanel = new Choose(mWidth, texts);
@@ -532,6 +538,7 @@ class Play {
         mSound.play(SOUND_LEARN);
         buzz(40, 60);
         mFx.celebrate();
+        mMisses = 0;
         hint();
     }
 
@@ -543,7 +550,7 @@ class Play {
     // ---- The last hour
 
     private function begin() as Void {
-        var count = new Count(mLife["last"] as Dictionary, mCast, world, mFx, mSound);
+        var count = new Count(mLife["last"] as Dictionary, mCast, world, mFx, mSound, mStory.knows(mId, "cure"));
         mCount = count;
         mCall = "HIDE IT";
         world.town.actors.addAll(count.actors());
@@ -767,11 +774,11 @@ class Play {
         } else if (mToastMs > 0) {
             mToast.draw(dc, ms);
         } else if (dawn == null && mShut == 0) {
-            var say = mLeaving > 0 ? "AGAIN TO LEAVE" : inReach(w) ? mNearLabel : count == null ? goal() : mCall;
             if (inReach(w) && mLeaving == 0) { button(dc, mWidth - 66); }
-            mGoal.draw(dc, say);
+            if (mLeaving == 0) { mGoal.draw(dc, inReach(w) ? mNearLabel : count == null ? goal() : mCall); }
         }
         if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
+        if (mLeaving > 0 && mShut == 0) { mGoal.draw(dc, "AGAIN TO LEAVE"); }
     }
 
     private function button(dc as Graphics.Dc, y as Number) as Void {

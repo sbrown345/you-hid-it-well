@@ -32,6 +32,10 @@ for (const life of LIVES) {
   });
 }
 
+test("what there is to do fits along the rim", () => {
+  for (const { text } of LIVES.flatMap((l) => l.goals)) expect(text.length, text).toBeLessThanOrEqual(25);
+});
+
 test("what is said fits on the watch", () => {
   const plates = [...opening, ...keep, ...give, ...LIVES.flatMap((l) => [l.feet, ...l.after])];
   const beats = LIVES.flatMap((l) => l.beats);

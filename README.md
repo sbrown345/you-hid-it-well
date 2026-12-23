@@ -50,7 +50,7 @@ bun tools/play.ts school                         # plays every step of a life: s
 
 `mj` needs a version from 21 December 2026 or later. Earlier ones misread wide JPEGs.
 
-**It hasn't run on a watch yet.** `mj` predicts 10 to 16 frames a second while walking in the three lives, 8 to 10 in the Place Between, and 5 or 6 for the ten seconds or so of the sunrise (debug build, timings from firmware 8.26). Pictures lock 6.2 of the watch's 8 MB for graphics.
+**It hasn't run on a watch yet.** `mj` predicts 10 to 16 frames a second while walking in the three lives, 7 to 10 in the Place Between, and 5 or 6 for the ten seconds or so of the sunrise (debug build, timings from firmware 8.26). Pictures take at most 6.7 of the 8 MB the watch has for graphics.
 
 ## How it works
 

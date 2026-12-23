@@ -117,6 +117,8 @@ export const between: Life = {
     { at: "senbi", needs: ["house:taught"], say: [["senbi", "Meret taught the geese. Then she taught the river. My knees, by the way, are magnificent again."]] },
     { at: "senbi", say: [["senbi", "I never told Meret. But Hori did sixty whistles by the Thursday. Thank goodness for bad people."]] },
     { at: "nan", needs: ["sung"], say: [["nan", "So it was bedtime all along. I'll be having words with my mother."]] },
+    { at: "nan", needs: ["fell:cure", "fell:taught"], say: [["nan", "He planted willows, after. All down the lane, for anybody."], ["nan", "And Tamsin sings under them. Vicar's lass, and she does the end better than me."]] },
+    { at: "nan", needs: ["fell:taught"], say: [["nan", "Tamsin had it off me in one go. She'd had it off her mam already. I felt a right lemon."]] },
     { at: "nan", needs: ["fell:cure"], say: [["nan", "He planted willows, after. All down the lane, for anybody. I'd have liked to see that."]] },
     { at: "nan", say: [["nan", "Willow bark. It would have cost me nothing. That's the only one I think about."]] },
 
@@ -132,7 +134,7 @@ export const between: Life = {
           ["", "NOTHING IS LOST UNTIL IT IS KEPT. SO GIVE IT AWAY."],
           ["senbi", "Oh, no."],
           ["nan", "We read it wrong."],
-          ["sael", "We each had a bit. We each thought it was the whole thing."],
+          ["sael", "We knew there were three lines. We never once thought to sing them together."],
           ["wren", "It isn't a secret at all. It's an instruction. It's telling us not to do... all of this."],
           ["cat", "It's a lullaby. A woman made it up for a baby who wouldn't go to sleep."],
           ["wren", "Ammu."],

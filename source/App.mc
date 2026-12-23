@@ -57,6 +57,11 @@ class GameView extends WatchUi.View {
     private var mWidth as Number = 0;
     private var mHeight as Number = 0;
     private var mShown as Boolean = false;
+    // Never drawn. They are the only thing that hears a finger land and lift, but where one is no tap is heard, so they
+    // are only there to walk by.
+    private var mZones as Array<WatchUi.Drawable> = [] as Array<WatchUi.Drawable>;
+    private var mWalking as Boolean = false;
+    private var mOpening as Boolean = false;
     private var mCovered as Timer.Timer = new Timer.Timer();
     private var mRetryAt as Number = 0;
     private var mLast as Number = 0;
@@ -70,8 +75,7 @@ class GameView extends WatchUi.View {
     function onLayout(dc as Graphics.Dc) as Void {
         mWidth = dc.getWidth();
         mHeight = dc.getHeight();
-        // Never drawn. They are the only thing that hears a finger land and lift.
-        setLayout(zones(mWidth, mHeight));
+        mZones = zones(mWidth, mHeight);
     }
 
     private function zones(width as Number, height as Number) as Array<WatchUi.Drawable> {
@@ -144,7 +148,19 @@ class GameView extends WatchUi.View {
             $.fly(self, ms);
             log(now);
         }
+        var p = play;
+        var walking = p != null && p.walk != null && plates == null && !p.covered();
+        if (walking != mWalking) {
+            mWalking = walking;
+            if (p != null && p.walk != null) { (p.walk as Walk).letGo(); }
+            setLayout(walking ? mZones : [] as Array<WatchUi.Drawable>);
+        }
         WatchUi.requestUpdate();
+    }
+
+    // Goes on from the title at the next frame, where running out of memory is survived.
+    function begin() as Void {
+        mOpening = true;
     }
 
     private function frame(dc as Graphics.Dc, ms as Number) as Void {
@@ -157,6 +173,10 @@ class GameView extends WatchUi.View {
         if (mSound == null) {
             mSound = new Sound();
             mFrame = WatchUi.loadResource(Rez.JsonData.StoryFrame) as Dictionary;
+        }
+        if (mOpening) {
+            mOpening = false;
+            open();
         }
         if (title == null && plates == null && play == null) {
             if (System.getTimer() < mRetryAt) { return; }
@@ -213,7 +233,7 @@ class GameView extends WatchUi.View {
     }
 
     // Starts what the story's stage says.
-    function open() as Void {
+    private function open() as Void {
         title = null;
         var sound = mSound as Sound;
         var stage = story.stage;
@@ -340,7 +360,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
     private function turned(key as Number) as Boolean {
         var title = mView.title;
         if (title != null) {
-            if (title.press(key, mView.story)) { mView.open(); }
+            if (title.press(key, mView.story)) { mView.begin(); }
             return true;
         }
         var plates = mView.plates;

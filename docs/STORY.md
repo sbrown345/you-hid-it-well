@@ -121,7 +121,7 @@ When you have the line and know who is coming, the last hour opens. He counts fr
 
 | You | Then |
 | --- | --- |
-| Teach the child in a life | They got out, and taught it on. It's told at the end of that life and again in the Between |
+| Teach the child in a life | They passed it on. It's told at the end of that life and again in the Between |
 | Tell Crale the cure | He stops counting at three, puts out his torch and walks home through the snow |
 | Say nothing to him | He gets to one |
 | Hide each thing | It's where you have to look for it at the end |

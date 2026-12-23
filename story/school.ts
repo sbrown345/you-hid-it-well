@@ -16,8 +16,9 @@ export const school: Life = {
       ["sael", "Sael. I ring the bell. It's an island. It's the last day."],
       ["teague", "How do you know it's the last?"],
       ["sael", "I remember it."],
-      ["teague", "Then you can go to any hour of it. Look at the sky and close your eyes."],
-      ["teague", "People often float, too. Don't let it alarm you."],
+      ["teague", "Then you can go to any hour of it. Tap the sky, and close your eyes."],
+      ["teague", "Drag to walk and turn, or press UP. START to talk, or to jump."],
+      ["teague", "Press it again in the air, and you'll fly. People do. Don't let it alarm you."],
     ],
   },
   people: [

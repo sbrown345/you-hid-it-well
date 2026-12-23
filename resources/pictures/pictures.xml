@@ -41,4 +41,5 @@
     <bitmap id="SeaTop" filename="sea-top.png" automaticPalette="true" dithering="none"/>
     <bitmap id="Deep" filename="deep.png" automaticPalette="true" dithering="none"/>
     <bitmap id="DeepTop" filename="deep-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Aurora" filename="aurora.png" automaticPalette="true" dithering="none"/>
 </drawables>

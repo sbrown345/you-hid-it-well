@@ -17,9 +17,7 @@ const BOLT_MS = 420;
 const STAR_EVERY_MS = 9000;
 const STAR_MS = 700;
 const CURTAIN_WIDE = 480;
-const CURTAIN_HIGH = 118;
-const CURTAIN_STEP = 4;
-const CURTAIN_BANDS = 9;
+const CURTAIN_HIGH = 132;
 const BREATH_MS = 3400;
 
 // What drifts through the air at each hour of a world.
@@ -36,7 +34,7 @@ class Fx {
     private var mAirs as Array<Number>;
     private var mSuns as Array<Array<Numeric>?>;
     // Curtains of light on black, to be added to the sky. Null where there are none.
-    private var mCurtains as Picture?;
+    private var mCurtains as WatchUi.BitmapResource?;
     private var mClock as Number = 0;
     private var mWidth as Number;
     private var mWorld as String;
@@ -50,7 +48,7 @@ class Fx {
         var look = $.airOf(world);
         mAirs = look[0] as Array<Number>;
         mSuns = look[1] as Array<Array<Numeric>?>;
-        if (look[3] as Boolean) { mCurtains = curtains(); }
+        if (look[3] as Boolean) { mCurtains = WatchUi.loadResource(Rez.Drawables.Aurora) as WatchUi.BitmapResource; }
         for (var i = 0; i < GLOW_SIDES.size(); i++) {
             mGlows.add(orb(GLOW_SIDES[i], GLOW_SIDES[i], look[2] as Number));
             mFires.add(orb(GLOW_SIDES[i], GLOW_SIDES[i], FIRE_GLOW));
@@ -269,35 +267,9 @@ class Fx {
         }
     }
 
-    // Streaks that fade upwards, brightest at their lower hem.
-    private function curtains() as Picture {
-        var out = newPicture(CURTAIN_WIDE, CURTAIN_HIGH);
-        var dc = out.getDc();
-        dc.setColor(0, 0);
-        dc.clear();
-        for (var x = 0; x < CURTAIN_WIDE; x += CURTAIN_STEP) {
-            var way = x * FULL_TURN / CURTAIN_WIDE;
-            var hem = CURTAIN_HIGH - 26 + Math.sin(way * 2) * 14 + Math.sin(way * 5) * 8;
-            var level = 0.35 + 0.3 * Math.sin(way * 3 + 1) + 0.25 * Math.sin(way * 11) + 0.12 * Math.sin(way * 29);
-            if (level < 0.06) { level = 0.06; }
-            var tall = 66 + Math.sin(way * 4 + 2) * 24;
-            for (var i = 0; i < CURTAIN_BANDS; i++) {
-                var part = i.toFloat() / CURTAIN_BANDS;
-                var bright = level * (1 - part) * (1 - part) * 0.8;
-                dc.setFill(0xFF000000 | (bright * 150 * part * 2).toNumber() << 16 | (bright * 235 * (1 - part * 0.7)).toNumber() << 8 | (bright * 175).toNumber());
-                dc.fillRectangle(x, hem - (i + 1) * tall / CURTAIN_BANDS, CURTAIN_STEP, tall / CURTAIN_BANDS + 1);
-            }
-            for (var i = 1; i <= 3; i++) {
-                dc.setFill(0xFF000000 | (level * 130 / (i * i + 1)).toNumber() << 8 | (level * 90 / (i * i + 1)).toNumber());
-                dc.fillRectangle(x, hem + (i - 1) * 4, CURTAIN_STEP, 4);
-            }
-        }
-        return out;
-    }
-
     // Two sheets of it that slide over each other.
     private function aurora(dc as Graphics.Dc, eye as Eye) as Void {
-        var picture = mCurtains as Picture;
+        var picture = mCurtains as WatchUi.BitmapResource;
         dc.setBlendMode(Graphics.BLEND_MODE_ADDITIVE);
         for (var i = 0; i < 2; i++) {
             var x = (-eye.heading * FOCAL + mClock / (i == 0 ? 60.0 : -85.0) + i * 230).toNumber() % CURTAIN_WIDE;
