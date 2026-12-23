@@ -191,6 +191,11 @@ class GameView extends WatchUi.View {
         }
     }
 
+    function turnSound() as Void {
+        var sound = mSound;
+        if (sound != null) { sound.turn(); }
+    }
+
     // Opens what the story's stage says at the next frame, where running out of memory is survived and nothing holds on
     // to the life before.
     function begin() as Void {
@@ -224,7 +229,7 @@ class GameView extends WatchUi.View {
         }
         if (title == null && plates == null && play == null) {
             if (System.getTimer() < mRetryAt) { return; }
-            title = new Title(mWidth, story);
+            title = new Title(mWidth, story, mSound as Sound);
             (mSound as Sound).music(true);
         }
         var t = title;
@@ -371,16 +376,18 @@ class Title {
     private var mPick as Label;
     private var mWhere as Label;
     private var mPlace as String;
+    private var mSound as Sound;
 
-    function initialize(width as Number, story as Story) {
+    function initialize(width as Number, story as Story, sound as Sound) {
         mWidth = width;
+        mSound = sound;
         mPicture = WatchUi.loadResource($.plate("title")) as WatchUi.BitmapResource;
         mTop = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
         mLow = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
         mPick = new Label(width * 3 / 5, Graphics.FONT_XTINY, INK);
         mWhere = new Label(width * 3 / 4, Graphics.FONT_XTINY, 0xA8B0D8);
         mPlace = story.begun() ? $.chapterNames()[story.stage] : story.finished ? "Hold UP to pick a part" : "";
-        mItems = story.begun() ? ["CARRY ON", "START AGAIN"] : ["PRESS START"];
+        mItems = story.begun() ? ["CARRY ON", "START AGAIN", "SOUND"] : ["PRESS START", "SOUND"];
     }
 
     // The key that is held for the menu has already moved this on.
@@ -388,9 +395,15 @@ class Title {
         mPicked = 0;
     }
 
+    // True when the game begins.
     function press(key as Number, story as Story) as Boolean {
+        var last = mItems.size() - 1;
         if (key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN) {
-            mPicked = (mPicked + 1) % mItems.size();
+            mPicked = (mPicked + (key == WatchUi.KEY_UP ? last : 1)) % mItems.size();
+            return false;
+        }
+        if (mPicked == last) {
+            mSound.turn();
             return false;
         }
         if (mPicked == 1) { story.restart(); }
@@ -402,15 +415,17 @@ class Title {
         dc.drawBitmap((mWidth - mPicture.getWidth()) / 2, 0, mPicture);
         mTop.draw(dc, mWidth / 2, (mWidth * 0.16).toNumber(), "YOU HID");
         mLow.draw(dc, mWidth / 2, (mWidth * 0.26).toNumber(), "IT WELL");
-        if (mItems.size() > 1 || mClock / 700 % 3 != 2) { mPick.draw(dc, mWidth / 2, (mWidth * 0.88).toNumber(), mItems[mPicked]); }
-        if (mItems.size() == 1 && mPlace.length() > 0) { mWhere.draw(dc, mWidth / 2, (mWidth * 0.8).toNumber(), mPlace); }
-        if (mItems.size() > 1) {
-            mWhere.draw(dc, mWidth / 2, (mWidth * 0.8).toNumber(), mPicked == 0 ? mPlace : "From the beginning");
-            for (var i = 0; i < mItems.size(); i++) {
-                dc.setFill(i == mPicked ? 0xFFFFC94A : 0xFF6A7296);
-                dc.fillCircle(mWidth / 2 - 8 + i * 16, mWidth * 0.94, 4);
-            }
+        var many = mItems.size();
+        var onSound = mPicked == many - 1;
+        var text = onSound ? (mSound.on ? "TURN SOUND OFF" : "TURN SOUND ON") : mItems[mPicked];
+        if (many > 2 || onSound || mClock / 700 % 3 != 2) { mPick.draw(dc, mWidth / 2, (mWidth * 0.88).toNumber(), text); }
+        var about = onSound ? "" : mPicked == 0 ? mPlace : "From the beginning";
+        if (about.length() > 0) { mWhere.draw(dc, mWidth / 2, (mWidth * 0.8).toNumber(), about); }
+        for (var i = 0; i < many; i++) {
+            dc.setFill(i == mPicked ? 0xFFFFC94A : 0xFF6A7296);
+            dc.fillCircle(mWidth / 2 + (i * 2 - many + 1) * 8, mWidth * 0.94, 4);
         }
+        $.drawSpeaker(dc, mSound.on);
     }
 }
 
@@ -487,10 +502,14 @@ class GameInput extends WatchUi.BehaviorDelegate {
 
     // Zones say when a finger lands and lifts, and taps say exactly where: walking needs the first, panels the second.
     function onTap(event as WatchUi.ClickEvent) as Boolean {
+        var at = event.getCoordinates();
+        if ((mView.title != null || mView.plates != null) && $.onSpeaker(mWide, at[0], at[1])) {
+            mView.turnSound();
+            return true;
+        }
         if (turned(-1)) { return true; }
         var play = mView.play;
         if (play == null || !play.covered()) { return true; }
-        var at = event.getCoordinates();
         mView.press(-1, at[0], at[1]);
         return true;
     }

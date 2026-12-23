@@ -206,20 +206,22 @@ function live(life: Life, before: string[]): { steps: string[]; known: string[] 
 
 const steps = ["wait 3s", "press enter", "wait 300ms", "set view.pilot true", "set view.reading true"];
 let known: string[] = [];
-let stage = 0;
+// A film is worth hearing.
+const seed: { sound: true; story?: object } = { sound: true };
 for (const [i, life] of LIVES.entries()) {
   const lived = live(life, known);
   if (!only || only === life.id) steps.push(...lived.steps);
   if (only === life.id) {
-    writeFileSync(`${out}/${only}.json`, JSON.stringify({ story: { stage: 1 + 2 * i, hour: 0, finished: false, facts: known } }));
-    stage = i;
+    if (i > 0) seed.story = { stage: 1 + 2 * i, hour: 0, finished: false, facts: known };
   }
   known = lived.known;
 }
+const seedFile = `${out}/${only ?? "all"}.json`;
+writeFileSync(seedFile, JSON.stringify(seed));
 const mj = (process.env.MJ ?? "mj").split(" ");
 const log = `${out}/${only ?? "all"}.log`, line = `${out}/${only ?? "all"}.jsonl`;
 const command = film ? ["record", ".", film, steps.join("; "), "--frames", "200000", "--fps", "20"] : ["run", ".", steps.join("; ")];
-const run = Bun.spawn([...mj, ...command, ...(stage ? ["--seed", `${out}/${only}.json`] : []), "--timeline", line], { stdout: "pipe", stderr: "pipe" });
+const run = Bun.spawn([...mj, ...command, "--seed", seedFile, "--timeline", line], { stdout: "pipe", stderr: "pipe" });
 const text = (await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text()])).join("");
 writeFileSync(log, `${steps.join("\n")}\n\n${text}`);
 const code = await run.exited;

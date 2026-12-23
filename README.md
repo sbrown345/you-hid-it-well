@@ -42,11 +42,13 @@ The three places in the open air are each about 100 metres across.
 
 | | |
 | --- | --- |
-| Drag on the ground | Walk and turn |
+| Rest a finger on the ground | Walk and turn that way. Keep it still: a finger that slides slows the watch down to about 4 frames a second |
 | UP | Walk while held. Tap to keep walking, and tap again to stop. You go faster after a couple of seconds straight on |
 | DOWN | Step back |
 | START, or tap yourself | Talk, look or hide. With nobody near it leaps, and in the air it flaps |
 | Tap the sky | Close your eyes and pick another hour |
+| Tap the speaker on the title or a picture | Turn the sound on or off. It starts off, and stays as you leave it |
+| BACK, then DOWN or the speaker | The same while you walk about |
 | BACK twice | Leave. Once is enough on the title and the pictures. While you pick an hour, BACK stays at the one it is |
 | Hold UP on the title, or hold a finger there | Jump to any step of the story |
 
@@ -54,7 +56,7 @@ The touch screen has to be on: no button turns you round or changes the hour. Ev
 
 **It saves by itself**, whenever you learn something, change the hour or stand still for a moment. CARRY ON takes you back to where you stood. The last hour starts again from its beginning. A jump puts your own game aside, and **Back to my game** in the same menu brings it back.
 
-The songs are played on START, UP and DOWN, or by tapping the three rings.
+The songs are played on START, UP and DOWN, or by tapping the three rings. The rings light up too, so they can be played with the sound off.
 
 ## Build and run it
 
@@ -74,7 +76,7 @@ bun tools/film.ts                                # films the picture at the top 
 
 `mj` needs a version from 23 December 2026 or later. Earlier ones crash while the game opens, and their web pages crash when it saves.
 
-**It hasn't run on a watch yet.** `mj` predicts these speeds while walking (debug build, timings from firmware 8.26):
+**It first ran on a watch on 23 December 2026** (firmware 8.26). The ground close by went black or turned to sea there, which `mj` doesn't show. That has been worked round, but not tried on the watch yet. `mj` predicts these speeds while walking (debug build, timings from firmware 8.26):
 
 | | Frames a second |
 | --- | --- |

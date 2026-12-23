@@ -165,6 +165,7 @@ class Plates {
             countDown(dc, ms);
             return;
         }
+        $.drawSpeaker(dc, mSound.on);
         if (mOver || mMs < ALONE_MS) { return; }
         var top = (mWidth * (PLATE_TOP - 0.02)).toNumber();
         dc.setFill(0x60080A14);

@@ -1,14 +1,48 @@
 import Toybox.Application;
 import Toybox.Audio;
+import Toybox.Graphics;
 import Toybox.Lang;
 
 enum { SOUND_TICK, SOUND_HOUR, SOUND_LEARN, SOUND_ECHO, SOUND_CAT, SOUND_FIRE, SOUND_SHEEP, SOUND_GOOSE, SOUND_NOTES }
 
 const KEEP_WARM_MS = 1500;
+const SOUND_KEY = "sound";
+// The speaker's middle and the part of the screen that a tap on it may land in, in screen widths.
+const SPEAKER_Y = 0.062;
+const SPEAKER_LOW = 0.13;
+const SPEAKER_SIDE = 0.18;
+
+function onSpeaker(width as Number, x as Number, y as Number) as Boolean {
+    return y < width * SPEAKER_LOW && (x - width / 2).abs() < width * SPEAKER_SIDE;
+}
+
+function drawSpeaker(dc as Graphics.Dc, on as Boolean) as Void {
+    var x = dc.getWidth() / 2;
+    var y = (dc.getWidth() * SPEAKER_Y).toNumber();
+    dc.setAntiAlias(true);
+    dc.setFill(0xA0080A14);
+    dc.fillCircle(x, y, 23);
+    dc.setFill(on ? 0xFFFFC94A : 0xFFD8E4FF);
+    dc.fillPolygon([[x - 13, y - 4], [x - 8, y - 4], [x - 1, y - 11], [x - 1, y + 11], [x - 8, y + 4], [x - 13, y + 4]] as Array<[Numeric, Numeric]>);
+    dc.setStroke(on ? 0xFFFFC94A : 0xFFD8E4FF);
+    dc.setPenWidth(3);
+    if (on) {
+        dc.drawArc(x, y, 7, Graphics.ARC_COUNTER_CLOCKWISE, 310, 50);
+        dc.drawArc(x, y, 13, Graphics.ARC_COUNTER_CLOCKWISE, 310, 50);
+    } else {
+        dc.drawLine(x + 5, y - 5, x + 14, y + 5);
+        dc.drawLine(x + 5, y + 5, x + 14, y - 5);
+    }
+    dc.setPenWidth(1);
+    dc.setAntiAlias(false);
+}
 
 // One sound plays at a time. Playing the clip that is already playing stops it on the fenix 9 Pro
 // (profile facts.audioReplayStops), so the notes alternate between two clips each.
 class Sound {
+    // Off until the player turns it on, and then as it was left.
+    var on as Boolean = false;
+    private var mWantsMusic as Boolean = false;
     private var mClips as Array<Array<Audio.AudioResource>> = [] as Array<Array<Audio.AudioResource>>;
     private var mSilence as Audio.AudioResource?;
     private var mMusic as Audio.AudioResource?;
@@ -30,7 +64,20 @@ class Sound {
         }
         mSilence = clip(Rez.Audios.Silence);
         mWorks = true;
-        keepWarm();
+        var kept = Application.Storage.getValue(SOUND_KEY) as Boolean?;
+        on = kept != null && kept;
+        if (on) { keepWarm(); }
+    }
+
+    function turn() as Void {
+        on = !on;
+        Application.Storage.setValue(SOUND_KEY, on);
+        if (on) {
+            music(mWantsMusic);
+            if (!mWantsMusic) { play(SOUND_LEARN); }
+        } else {
+            silence();
+        }
     }
 
     private function clip(id as ResourceId) as Audio.AudioResource {
@@ -38,7 +85,7 @@ class Sound {
     }
 
     function tick(ms as Number) as Void {
-        if (!mWorks) { return; }
+        if (!mWorks || !on) { return; }
         if (mBusyMs > 0) { mBusyMs -= ms; }
         mQuietMs += ms;
         if (mQuietMs < KEEP_WARM_MS || mBusyMs > 0) { return; }
@@ -59,9 +106,10 @@ class Sound {
     }
 
     // The lullaby on a music box, over and over.
-    function music(on as Boolean) as Void {
-        if (!mWorks || on == (mMusic != null)) { return; }
-        if (on) {
+    function music(wanted as Boolean) as Void {
+        mWantsMusic = wanted;
+        if (!mWorks || !on || wanted == (mMusic != null)) { return; }
+        if (wanted) {
             mMusic = clip(Rez.Audios.Lullaby);
             start(mMusic as Audio.AudioResource);
             return;
@@ -81,7 +129,7 @@ class Sound {
     }
 
     function play(which as Number) as Void {
-        if (!mWorks) { return; }
+        if (!mWorks || !on) { return; }
         mFlip = 1 - mFlip;
         mQuietMs = 0;
         mBusyMs = 900;
@@ -95,8 +143,14 @@ class Sound {
     }
 
     function stop() as Void {
+        mWantsMusic = false;
+        if (on) { silence(); }
+    }
+
+    private function silence() as Void {
         if (!mWorks) { return; }
         mMusic = null;
+        mBusyMs = 0;
         try {
             Audio.Output.stop();
         } catch (e) {

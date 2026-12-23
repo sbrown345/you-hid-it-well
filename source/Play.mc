@@ -438,6 +438,10 @@ class Play {
             return;
         }
         if (mShut > 0) { return; }
+        if (mLeaving > 0 && key == WatchUi.KEY_DOWN) {
+            turnSound();
+            return;
+        }
         if (mPanel != null) {
             tell(key, 0, 0);
             return;
@@ -473,8 +477,16 @@ class Play {
         return mPanel != null || mPicking >= 0 || mShut > 0 || mDawn != null;
     }
 
+    // From the message that BACK brings, which stays a little longer for it.
+    private function turnSound() as Void {
+        mLeaving = LEAVE_MS;
+        mSound.turn();
+    }
+
     function tap(x as Number, y as Number) as Void {
-        if (mPicking >= 0) {
+        if (mLeaving > 0 && mShut == 0 && $.onSpeaker(mWidth, x, y)) {
+            turnSound();
+        } else if (mPicking >= 0) {
             // By touch alone, the last hour is begun on its name.
             pickHour(mPicking == LAST_HOUR && y > mWidth * 0.4 && y < mWidth * 0.75 ? 0 : 1);
         } else if (mPanel != null) {
@@ -527,6 +539,10 @@ class Play {
     // The sky was tapped: the eyes close, and open at another hour.
     function sky() as Void {
         var w = walk;
+        if (mLeaving > 0 && mShut == 0) {
+            turnSound();
+            return;
+        }
         if (w == null || mShut > 0 || mCount != null || mIndex == BETWEEN || mPanel != null) { return; }
         w.stop();
         shut(null);
@@ -939,7 +955,17 @@ class Play {
         }
         if (mIndex != BETWEEN && count == null && panel == null && dawn == null && mShut == 0) { (mGuide as Guide).mark(dc, w.eye, mWidth); }
         if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
-        if (mLeaving > 0 && mShut == 0) { mGoal.draw(dc, "SAVED. AGAIN TO LEAVE"); }
+        if (mLeaving > 0 && mShut == 0) { leaving(dc); }
+    }
+
+    private function leaving(dc as Graphics.Dc) as Void {
+        mGoal.draw(dc, "SAVED. AGAIN TO LEAVE");
+        $.drawSpeaker(dc, mSound.on);
+        var text = mSound.on ? "DOWN: SOUND OFF" : "DOWN: SOUND ON";
+        for (var i = 1; i >= 0; i--) {
+            dc.setColor(i == 1 ? INK_SHADE : INK, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(mWidth / 2 + i * 2, mWidth * 0.155 + i * 2, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     private function button(dc as Graphics.Dc, y as Number) as Void {
