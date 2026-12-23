@@ -14,8 +14,10 @@ class Sky {
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
     private var mWidth as Number;
+    private var mAway as Float;
 
-    function initialize(width as Number, height as Number, shop as Shop) {
+    function initialize(width as Number, height as Number, shop as Shop, away as Float) {
+        mAway = away;
         mShop = shop;
         mWidth = width;
         for (var i = 0; i < HALVES; i++) {
@@ -52,13 +54,13 @@ class Sky {
 
     function draw(dc as Graphics.Dc, eye as Eye) as Void {
         // A step to the side moves what is far off by an angle.
-        var way = eye.heading - (eye.x * eye.cos - eye.y * eye.sin) / FAR_AWAY;
+        var way = eye.heading - (eye.x * eye.cos - eye.y * eye.sin) / mAway;
         var scale = FOCAL / FAR_FOCAL;
         var half = FAR_WIDE / HALVES * scale;
         var left = mWidth / 2 - way * FOCAL;
         var round = half * HALVES;
         left = (left - Math.floor(left / round) * round).toFloat();
-        var top = eye.horizon - FAR_ABOVE * scale + eye.z * FOCAL / FAR_AWAY;
+        var top = eye.horizon - FAR_ABOVE * scale + eye.z * FOCAL / mAway;
         for (var k = -HALVES; k < HALVES; k++) {
             var x = left + k * half;
             if (x >= mWidth || x + half <= 0) { continue; }

@@ -5,12 +5,12 @@ import Toybox.WatchUi;
 // The mean colour of art/water.py's sea.
 const SEA_MEAN = 0x4FB4D4;
 
-// A world's numbers, its paints and its sheets of light.
-function worldKit(world as String) as Array<ResourceId or Array<ResourceId>> {
-    if (world.equals("school")) { return [Rez.JsonData.School, schoolPaints(), schoolLights()]; }
-    if (world.equals("house")) { return [Rez.JsonData.House, housePaints(), houseLights()]; }
-    if (world.equals("fell")) { return [Rez.JsonData.Fell, fellPaints(), fellLights()]; }
-    return [Rez.JsonData.Between, betweenPaints(), betweenLights()];
+// A world's numbers, its paints, its pages of light, its chunks, their heights, and what is seen from everywhere.
+function worldKit(world as String) as Array {
+    if (world.equals("school")) { return [Rez.JsonData.School, schoolPaints(), schoolLights(), schoolChunks(), schoolGrounds(), Rez.JsonData.SchoolChunks]; }
+    if (world.equals("house")) { return [Rez.JsonData.House, housePaints(), houseLights(), houseChunks(), houseGrounds(), Rez.JsonData.HouseChunks]; }
+    if (world.equals("fell")) { return [Rez.JsonData.Fell, fellPaints(), fellLights(), fellChunks(), fellGrounds(), Rez.JsonData.FellChunks]; }
+    return [Rez.JsonData.Between, betweenPaints(), betweenLights(), betweenChunks(), betweenGrounds(), Rez.JsonData.BetweenChunks];
 }
 
 // What lies under a world's floor, if it has an edge.

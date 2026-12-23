@@ -7,14 +7,31 @@ const PATCH_AHEAD = 4.0;
 // Above this the camera sees more floor than the fine patch covers.
 const PATCH_HIGHEST = 2.5;
 const NOTHING = -1;
+// The middle map is this many pieces across, and lies a little ahead of the camera.
+const WINDOW = 7;
+const WINDOW_AHEAD = 6.0;
+// It moves on when the camera is this far off its middle, in pieces.
+const WINDOW_SLACK = 0.7;
 const PLAN_HIGH = NEAR_ROWS + FAR_ROWS;
 
-// The whole floor is a map of 20 pixels to a metre. Around the camera a patch of it is kept much finer.
+// Three maps, one inside another: a coarse one of the whole world, one of 35 metres round the camera, and a much finer
+// patch of what is close by. The middle one wraps round: a piece that comes in takes the place of one that went out.
 class Floor {
     private var mShop as Shop;
-    private var mTiles as Array<Number>;
-    private var mFirst as Number;
-    private var mLight as Array<Number>;
+    private var mWorld as World?;
+    // For each chunk its paint in the coarse map and where its light is, or null.
+    private var mOverview as Array<Array<Number>?>;
+    private var mAcross as Number;
+    private var mHalf as Float;
+    private var mWhole as Picture;
+    private var mWholeDc as Graphics.Dc;
+    // The first piece of the middle map from the west and the north, and which piece each part of it holds under which
+    // light: 0 while there is nothing yet.
+    private var mPieceWest as Number = 0;
+    private var mPieceNorth as Number = 0;
+    private var mPieces as Array<Number> = new Array<Number>[WINDOW * WINDOW];
+    private var mPieceStamps as Array<Number> = new Array<Number>[WINDOW * WINDOW];
+    private var mBehind as Number = 0;
     private var mUnder as Under?;
     // The colour of a footprint, or 0 where the ground is hard.
     private var mSoft as Number;
@@ -31,8 +48,7 @@ class Floor {
     private var mNorth as Number = NOTHING;
     private var mSharp as Boolean = false;
     // Nothing shows through the patch.
-    private var mWhole as Boolean = false;
-    private var mSolid as Array<Number>;
+    private var mTight as Boolean = false;
 
     private var mPlan as Picture;
     private var mPlanDc as Graphics.Dc;
@@ -44,17 +60,24 @@ class Floor {
     private var mHorizon as Float = -1.0;
     private var mWidth as Number;
 
-    function initialize(width as Number, height as Number, shop as Shop, book as Dictionary, under as Under?, soft as Number) {
+    function initialize(width as Number, height as Number, shop as Shop, book as Dictionary, under as Under?, soft as Number, across as Number) {
         mShop = shop;
-        mTiles = book["tiles"] as Array<Number>;
-        mSolid = book["solid"] as Array<Number>;
-        mFirst = book["floor"] as Number;
-        mLight = book["floorLight"] as Array<Number>;
+        mOverview = book["overview"] as Array<Array<Number>?>;
+        mAcross = across;
+        mHalf = across * CHUNK_METRES / 2;
         mUnder = under;
         mSoft = soft;
         mWidth = width;
-        mMap = newPicture(FLOOR_SIDE * FLOOR_PIECES, FLOOR_SIDE * FLOOR_PIECES);
+        mWhole = newPicture(across * WHOLE_PIXELS, across * WHOLE_PIXELS);
+        mWholeDc = mWhole.getDc();
+        mMap = newPicture(WINDOW * PIECE_PIXELS, WINDOW * PIECE_PIXELS);
         mMapDc = mMap.getDc();
+        clean(mWholeDc);
+        clean(mMapDc);
+        for (var i = 0; i < WINDOW * WINDOW; i++) {
+            mPieces[i] = NOTHING;
+            mPieceStamps[i] = 0;
+        }
         mPatch = newPicture(TILE_PIXELS * PATCH_TILES, TILE_PIXELS * PATCH_TILES);
         mPatchDc = mPatch.getDc();
         mPlan = newPicture(PLAN_WIDE, PLAN_HIGH);
@@ -85,41 +108,134 @@ class Floor {
         if (under != null) { under.advance(ms); }
     }
 
+    // Whose floor it is, or null to let go of it.
+    function stand(world as World?) as Void {
+        mWorld = world;
+    }
+
     function pieces() as Number {
-        return FLOOR_PIECES * FLOOR_PIECES;
+        return WINDOW * WINDOW + mOverview.size();
     }
 
-    function lay(piece as Number) as Void {
-        var i = piece % FLOOR_PIECES;
-        var j = piece / FLOOR_PIECES;
-        tile(mMapDc, i * FLOOR_SIDE, j * FLOOR_SIDE, FLOOR_SIDE, i, j, FLOOR_PIECES, mFirst + piece);
+    // Paints one part of the middle map, or after those one chunk of the coarse one.
+    function lay(k as Number) as Void {
+        if (k < WINDOW * WINDOW) {
+            layPiece(k);
+            return;
+        }
+        k -= WINDOW * WINDOW;
+        var one = mOverview[k];
+        if (one == null || one[0] < 0) { return; }
+        tile(mWholeDc, k % mAcross * WHOLE_PIXELS, k / mAcross * WHOLE_PIXELS, WHOLE_PIXELS, one.slice(1, null), 0, 0, 1, one[0]);
     }
 
-    private function tile(dc as Graphics.Dc, x as Number, y as Number, side as Number, i as Number, j as Number, across as Number, which as Number) as Void {
-        var l = mLight;
-        var part = l[2].toFloat() / across;
+    private function layPiece(slot as Number) as Void {
+        var key = mPieces[slot];
+        var world = mWorld;
+        if (key == NOTHING || world == null) { return; }
+        var i = key % (mAcross * PIECES_ACROSS);
+        var j = key / (mAcross * PIECES_ACROSS);
+        var chunk = world.chunk(i / PIECES_ACROSS, j / PIECES_ACROSS);
+        // One that isn't loaded yet is waited for.
+        if (chunk == null && world.exists(i / PIECES_ACROSS, j / PIECES_ACROSS)) { return; }
+        if (mPieceStamps[slot] == 0) { mBehind--; }
+        mPieceStamps[slot] = mShop.stamp;
+        if (chunk == null) { return; }
+        i %= PIECES_ACROSS;
+        j %= PIECES_ACROSS;
+        var which = chunk.floor[j * PIECES_ACROSS + i];
+        if (which >= 0) { tile(mMapDc, slot % WINDOW * PIECE_PIXELS, slot / WINDOW * PIECE_PIXELS, PIECE_PIXELS, chunk.light, i, j, PIECES_ACROSS, which); }
+    }
+
+    // Moves the middle map along with the camera. What comes in is clear until it is painted, and the coarse map shows there.
+    function look(eye as Eye) as Void {
+        var last = mAcross * PIECES_ACROSS - WINDOW;
+        var west = moved(mPieceWest, (eye.x + eye.sin * WINDOW_AHEAD + mHalf) / PIECE_METRES - WINDOW / 2.0, last);
+        var north = moved(mPieceNorth, (mHalf - eye.y - eye.cos * WINDOW_AHEAD) / PIECE_METRES - WINDOW / 2.0, last);
+        if (west == mPieceWest && north == mPieceNorth && mPieces[0] != NOTHING) { return; }
+        mPieceWest = west;
+        mPieceNorth = north;
+        mBehind = 0;
+        for (var j = north; j < north + WINDOW; j++) {
+            for (var i = west; i < west + WINDOW; i++) {
+                var slot = j % WINDOW * WINDOW + i % WINDOW;
+                var key = j * mAcross * PIECES_ACROSS + i;
+                if (mPieces[slot] != key) {
+                    mPieces[slot] = key;
+                    mPieceStamps[slot] = 0;
+                    mMapDc.setClip(i % WINDOW * PIECE_PIXELS, j % WINDOW * PIECE_PIXELS, PIECE_PIXELS, PIECE_PIXELS);
+                    clean(mMapDc);
+                }
+                if (mPieceStamps[slot] == 0) { mBehind++; }
+            }
+        }
+        mMapDc.clearClip();
+    }
+
+    private function moved(from as Number, to as Float, last as Number) as Number {
+        if ((to - from).abs() < WINDOW_SLACK && mPieces[0] != NOTHING) { return from; }
+        var out = Math.round(to).toNumber();
+        return out < 0 ? 0 : out > last ? last : out;
+    }
+
+    // Pieces have come into view that aren't painted yet.
+    function behind() as Boolean {
+        return mBehind > 0;
+    }
+
+    // Paints the nearest piece of the middle map that is missing. False when none is, or when it can't be painted yet.
+    function relay() as Boolean {
+        if (mBehind <= 0) { return false; }
+        var best = NOTHING;
+        var least = 9.0e9;
+        var wide = mAcross * PIECES_ACROSS;
+        for (var slot = 0; slot < WINDOW * WINDOW; slot++) {
+            if (mPieceStamps[slot] != 0) { continue; }
+            var dx = mPieces[slot] % wide - mPieceWest - WINDOW / 2;
+            var dy = mPieces[slot] / wide - mPieceNorth - WINDOW / 2;
+            var far = dx * dx + dy * dy;
+            if (far < least) {
+                least = far;
+                best = slot;
+            }
+        }
+        if (best == NOTHING) { return false; }
+        layPiece(best);
+        return mPieceStamps[best] != 0;
+    }
+
+    // Paints a square that is part of a chunk's floor: the one in column i and row j of `across`.
+    private function tile(dc as Graphics.Dc, x as Number, y as Number, side as Number, light as Array<Number>, i as Number, j as Number, across as Number, which as Number) as Void {
+        var part = CHUNK_METRES * FLOOR_LIGHT / across;
         var scale = side / part;
-        var left = l[0] + i * part;
-        var top = l[1] + j * part;
+        var left = light[1] + i * part;
+        var top = light[2] + j * part;
         var fromX = left.toNumber() - 1;
         var fromY = top.toNumber() - 1;
-        var wide = part.toNumber() + 4;
+        var wide = part.toNumber() + 3;
         dc.setClip(x, y, side, side);
         if (mShop.holes) {
-            mShop.paintHoled(dc, x, y, side, which, [fromX, fromY, wide, wide] as Array<Number>, (fromX - left) * scale, (fromY - top) * scale, scale);
+            mShop.paintHoled(dc, x, y, side, which, [light[0], fromX, fromY, wide, wide] as Array<Number>, (fromX - left) * scale, (fromY - top) * scale, scale);
         } else {
-            mShop.light(dc, fromX, fromY, wide, wide, x - (left - fromX) * scale, y - (top - fromY) * scale, scale, scale);
+            mShop.light(dc, light[0], fromX, fromY, wide, wide, x - (left - fromX) * scale, y - (top - fromY) * scale, scale, scale);
             mShop.paint(dc, x, y, which);
         }
         dc.clearClip();
     }
 
+    // The chunk a tile is in, by the tile's column and row in the world.
+    private function chunkOf(i as Number, j as Number) as Chunk? {
+        var world = mWorld;
+        return world == null ? null : world.chunk(i / TILES_ACROSS, j / TILES_ACROSS);
+    }
+
     // Moves the fine patch to what the camera looks at. New tiles start as an enlargement of the map.
     function follow(eye as Eye) as Void {
-        var west = Math.round((eye.x + eye.sin * PATCH_AHEAD + FLOOR_HALF) / TILE_METRES - PATCH_TILES / 2.0).toNumber();
-        var north = Math.round((FLOOR_HALF - eye.y - eye.cos * PATCH_AHEAD) / TILE_METRES - PATCH_TILES / 2.0).toNumber();
-        west = west < 0 ? 0 : west > TILES_ACROSS - PATCH_TILES ? TILES_ACROSS - PATCH_TILES : west;
-        north = north < 0 ? 0 : north > TILES_ACROSS - PATCH_TILES ? TILES_ACROSS - PATCH_TILES : north;
+        var west = Math.round((eye.x + eye.sin * PATCH_AHEAD + mHalf) / TILE_METRES - PATCH_TILES / 2.0).toNumber();
+        var north = Math.round((mHalf - eye.y - eye.cos * PATCH_AHEAD) / TILE_METRES - PATCH_TILES / 2.0).toNumber();
+        var all = mAcross * TILES_ACROSS;
+        west = west < 0 ? 0 : west > all - PATCH_TILES ? all - PATCH_TILES : west;
+        north = north < 0 ? 0 : north > all - PATCH_TILES ? all - PATCH_TILES : north;
         if (west == mWest && north == mNorth) { return; }
         var right = mWest == NOTHING ? PATCH_TILES : west - mWest;
         var down = mWest == NOTHING ? PATCH_TILES : north - mNorth;
@@ -128,7 +244,7 @@ class Floor {
         mWest = west;
         mNorth = north;
         mSharp = false;
-        mWhole = true;
+        mTight = true;
         var scale = FLOOR_FINE / FLOOR_COARSE;
         var side = (TILE_METRES * FLOOR_COARSE).toNumber();
         var held = new Array<Number>[PATCH_TILES * PATCH_TILES];
@@ -136,9 +252,10 @@ class Floor {
         for (var j = 0; j < PATCH_TILES; j++) {
             for (var i = 0; i < PATCH_TILES; i++) {
                 var slot = j * PATCH_TILES + i;
-                var key = (north + j) * TILES_ACROSS + west + i;
+                var key = (north + j) * all + west + i;
                 held[slot] = key;
-                if (mSolid[key] == 0) { mWhole = false; }
+                var chunk = chunkOf(west + i, north + j);
+                if (chunk == null || chunk.solid[(north + j) % TILES_ACROSS * TILES_ACROSS + (west + i) % TILES_ACROSS] == 0) { mTight = false; }
                 var i0 = i + right;
                 var j0 = j + down;
                 if (i0 >= 0 && i0 < PATCH_TILES && j0 >= 0 && j0 < PATCH_TILES) {
@@ -146,8 +263,8 @@ class Floor {
                     continue;
                 }
                 stamps[slot] = 0;
-                var fromX = (west + i) * side;
-                var fromY = (north + j) * side;
+                var fromX = (west + i) * side % (WINDOW * PIECE_PIXELS);
+                var fromY = (north + j) * side % (WINDOW * PIECE_PIXELS);
                 mMatrix.setMatrix([scale, 0.0, i * TILE_PIXELS - fromX * scale, 0.0, scale, j * TILE_PIXELS - fromY * scale]);
                 mSlice[:bitmapX] = fromX;
                 mSlice[:bitmapY] = fromY;
@@ -194,8 +311,11 @@ class Floor {
         if (soft == 0) { return; }
         x += Math.cos(way) * aside;
         y -= Math.sin(way) * aside;
-        print(mPatchDc, (x + FLOOR_HALF - mWest * TILE_METRES) * FLOOR_FINE, (FLOOR_HALF - y - mNorth * TILE_METRES) * FLOOR_FINE, way, 4, soft);
-        print(mMapDc, (x + FLOOR_HALF) * FLOOR_COARSE, (FLOOR_HALF - y) * FLOOR_COARSE, way, 2, soft);
+        print(mPatchDc, (x + mHalf - mWest * TILE_METRES) * FLOOR_FINE, (mHalf - y - mNorth * TILE_METRES) * FLOOR_FINE, way, 4, soft);
+        var round = WINDOW * PIECE_METRES;
+        var east = x + mHalf;
+        var south = mHalf - y;
+        print(mMapDc, (east - Math.floor(east / round) * round) * FLOOR_COARSE, (south - Math.floor(south / round) * round) * FLOOR_COARSE, way, 2, soft);
     }
 
     // Two overlapping dots: a heel and a sole.
@@ -211,11 +331,12 @@ class Floor {
         var stamp = mShop.stamp;
         var best = NOTHING;
         var least = 9.0e9;
+        var all = mAcross * TILES_ACROSS;
         for (var slot = 0; slot < mHeld.size(); slot++) {
             var key = mHeld[slot];
-            if (mHeldStamps[slot] == stamp || mTiles[key] < 0) { continue; }
-            var dx = key % TILES_ACROSS - mWest - PATCH_TILES / 2;
-            var dy = key / TILES_ACROSS - mNorth - PATCH_TILES / 2;
+            if (mHeldStamps[slot] == stamp || fineOf(key) < 0) { continue; }
+            var dx = key % all - mWest - PATCH_TILES / 2;
+            var dy = key / all - mNorth - PATCH_TILES / 2;
             var far = dx * dx + dy * dy + (mHeldStamps[slot] == 0 ? 0 : 20);
             if (far < least) {
                 least = far;
@@ -227,9 +348,19 @@ class Floor {
             return false;
         }
         var key = mHeld[best];
-        tile(mPatchDc, best % PATCH_TILES * TILE_PIXELS, best / PATCH_TILES * TILE_PIXELS, TILE_PIXELS, key % TILES_ACROSS, key / TILES_ACROSS, TILES_ACROSS, mTiles[key]);
+        var i = key % all;
+        var j = key / all;
+        tile(mPatchDc, best % PATCH_TILES * TILE_PIXELS, best / PATCH_TILES * TILE_PIXELS, TILE_PIXELS, (chunkOf(i, j) as Chunk).light, i % TILES_ACROSS, j % TILES_ACROSS, TILES_ACROSS, fineOf(key));
         mHeldStamps[best] = stamp;
         return true;
+    }
+
+    // The paint of a tile of the world, or -1 where the middle map has to do.
+    private function fineOf(key as Number) as Number {
+        var i = key % (mAcross * TILES_ACROSS);
+        var j = key / (mAcross * TILES_ACROSS);
+        var chunk = chunkOf(i, j);
+        return chunk == null ? -1 : chunk.tiles[j % TILES_ACROSS * TILES_ACROSS + i % TILES_ACROSS];
     }
 
     // Forgets the patch, because the map it was made from has been painted again.
@@ -244,7 +375,7 @@ class Floor {
             plan.setColor(mShop.border, mShop.border);
             plan.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         } else {
-            if (!mWhole || eye.z >= PATCH_HIGHEST) {
+            if (!mTight || eye.z >= PATCH_HIGHEST) {
                 plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
                 under.draw(plan, eye, mShop.hour, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE);
             }
@@ -253,18 +384,38 @@ class Floor {
         }
         if (eye.z < PATCH_HIGHEST) {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
-            place(eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], FLOOR_FINE, mWest * TILE_METRES - FLOOR_HALF, FLOOR_HALF - mNorth * TILE_METRES);
+            place(eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], FLOOR_FINE, mWest * TILE_METRES - mHalf, mHalf - mNorth * TILE_METRES);
             plan.drawBitmap2(0, 0, mPatch, mLook);
             if (flood > 0 && under != null) { under.wash(plan, eye, mShop.hour, flood); }
         } else {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
-            place(eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], FLOOR_COARSE, -FLOOR_HALF, FLOOR_HALF);
-            plan.drawBitmap2(0, 0, mMap, mLook);
+            maps(plan, eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1]);
         }
         plan.setClip(0, NEAR_ROWS, PLAN_WIDE, FAR_ROWS);
-        place(eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], FLOOR_COARSE, -FLOOR_HALF, FLOOR_HALF);
-        plan.drawBitmap2(0, 0, mMap, mLook);
+        maps(plan, eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1]);
         plan.clearClip();
+    }
+
+    // The coarse map, and the middle one over it in the four parts that its wrapping round cuts it into.
+    private function maps(plan as Graphics.Dc, eye as Eye, scale as Array<Float>, zero as Float) as Void {
+        place(eye, scale, zero, FLOOR_WHOLE, -mHalf, mHalf);
+        plan.drawBitmap2(0, 0, mWhole, mLook);
+        var round = WINDOW * PIECE_METRES;
+        var cutX = mPieceWest % WINDOW;
+        var cutY = mPieceNorth % WINDOW;
+        for (var part = 0; part < 4; part++) {
+            var right = part % 2;
+            var low = part / 2;
+            var wide = right == 0 ? WINDOW - cutX : cutX;
+            var high = low == 0 ? WINDOW - cutY : cutY;
+            if (wide == 0 || high == 0) { continue; }
+            place(eye, scale, zero, FLOOR_COARSE, (mPieceWest / WINDOW + right) * round - mHalf, mHalf - (mPieceNorth / WINDOW + low) * round);
+            mSlice[:bitmapX] = (right == 0 ? cutX : 0) * PIECE_PIXELS;
+            mSlice[:bitmapY] = (low == 0 ? cutY : 0) * PIECE_PIXELS;
+            mSlice[:bitmapWidth] = wide * PIECE_PIXELS;
+            mSlice[:bitmapHeight] = high * PIECE_PIXELS;
+            plan.drawBitmap2(0, 0, mMap, mSlice);
+        }
     }
 
     function draw(dc as Graphics.Dc, eye as Eye) as Void {

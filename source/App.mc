@@ -128,7 +128,7 @@ class GameView extends WatchUi.View {
 
     private function dropLife() as Void {
         var p = play;
-        if (p != null) { p.world.shop.close(); }
+        if (p != null) { p.world.close(); }
         play = null;
     }
 

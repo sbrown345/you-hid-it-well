@@ -32,18 +32,28 @@ function betweenPaints() as Array<ResourceId> {
     Rez.Drawables.Between208, Rez.Drawables.Between209, Rez.Drawables.Between210, Rez.Drawables.Between211, Rez.Drawables.Between212, Rez.Drawables.Between213, Rez.Drawables.Between214, Rez.Drawables.Between215,
     Rez.Drawables.Between216, Rez.Drawables.Between217, Rez.Drawables.Between218, Rez.Drawables.Between219, Rez.Drawables.Between220, Rez.Drawables.Between221, Rez.Drawables.Between222, Rez.Drawables.Between223,
     Rez.Drawables.Between224, Rez.Drawables.Between225, Rez.Drawables.Between226, Rez.Drawables.Between227, Rez.Drawables.Between228, Rez.Drawables.Between229, Rez.Drawables.Between230, Rez.Drawables.Between231,
-    Rez.Drawables.Between232, Rez.Drawables.Between233, Rez.Drawables.Between234, Rez.Drawables.Between235, Rez.Drawables.Between236, Rez.Drawables.Between237, Rez.Drawables.Between238, Rez.Drawables.Between239,
-    Rez.Drawables.Between240, Rez.Drawables.Between241, Rez.Drawables.Between242, Rez.Drawables.Between243, Rez.Drawables.Between244, Rez.Drawables.Between245, Rez.Drawables.Between246, Rez.Drawables.Between247,
-    Rez.Drawables.Between248, Rez.Drawables.Between249, Rez.Drawables.Between250, Rez.Drawables.Between251, Rez.Drawables.Between252, Rez.Drawables.Between253, Rez.Drawables.Between254, Rez.Drawables.Between255
+    Rez.Drawables.Between232, Rez.Drawables.Between233, Rez.Drawables.Between234
     ] as Array<ResourceId>;
 }
 
 function betweenLights() as Array<ResourceId> {
     return [
-    Rez.Drawables.BetweenLight0x0, Rez.Drawables.BetweenLight0x1, Rez.Drawables.BetweenLight0x2, Rez.Drawables.BetweenLight0x3, Rez.Drawables.BetweenLight0x4, Rez.Drawables.BetweenLight0x5, Rez.Drawables.BetweenLight0x6, Rez.Drawables.BetweenLight0x7,
-    Rez.Drawables.BetweenLight1x0, Rez.Drawables.BetweenLight1x1, Rez.Drawables.BetweenLight1x2, Rez.Drawables.BetweenLight1x3, Rez.Drawables.BetweenLight1x4, Rez.Drawables.BetweenLight1x5, Rez.Drawables.BetweenLight1x6, Rez.Drawables.BetweenLight1x7,
-    Rez.Drawables.BetweenLight2x0, Rez.Drawables.BetweenLight2x1, Rez.Drawables.BetweenLight2x2, Rez.Drawables.BetweenLight2x3, Rez.Drawables.BetweenLight2x4, Rez.Drawables.BetweenLight2x5, Rez.Drawables.BetweenLight2x6, Rez.Drawables.BetweenLight2x7,
-    Rez.Drawables.BetweenLight3x0, Rez.Drawables.BetweenLight3x1, Rez.Drawables.BetweenLight3x2, Rez.Drawables.BetweenLight3x3, Rez.Drawables.BetweenLight3x4, Rez.Drawables.BetweenLight3x5, Rez.Drawables.BetweenLight3x6, Rez.Drawables.BetweenLight3x7,
-    Rez.Drawables.BetweenLight4x0, Rez.Drawables.BetweenLight4x1, Rez.Drawables.BetweenLight4x2, Rez.Drawables.BetweenLight4x3, Rez.Drawables.BetweenLight4x4, Rez.Drawables.BetweenLight4x5, Rez.Drawables.BetweenLight4x6, Rez.Drawables.BetweenLight4x7
+    Rez.Drawables.BetweenLight0x0, Rez.Drawables.BetweenLight0x1, Rez.Drawables.BetweenLight0x2, Rez.Drawables.BetweenLight0x3, Rez.Drawables.BetweenLight0x4, Rez.Drawables.BetweenLight1x0, Rez.Drawables.BetweenLight1x1, Rez.Drawables.BetweenLight1x2,
+    Rez.Drawables.BetweenLight1x3, Rez.Drawables.BetweenLight1x4, Rez.Drawables.BetweenLight2x0, Rez.Drawables.BetweenLight2x1, Rez.Drawables.BetweenLight2x2, Rez.Drawables.BetweenLight2x3, Rez.Drawables.BetweenLight2x4, Rez.Drawables.BetweenLight3x0,
+    Rez.Drawables.BetweenLight3x1, Rez.Drawables.BetweenLight3x2, Rez.Drawables.BetweenLight3x3, Rez.Drawables.BetweenLight3x4, Rez.Drawables.BetweenLight4x0, Rez.Drawables.BetweenLight4x1, Rez.Drawables.BetweenLight4x2, Rez.Drawables.BetweenLight4x3,
+    Rez.Drawables.BetweenLight4x4
     ] as Array<ResourceId>;
+}
+
+// By row from the north. The chunks without floor are null.
+function betweenChunks() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.BetweenChunk0x0, Rez.JsonData.BetweenChunk1x0, Rez.JsonData.BetweenChunk0x1, Rez.JsonData.BetweenChunk1x1
+    ] as Array<ResourceId?>;
+}
+
+function betweenGrounds() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.BetweenGround0x0, Rez.JsonData.BetweenGround1x0, Rez.JsonData.BetweenGround0x1, Rez.JsonData.BetweenGround1x1
+    ] as Array<ResourceId?>;
 }

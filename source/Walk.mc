@@ -109,6 +109,7 @@ class Walk {
 
     // Puts the camera behind the hero at once, after the hero was put somewhere.
     function settle() as Void {
+        world.arrive(hero.x, hero.y);
         hero.z = world.ground(hero.x, hero.y);
         if (hero.z >= OUTSIDE) { hero.z = 0.0; }
         mHigh = hero.z;
@@ -119,6 +120,7 @@ class Walk {
         eye.turn(hero.facing);
         look(1000);
         world.town.list(eye, 0.0);
+        world.floor.look(eye);
         world.floor.follow(eye);
         world.floor.plan(eye);
     }
@@ -230,6 +232,8 @@ class Walk {
         fall(t);
         animate(ms);
         look(ms);
+        world.stream(hero.x, hero.y);
+        world.floor.look(eye);
         world.floor.follow(eye);
         // Of five frames two list what is seen, and two paint.
         mTurn = (mTurn + 1) % 5;
@@ -237,7 +241,7 @@ class Walk {
             world.town.sort(eye, mSpin * LIST_LEAD);
         } else if (mTurn == 1) {
             world.town.pick(eye);
-        } else if (mTurn % 2 == 0) {
+        } else if (mTurn % 2 == 0 || world.floor.behind()) {
             world.shop.work(WORK_MS);
         }
         if (world.shop.hurried()) { world.shop.work(HURRY_MS); }
@@ -339,6 +343,10 @@ class Walk {
         var until = System.getTimer() + ms;
         var town = world.town;
         var floor = world.floor;
+        if (mPiece == 0) {
+            if (world.gather(hero.x, hero.y, ms)) { return true; }
+            floor.look(eye);
+        }
         do {
             if (mPiece < floor.pieces()) {
                 floor.lay(mPiece);

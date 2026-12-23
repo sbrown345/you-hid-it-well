@@ -35,16 +35,28 @@ function housePaints() as Array<ResourceId> {
     Rez.Drawables.House232, Rez.Drawables.House233, Rez.Drawables.House234, Rez.Drawables.House235, Rez.Drawables.House236, Rez.Drawables.House237, Rez.Drawables.House238, Rez.Drawables.House239,
     Rez.Drawables.House240, Rez.Drawables.House241, Rez.Drawables.House242, Rez.Drawables.House243, Rez.Drawables.House244, Rez.Drawables.House245, Rez.Drawables.House246, Rez.Drawables.House247,
     Rez.Drawables.House248, Rez.Drawables.House249, Rez.Drawables.House250, Rez.Drawables.House251, Rez.Drawables.House252, Rez.Drawables.House253, Rez.Drawables.House254, Rez.Drawables.House255,
-    Rez.Drawables.House256
+    Rez.Drawables.House256, Rez.Drawables.House257, Rez.Drawables.House258, Rez.Drawables.House259, Rez.Drawables.House260
     ] as Array<ResourceId>;
 }
 
 function houseLights() as Array<ResourceId> {
     return [
-    Rez.Drawables.HouseLight0x0, Rez.Drawables.HouseLight0x1, Rez.Drawables.HouseLight0x2, Rez.Drawables.HouseLight0x3, Rez.Drawables.HouseLight0x4, Rez.Drawables.HouseLight0x5, Rez.Drawables.HouseLight0x6, Rez.Drawables.HouseLight0x7,
-    Rez.Drawables.HouseLight1x0, Rez.Drawables.HouseLight1x1, Rez.Drawables.HouseLight1x2, Rez.Drawables.HouseLight1x3, Rez.Drawables.HouseLight1x4, Rez.Drawables.HouseLight1x5, Rez.Drawables.HouseLight1x6, Rez.Drawables.HouseLight1x7,
-    Rez.Drawables.HouseLight2x0, Rez.Drawables.HouseLight2x1, Rez.Drawables.HouseLight2x2, Rez.Drawables.HouseLight2x3, Rez.Drawables.HouseLight2x4, Rez.Drawables.HouseLight2x5, Rez.Drawables.HouseLight2x6, Rez.Drawables.HouseLight2x7,
-    Rez.Drawables.HouseLight3x0, Rez.Drawables.HouseLight3x1, Rez.Drawables.HouseLight3x2, Rez.Drawables.HouseLight3x3, Rez.Drawables.HouseLight3x4, Rez.Drawables.HouseLight3x5, Rez.Drawables.HouseLight3x6, Rez.Drawables.HouseLight3x7,
-    Rez.Drawables.HouseLight4x0, Rez.Drawables.HouseLight4x1, Rez.Drawables.HouseLight4x2, Rez.Drawables.HouseLight4x3, Rez.Drawables.HouseLight4x4, Rez.Drawables.HouseLight4x5, Rez.Drawables.HouseLight4x6, Rez.Drawables.HouseLight4x7
+    Rez.Drawables.HouseLight0x0, Rez.Drawables.HouseLight0x1, Rez.Drawables.HouseLight0x2, Rez.Drawables.HouseLight0x3, Rez.Drawables.HouseLight0x4, Rez.Drawables.HouseLight0x5, Rez.Drawables.HouseLight1x0, Rez.Drawables.HouseLight1x1,
+    Rez.Drawables.HouseLight1x2, Rez.Drawables.HouseLight1x3, Rez.Drawables.HouseLight1x4, Rez.Drawables.HouseLight1x5, Rez.Drawables.HouseLight2x0, Rez.Drawables.HouseLight2x1, Rez.Drawables.HouseLight2x2, Rez.Drawables.HouseLight2x3,
+    Rez.Drawables.HouseLight2x4, Rez.Drawables.HouseLight2x5, Rez.Drawables.HouseLight3x0, Rez.Drawables.HouseLight3x1, Rez.Drawables.HouseLight3x2, Rez.Drawables.HouseLight3x3, Rez.Drawables.HouseLight3x4, Rez.Drawables.HouseLight3x5,
+    Rez.Drawables.HouseLight4x0, Rez.Drawables.HouseLight4x1, Rez.Drawables.HouseLight4x2, Rez.Drawables.HouseLight4x3, Rez.Drawables.HouseLight4x4, Rez.Drawables.HouseLight4x5
     ] as Array<ResourceId>;
+}
+
+// By row from the north. The chunks without floor are null.
+function houseChunks() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.HouseChunk0x0, Rez.JsonData.HouseChunk1x0, Rez.JsonData.HouseChunk0x1, Rez.JsonData.HouseChunk1x1
+    ] as Array<ResourceId?>;
+}
+
+function houseGrounds() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.HouseGround0x0, Rez.JsonData.HouseGround1x0, Rez.JsonData.HouseGround0x1, Rez.JsonData.HouseGround1x1
+    ] as Array<ResourceId?>;
 }

@@ -23,7 +23,12 @@ class Shop {
     private var mFloor as Floor?;
     private var mSky as Sky?;
     private var mTown as Town?;
-    private var mSheet as Picture = newPicture(LIGHT_WIDE, LIGHT_HIGH);
+    // Some of the hour's pages of light, which one each slot holds, and when each was last wanted.
+    private var mSheet as Picture = newPicture(PAGE_WIDE * LIGHT_COLUMNS, PAGE_HIGH * LIGHT_SLOTS / LIGHT_COLUMNS);
+    private var mPages as Array<Number> = new Array<Number>[LIGHT_SLOTS];
+    private var mWanted as Array<Number> = new Array<Number>[LIGHT_SLOTS];
+    private var mWants as Number = 0;
+    private var mPageCount as Number;
     private var mSheetDc as Graphics.Dc = mSheet.getDc();
     private var mTemp as Picture = newPicture(TEMP_SIDE, TEMP_SIDE);
     private var mTempDc as Graphics.Dc = mTemp.getDc();
@@ -36,9 +41,8 @@ class Shop {
     private var mWhole as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
     private var mLights as Array<ResourceId>;
     private var mFarFirst as Number;
-    private var mFarLight as Array<Number>;
+    private var mFarLight as Array<Array<Number>>;
     private var mSkyAt as Array<Number>;
-    private var mLoaded as Number = 0;
     private var mTurn as Boolean = false;
     // The next piece of the floor's map to lay again under a light that changes while everybody watches.
     private var mRelay as Number = 99999;
@@ -53,9 +57,10 @@ class Shop {
         mBook = book;
         paints = pictures;
         mLights = sheets;
+        mPageCount = sheets.size() / HOURS;
         holes = book["holes"] as Boolean;
         mFarFirst = book["far"] as Number;
-        mFarLight = book["farLight"] as Array<Number>;
+        mFarLight = book["farLight"] as Array<Array<Number>>;
         mSkyAt = book["sky"] as Array<Number>;
         mSlice = {:bitmapX => 0, :bitmapY => 0, :bitmapWidth => 1, :bitmapHeight => 1, :transform => mMatrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
         mWhole = {:transform => mMatrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
@@ -94,8 +99,9 @@ class Shop {
     }
 
     private function shine() as Void {
-        for (var i = 0; i < LIGHT_CUTS; i++) {
-            mSheetDc.drawBitmap(i % LIGHT_COLUMNS * LIGHT_CUT_WIDE, i / LIGHT_COLUMNS * LIGHT_CUT_HIGH, WatchUi.loadResource(mLights[hour * LIGHT_CUTS + i]) as WatchUi.BitmapResource);
+        for (var i = 0; i < LIGHT_SLOTS; i++) {
+            mPages[i] = -1;
+            mWanted[i] = 0;
         }
         tint = (mBook["tint"] as Array<Number>)[hour];
         border = (mBook["border"] as Array<Number>)[hour];
@@ -103,8 +109,28 @@ class Shop {
         stamp++;
     }
 
-    // Lays the part of the light sheet at x, y on dc, `scale` times as large, from left and top on.
-    function light(dc as Graphics.Dc, x as Number, y as Number, wide as Number, high as Number, left as Float, top as Float, across as Float, down as Float) as Void {
+    // The slot that holds a page of light, after taking the page in if need be.
+    private function slot(page as Number) as Number {
+        mWants++;
+        var oldest = 0;
+        for (var i = 0; i < LIGHT_SLOTS; i++) {
+            if (mPages[i] == page) {
+                mWanted[i] = mWants;
+                return i;
+            }
+            if (mWanted[i] < mWanted[oldest]) { oldest = i; }
+        }
+        mPages[oldest] = page;
+        mWanted[oldest] = mWants;
+        mSheetDc.drawBitmap(oldest % LIGHT_COLUMNS * PAGE_WIDE, oldest / LIGHT_COLUMNS * PAGE_HIGH, WatchUi.loadResource(mLights[hour * mPageCount + page]) as WatchUi.BitmapResource);
+        return oldest;
+    }
+
+    // Lays the part of a page of light at x, y on dc, `scale` times as large, from left and top on.
+    function light(dc as Graphics.Dc, page as Number, x as Number, y as Number, wide as Number, high as Number, left as Float, top as Float, across as Float, down as Float) as Void {
+        var at = slot(page);
+        x += at % LIGHT_COLUMNS * PAGE_WIDE;
+        y += at / LIGHT_COLUMNS * PAGE_HIGH;
         mMatrix.setMatrix([across, 0.0, left - x * across, 0.0, down, top - y * down]);
         mSlice[:bitmapX] = x;
         mSlice[:bitmapY] = y;
@@ -131,7 +157,7 @@ class Shop {
 
     // A square of floor with holes in it, on a dc clipped to that square.
     function paintHoled(dc as Graphics.Dc, x as Number, y as Number, side as Number, which as Number, sheet as Array<Number>, left as Float, top as Float, scale as Float) as Void {
-        light(mLitDc, sheet[0], sheet[1], sheet[2], sheet[3], left, top, scale, scale);
+        light(mLitDc, sheet[0], sheet[1], sheet[2], sheet[3], sheet[4], left, top, scale, scale);
         paintCut(mTempDc, 0, 0, which);
         clean(dc);
         dc.drawBitmap(x, y, mTemp);
@@ -139,33 +165,13 @@ class Shop {
 
     // A strip of the distance before the sky, on a dc clipped to it.
     function paintFar(dc as Graphics.Dc, x as Number, piece as Number) as Void {
-        var l = mFarLight;
-        var scale = FAR_WIDE.toFloat() / l[2];
-        var part = l[2] / FAR_PIECES;
-        light(mLitDc, l[0] + piece * part - 1, l[1], part + 2, l[3], -scale, 0.0, scale, FAR_HIGH.toFloat() / l[3]);
+        // One column of light more on each side.
+        var l = mFarLight[piece];
+        var scale = (FAR_WIDE / FAR_PIECES).toFloat() / (l[3] - 2);
+        light(mLitDc, l[0], l[1], l[2], l[3], l[4], -scale, 0.0, scale, FAR_HIGH.toFloat() / l[4]);
         paintCut(mTempDc, 0, 0, mFarFirst + piece);
-        light(dc, mSkyAt[0], mSkyAt[1], 4, SKY_ROWS, 0.0, 0.0, FAR_WIDE / 4.0, (FAR_ABOVE + 2.0) / (SKY_ROWS - 1));
+        light(dc, mSkyAt[0], mSkyAt[1], mSkyAt[2], 4, SKY_ROWS, 0.0, 0.0, FAR_WIDE / 4.0, (FAR_ABOVE + 2.0) / (SKY_ROWS - 1));
         dc.drawBitmap(x, 0, mTemp);
-    }
-
-    function load(ms as Number) as Float {
-        var until = System.getTimer() + ms;
-        var floor = mFloor as Floor;
-        var sky = mSky as Sky;
-        var town = mTown as Town;
-        var all = floor.pieces() + FAR_PIECES + town.faces.size() + town.shapes.size();
-        while (mLoaded < all && System.getTimer() < until) {
-            var k = mLoaded;
-            if (k < floor.pieces()) {
-                floor.lay(k);
-            } else if (k < floor.pieces() + FAR_PIECES) {
-                sky.hang(k - floor.pieces());
-            } else {
-                sketch(town.item(k - floor.pieces() - FAR_PIECES));
-            }
-            mLoaded++;
-        }
-        return mLoaded.toFloat() / all;
     }
 
     function sketch(face as Face) as Void {
@@ -196,12 +202,12 @@ class Shop {
             }
             mTurn = !mTurn;
             if (mTurn && (mSky as Sky).rehang()) { continue; }
-            if (mTurn && floor.sharpen()) { continue; }
+            if (mTurn && (floor.sharpen() || floor.relay())) { continue; }
             var face = town.wanted;
             if (face != null) {
                 begin(face, town.wantedLarge);
                 town.wanted = null;
-            } else if (!floor.sharpen()) {
+            } else if (!floor.sharpen() && !floor.relay()) {
                 face = town.stale();
                 if (face == null) { return; }
                 begin(face, false);
@@ -216,7 +222,7 @@ class Shop {
         mPieces = [] as Array<Picture>;
         var wide = face.columns * face.cell;
         var l = face.light;
-        light(mLitDc, l[0], l[1], l[2], l[3], 0.0, 0.0, wide.toFloat() / l[2], face.high.toFloat() / l[3]);
+        light(mLitDc, l[0], l[1], l[2], l[3], l[4], 0.0, 0.0, wide.toFloat() / l[3], face.high.toFloat() / l[4]);
         paintCut(mTempDc, 0, 0, face.paint);
         if (!large) {
             clean(mPlainDc);
@@ -258,8 +264,7 @@ class Shop {
         if (mLarge) {
             (mTown as Town).keep(face, mPieces);
         } else {
-            face.small = mPieces;
-            face.smallStamp = stamp;
+            (mTown as Town).hold(face, mPieces);
         }
         mFace = null;
     }

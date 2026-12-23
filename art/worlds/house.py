@@ -796,7 +796,7 @@ def in_pond(x, y, more=0.0):
 def ground(kit):
     rng = kit.rng
     x0, y0, x1, y1 = COURT
-    edge = T.FLOOR + 0.6
+    edge = 20.6
     kit.add("sand", [(-edge, -edge, 0), (edge, -edge, 0), (edge, edge, 0), (-edge, edge, 0)], [(0, 1, 2, 3)])
     dunes(kit, edge)
     paths = [((x0, -3.0), (-8.6, -2.8), 0.9), ((-4.5, y0), (-7.4, -8.2), 0.9), ((x1, -3.2), (12.0, -3.4), 0.9), ((x1, 7.4), (10.4, 7.6), 0.9), ((1.0, -9.8), (3.0, -9.4), 0.6)]

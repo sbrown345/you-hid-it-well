@@ -91,13 +91,16 @@ def main():
         w, h = s.wide * scale, s.tall * scale
         name = f"sprite-{s.kind}"
         jobs.append(dict(name=name, paint=name, o=(x - w / 2, y, z + h), u=(w, 0, 0), v=(0, 0, -h), part=f"{name}@0", reach=(w, w), size=(round(s.wide * s.px), round(s.tall * s.px))))
-    size = round(2 * T.FLOOR * T.FLOOR_FINE)
-    jobs.append(dict(name="floor", paint="floor", o=(-T.FLOOR, T.FLOOR, 0), u=(2 * T.FLOOR, 0, 0), v=(0, -2 * T.FLOOR, 0), part="ground", reach=(0.8, 1), size=(size, size), super=2))
+    wide = T.CHUNK + 2 * T.FLOOR_SPARE
+    size = round(wide * T.FLOOR_FINE)
+    for i, j in world.lands():
+        x, y = world.corner(i, j)
+        jobs.append(dict(name=f"floor{i}x{j}", paint="floor", o=(x - T.FLOOR_SPARE, y + T.FLOOR_SPARE, 0), u=(wide, 0, 0), v=(0, -wide, 0), part="ground", reach=(0.8, 1), size=(size, size), super=2))
     folder = T.OUT / world.name
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "faces.json").write_text(json.dumps(jobs))
     (folder / "things.json").write_text(json.dumps(out))
-    once = {j["paint"]: j["size"][0] * j["size"][1] for j in jobs if j["name"] != "floor"}
+    once = {j["paint"]: j["size"][0] * j["size"][1] for j in jobs if j["paint"] != "floor"}
     print(world.name, len(out), "things,", len(jobs), "pictures,", sum(f["columns"] for t in out for f in t["faces"]), "cells,", len(once), "paints of", sum(once.values()), "pixels")
 
 

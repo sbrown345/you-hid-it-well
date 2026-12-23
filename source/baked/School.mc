@@ -32,17 +32,28 @@ function schoolPaints() as Array<ResourceId> {
     Rez.Drawables.School208, Rez.Drawables.School209, Rez.Drawables.School210, Rez.Drawables.School211, Rez.Drawables.School212, Rez.Drawables.School213, Rez.Drawables.School214, Rez.Drawables.School215,
     Rez.Drawables.School216, Rez.Drawables.School217, Rez.Drawables.School218, Rez.Drawables.School219, Rez.Drawables.School220, Rez.Drawables.School221, Rez.Drawables.School222, Rez.Drawables.School223,
     Rez.Drawables.School224, Rez.Drawables.School225, Rez.Drawables.School226, Rez.Drawables.School227, Rez.Drawables.School228, Rez.Drawables.School229, Rez.Drawables.School230, Rez.Drawables.School231,
-    Rez.Drawables.School232, Rez.Drawables.School233, Rez.Drawables.School234, Rez.Drawables.School235, Rez.Drawables.School236, Rez.Drawables.School237, Rez.Drawables.School238, Rez.Drawables.School239,
-    Rez.Drawables.School240
+    Rez.Drawables.School232, Rez.Drawables.School233
     ] as Array<ResourceId>;
 }
 
 function schoolLights() as Array<ResourceId> {
     return [
-    Rez.Drawables.SchoolLight0x0, Rez.Drawables.SchoolLight0x1, Rez.Drawables.SchoolLight0x2, Rez.Drawables.SchoolLight0x3, Rez.Drawables.SchoolLight0x4, Rez.Drawables.SchoolLight0x5, Rez.Drawables.SchoolLight0x6, Rez.Drawables.SchoolLight0x7,
-    Rez.Drawables.SchoolLight1x0, Rez.Drawables.SchoolLight1x1, Rez.Drawables.SchoolLight1x2, Rez.Drawables.SchoolLight1x3, Rez.Drawables.SchoolLight1x4, Rez.Drawables.SchoolLight1x5, Rez.Drawables.SchoolLight1x6, Rez.Drawables.SchoolLight1x7,
-    Rez.Drawables.SchoolLight2x0, Rez.Drawables.SchoolLight2x1, Rez.Drawables.SchoolLight2x2, Rez.Drawables.SchoolLight2x3, Rez.Drawables.SchoolLight2x4, Rez.Drawables.SchoolLight2x5, Rez.Drawables.SchoolLight2x6, Rez.Drawables.SchoolLight2x7,
-    Rez.Drawables.SchoolLight3x0, Rez.Drawables.SchoolLight3x1, Rez.Drawables.SchoolLight3x2, Rez.Drawables.SchoolLight3x3, Rez.Drawables.SchoolLight3x4, Rez.Drawables.SchoolLight3x5, Rez.Drawables.SchoolLight3x6, Rez.Drawables.SchoolLight3x7,
-    Rez.Drawables.SchoolLight4x0, Rez.Drawables.SchoolLight4x1, Rez.Drawables.SchoolLight4x2, Rez.Drawables.SchoolLight4x3, Rez.Drawables.SchoolLight4x4, Rez.Drawables.SchoolLight4x5, Rez.Drawables.SchoolLight4x6, Rez.Drawables.SchoolLight4x7
+    Rez.Drawables.SchoolLight0x0, Rez.Drawables.SchoolLight0x1, Rez.Drawables.SchoolLight0x2, Rez.Drawables.SchoolLight0x3, Rez.Drawables.SchoolLight0x4, Rez.Drawables.SchoolLight0x5, Rez.Drawables.SchoolLight1x0, Rez.Drawables.SchoolLight1x1,
+    Rez.Drawables.SchoolLight1x2, Rez.Drawables.SchoolLight1x3, Rez.Drawables.SchoolLight1x4, Rez.Drawables.SchoolLight1x5, Rez.Drawables.SchoolLight2x0, Rez.Drawables.SchoolLight2x1, Rez.Drawables.SchoolLight2x2, Rez.Drawables.SchoolLight2x3,
+    Rez.Drawables.SchoolLight2x4, Rez.Drawables.SchoolLight2x5, Rez.Drawables.SchoolLight3x0, Rez.Drawables.SchoolLight3x1, Rez.Drawables.SchoolLight3x2, Rez.Drawables.SchoolLight3x3, Rez.Drawables.SchoolLight3x4, Rez.Drawables.SchoolLight3x5,
+    Rez.Drawables.SchoolLight4x0, Rez.Drawables.SchoolLight4x1, Rez.Drawables.SchoolLight4x2, Rez.Drawables.SchoolLight4x3, Rez.Drawables.SchoolLight4x4, Rez.Drawables.SchoolLight4x5
     ] as Array<ResourceId>;
+}
+
+// By row from the north. The chunks without floor are null.
+function schoolChunks() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.SchoolChunk0x0, Rez.JsonData.SchoolChunk1x0, Rez.JsonData.SchoolChunk0x1, Rez.JsonData.SchoolChunk1x1
+    ] as Array<ResourceId?>;
+}
+
+function schoolGrounds() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.SchoolGround0x0, Rez.JsonData.SchoolGround1x0, Rez.JsonData.SchoolGround0x1, Rez.JsonData.SchoolGround1x1
+    ] as Array<ResourceId?>;
 }

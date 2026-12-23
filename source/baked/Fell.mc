@@ -32,16 +32,30 @@ function fellPaints() as Array<ResourceId> {
     Rez.Drawables.Fell208, Rez.Drawables.Fell209, Rez.Drawables.Fell210, Rez.Drawables.Fell211, Rez.Drawables.Fell212, Rez.Drawables.Fell213, Rez.Drawables.Fell214, Rez.Drawables.Fell215,
     Rez.Drawables.Fell216, Rez.Drawables.Fell217, Rez.Drawables.Fell218, Rez.Drawables.Fell219, Rez.Drawables.Fell220, Rez.Drawables.Fell221, Rez.Drawables.Fell222, Rez.Drawables.Fell223,
     Rez.Drawables.Fell224, Rez.Drawables.Fell225, Rez.Drawables.Fell226, Rez.Drawables.Fell227, Rez.Drawables.Fell228, Rez.Drawables.Fell229, Rez.Drawables.Fell230, Rez.Drawables.Fell231,
-    Rez.Drawables.Fell232, Rez.Drawables.Fell233, Rez.Drawables.Fell234, Rez.Drawables.Fell235, Rez.Drawables.Fell236, Rez.Drawables.Fell237, Rez.Drawables.Fell238
+    Rez.Drawables.Fell232, Rez.Drawables.Fell233, Rez.Drawables.Fell234, Rez.Drawables.Fell235, Rez.Drawables.Fell236, Rez.Drawables.Fell237, Rez.Drawables.Fell238, Rez.Drawables.Fell239,
+    Rez.Drawables.Fell240, Rez.Drawables.Fell241, Rez.Drawables.Fell242
     ] as Array<ResourceId>;
 }
 
 function fellLights() as Array<ResourceId> {
     return [
-    Rez.Drawables.FellLight0x0, Rez.Drawables.FellLight0x1, Rez.Drawables.FellLight0x2, Rez.Drawables.FellLight0x3, Rez.Drawables.FellLight0x4, Rez.Drawables.FellLight0x5, Rez.Drawables.FellLight0x6, Rez.Drawables.FellLight0x7,
-    Rez.Drawables.FellLight1x0, Rez.Drawables.FellLight1x1, Rez.Drawables.FellLight1x2, Rez.Drawables.FellLight1x3, Rez.Drawables.FellLight1x4, Rez.Drawables.FellLight1x5, Rez.Drawables.FellLight1x6, Rez.Drawables.FellLight1x7,
-    Rez.Drawables.FellLight2x0, Rez.Drawables.FellLight2x1, Rez.Drawables.FellLight2x2, Rez.Drawables.FellLight2x3, Rez.Drawables.FellLight2x4, Rez.Drawables.FellLight2x5, Rez.Drawables.FellLight2x6, Rez.Drawables.FellLight2x7,
-    Rez.Drawables.FellLight3x0, Rez.Drawables.FellLight3x1, Rez.Drawables.FellLight3x2, Rez.Drawables.FellLight3x3, Rez.Drawables.FellLight3x4, Rez.Drawables.FellLight3x5, Rez.Drawables.FellLight3x6, Rez.Drawables.FellLight3x7,
-    Rez.Drawables.FellLight4x0, Rez.Drawables.FellLight4x1, Rez.Drawables.FellLight4x2, Rez.Drawables.FellLight4x3, Rez.Drawables.FellLight4x4, Rez.Drawables.FellLight4x5, Rez.Drawables.FellLight4x6, Rez.Drawables.FellLight4x7
+    Rez.Drawables.FellLight0x0, Rez.Drawables.FellLight0x1, Rez.Drawables.FellLight0x2, Rez.Drawables.FellLight0x3, Rez.Drawables.FellLight0x4, Rez.Drawables.FellLight0x5, Rez.Drawables.FellLight0x6, Rez.Drawables.FellLight1x0,
+    Rez.Drawables.FellLight1x1, Rez.Drawables.FellLight1x2, Rez.Drawables.FellLight1x3, Rez.Drawables.FellLight1x4, Rez.Drawables.FellLight1x5, Rez.Drawables.FellLight1x6, Rez.Drawables.FellLight2x0, Rez.Drawables.FellLight2x1,
+    Rez.Drawables.FellLight2x2, Rez.Drawables.FellLight2x3, Rez.Drawables.FellLight2x4, Rez.Drawables.FellLight2x5, Rez.Drawables.FellLight2x6, Rez.Drawables.FellLight3x0, Rez.Drawables.FellLight3x1, Rez.Drawables.FellLight3x2,
+    Rez.Drawables.FellLight3x3, Rez.Drawables.FellLight3x4, Rez.Drawables.FellLight3x5, Rez.Drawables.FellLight3x6, Rez.Drawables.FellLight4x0, Rez.Drawables.FellLight4x1, Rez.Drawables.FellLight4x2, Rez.Drawables.FellLight4x3,
+    Rez.Drawables.FellLight4x4, Rez.Drawables.FellLight4x5, Rez.Drawables.FellLight4x6
     ] as Array<ResourceId>;
+}
+
+// By row from the north. The chunks without floor are null.
+function fellChunks() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.FellChunk0x0, Rez.JsonData.FellChunk1x0, Rez.JsonData.FellChunk0x1, Rez.JsonData.FellChunk1x1
+    ] as Array<ResourceId?>;
+}
+
+function fellGrounds() as Array<ResourceId?> {
+    return [
+    Rez.JsonData.FellGround0x0, Rez.JsonData.FellGround1x0, Rez.JsonData.FellGround0x1, Rez.JsonData.FellGround1x1
+    ] as Array<ResourceId?>;
 }

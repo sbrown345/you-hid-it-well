@@ -118,6 +118,8 @@ class Play {
         mSound = sound;
         mPlaces = life["places"] as Array<Array>;
         world = new World(mId, width, height, story.hour);
+        var from = standing();
+        world.face(from[0], from[1], from[2]);
         mFx = new Fx(mId, width, world.shop);
         mCast = new Cast(mId, world.shop);
         mGoal = new Rim(width);
@@ -128,22 +130,25 @@ class Play {
     // Paints the world a bit at a time. True when it is ready to be walked in.
     function load(ms as Number) as Boolean {
         if (walk != null) { return true; }
-        loaded = world.shop.load(ms);
+        loaded = world.load(ms);
         if (loaded < 1.0) { return false; }
         fill();
         return true;
     }
 
+    // Where the hero is to begin with: east, north and the way they look.
+    private function standing() as Array<Float> {
+        var place = mStory.place;
+        if (place != null && world.ground(place[0], place[1]) < OUTSIDE) { return place; }
+        var start = mLife["start"] as Array<Numeric>;
+        return [start[0].toFloat(), start[1].toFloat(), Math.toRadians(start[2]).toFloat()] as Array<Float>;
+    }
+
     private function fill() as Void {
         var start = mLife["start"] as Array<Numeric>;
-        var hero = new Figure(mCast, mLife["hero"] as String, start[0], start[1], 0);
-        hero.facing = Math.toRadians(start[2]).toFloat();
-        var place = mStory.place;
-        if (place != null && world.ground(place[0], place[1]) < OUTSIDE) {
-            hero.x = place[0];
-            hero.y = place[1];
-            hero.facing = place[2];
-        }
+        var from = standing();
+        var hero = new Figure(mCast, mLife["hero"] as String, from[0], from[1], 0);
+        hero.facing = from[2];
         var actors = world.town.actors;
         actors.add(hero);
         var people = mLife["people"] as Array<Dictionary>;

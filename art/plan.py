@@ -20,10 +20,14 @@ EYE, AHEAD = 2.1, 3.7
 SIMPLE = 10
 # Pixels to a metre of texture at a metre from the nearest place the camera can stand, and the most and least of them.
 FINE, FINEST, COARSEST = 130, 28, 11
-FLOOR = 20.0
-# Pixels to a metre of the floor's two maps, and metres to a tile of the finer one.
-FLOOR_FINE, FLOOR_COARSE = 40, 20
-FLOOR_TILE = 2.5
+# A world comes to the watch in square chunks of this many metres, and it holds only those near the camera.
+CHUNK = 20.0
+# Pixels to a metre of the floor's three maps, from the one round the camera to the one of the whole world, metres to a
+# tile of the finest and to a piece of the middle one.
+FLOOR_FINE, FLOOR_COARSE, FLOOR_WHOLE = 40, 20, 3.2
+FLOOR_TILE, FLOOR_PIECE = 2.5, 5.0
+# Metres of floor pictured beyond each side of a chunk, so that light runs on from one chunk to the next.
+FLOOR_SPARE = 2.5
 
 # The panorama of what is too far off to be a model. Column 0 is north and columns run clockwise.
 FAR_AROUND = 1344
@@ -138,6 +142,12 @@ class World:
     suns: dict = field(default_factory=lambda: dict(morning=(0.62, -0.68, 0.95), evening=(-0.92, -0.22, 0.42)))
     # True where nothing can be stood on, for floors with a sea or a sky under them.
     outside: object = None
+    # Metres from the middle to each edge, in whole chunks.
+    half: float = 20.0
+    # How far off, in metres, the panorama seems to be when one walks.
+    away: float = FAR_AWAY
+    # Kinds of pieces that are seen from everywhere, so the watch always holds them.
+    landmarks: tuple = ()
 
     def name_all(self):
         seen = {}
@@ -148,6 +158,30 @@ class World:
 
     def things(self):
         return [t for p in self.pieces for t in p.things()]
+
+    @property
+    def across(self):
+        return round(2 * self.half / CHUNK)
+
+    def chunk(self, x, y):
+        """The chunk a place is in, by column from the west and row from the north."""
+        inside = lambda v: min(max(int(v // CHUNK), 0), self.across - 1)
+        return inside(x + self.half), inside(self.half - y)
+
+    def corner(self, i, j):
+        """The north-west corner of a chunk."""
+        return -self.half + i * CHUNK, self.half - j * CHUNK
+
+    def lands(self):
+        """The chunks that have any floor in them."""
+        out = []
+        for j in range(self.across):
+            for i in range(self.across):
+                x, y = self.corner(i, j)
+                spots = ((x + a / 2, y - b / 2) for a in range(-1, 42) for b in range(-1, 42))
+                if not self.outside or any(not self.outside(*at) for at in spots):
+                    out.append((i, j))
+        return out
 
 
 def load(name):

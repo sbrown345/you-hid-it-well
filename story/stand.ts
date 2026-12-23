@@ -1,15 +1,27 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
-const FLOOR_HALF = 20, STEP = 0.25, ACROSS = 160, UNIT = 0.06, WALKED = 0.5;
+const CHUNK = 20, STEP = 0.25, ACROSS = 80, UNIT = 0.06, WALKED = 0.5, OUTSIDE = 15;
 
-/** Finds places to stand in a world, by the height map that art/bake.py made of it. */
-export function standing(id: string) {
-  const world = JSON.parse(readFileSync(new URL(`../resources/${id}/world.json`, import.meta.url), "utf8"));
-  const ground = Buffer.from(world.ground, "base64");
-  const height = (x: number, y: number) => {
-    const i = Math.floor((x + FLOOR_HALF) / STEP), j = Math.floor((FLOOR_HALF - y) / STEP);
-    return i < 0 || j < 0 || i >= ACROSS || j >= ACROSS ? 15 : ground[j * ACROSS + i]! * UNIT;
+/** The height of the ground anywhere in a world, by the maps that art/bake.py made of it. */
+export function heights(id: string) {
+  const read = (name: string) => JSON.parse(readFileSync(new URL(`../resources/${id}/${name}.json`, import.meta.url), "utf8"));
+  const { half } = read("world") as { half: number };
+  const chunks = new Map<string, Buffer | null>();
+  return (x: number, y: number) => {
+    const east = x + half, south = half - y;
+    if (east < 0 || south < 0 || east >= 2 * half || south >= 2 * half) return OUTSIDE;
+    const i = Math.floor(east / CHUNK), j = Math.floor(south / CHUNK), name = `ground${i}x${j}`;
+    if (!chunks.has(name)) {
+      chunks.set(name, existsSync(new URL(`../resources/${id}/${name}.json`, import.meta.url)) ? Buffer.from(read(name).ground, "base64") : null);
+    }
+    const ground = chunks.get(name);
+    return ground ? ground[Math.floor((south - j * CHUNK) / STEP) * ACROSS + Math.floor((east - i * CHUNK) / STEP)]! * UNIT : OUTSIDE;
   };
+}
+
+/** Finds places to stand in a world. */
+export function standing(id: string) {
+  const height = heights(id);
   /** Somewhere to stand by a spot, on the side of the world's middle if there is room, and which way to look in radians. */
   return (x: number, y: number, reach: number, z = 0): [number, number, number] => {
     const home = Math.atan2(-x, -y);

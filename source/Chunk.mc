@@ -1,0 +1,91 @@
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.WatchUi;
+
+// A square of the world: what stands in it, and which paints its floor has.
+class Chunk {
+    // Its middle, and how far from there anything in it reaches.
+    var x as Float;
+    var y as Float;
+    var reach as Float;
+    // The page of light that its floor is on, and where its corner is there.
+    var light as Array<Number> = [] as Array<Number>;
+    // The paints of its floor's pieces and tiles, -1 where there is none, and whether nothing shows through a tile.
+    var floor as Array<Number> = [] as Array<Number>;
+    var tiles as Array<Number> = [] as Array<Number>;
+    var solid as Array<Number> = [] as Array<Number>;
+    // Where each thing and then each sprite stands, packed by Town.
+    var places as Array<Number> = [] as Array<Number>;
+    var things as Array<Array<Face>> = [] as Array<Array<Face>>;
+    // The thing whose distance says which of this one's faces are left out. The parts of an arch change to its simple picture together.
+    var heads as Array<Number> = [] as Array<Number>;
+    // Which shape, where it stands, how wide and how tall, and how far its foot reaches forward from its middle.
+    var standing as Array<Array<Float>> = [] as Array<Array<Float>>;
+    private var mThings as Array<Array>;
+    private var mStanding as Array<Array<Numeric>>;
+    private var mNext as Number = 0;
+
+    function initialize(id as ResourceId) {
+        var book = WatchUi.loadResource(id) as Dictionary;
+        var at = book["at"] as Array<Numeric>;
+        x = at[0].toFloat();
+        y = at[1].toFloat();
+        reach = at[2].toFloat();
+        mThings = book["things"] as Array<Array>;
+        mStanding = book["standing"] as Array<Array<Numeric>>;
+        if (book.hasKey("light")) {
+            light = book["light"] as Array<Number>;
+            floor = book["floor"] as Array<Number>;
+            tiles = book["tiles"] as Array<Number>;
+            solid = book["solid"] as Array<Number>;
+        }
+    }
+
+    // Sets up one more thing, or all the sprites at the end. False when there is no more to do.
+    function grow(shapes as Array<Face>) as Boolean {
+        if (mNext > mThings.size()) { return false; }
+        if (mNext == mThings.size()) {
+            mNext++;
+            for (var i = 0; i < mStanding.size(); i++) {
+                var at = mStanding[i];
+                var shape = shapes[at[0] as Number];
+                var wide = (shape.metresWide * at[3]).toFloat();
+                standing.add([at[0].toFloat(), at[1].toFloat(), at[2].toFloat(), wide, (shape.metresHigh * at[3]).toFloat(), shape.foot, at[4].toFloat()] as Array<Float>);
+                put(at[1], at[2], wide / 2);
+            }
+            mThings = [];
+            mStanding = [];
+            mNext = 1;
+            return false;
+        }
+        var thing = mThings[mNext];
+        mNext++;
+        put(thing[0] as Numeric, thing[1] as Numeric, thing[2] as Numeric);
+        var own = [] as Array<Face>;
+        var list = thing[3] as Array<Array<Number>>;
+        for (var k = 0; k < list.size(); k++) {
+            var f = list[k];
+            own.add(new Face(f[0], f[1], f[2], f[3], f[4] == 1, f.slice(5, 10), plane(f.slice(10, 19) as Array<Float>), false, f[19]));
+        }
+        things.add(own);
+        heads.add(thing[4] as Number);
+        return true;
+    }
+
+    private function put(east as Numeric, north as Numeric, radius as Numeric) as Void {
+        places.add(((east - x + PLACE_HALF) * PLACE_UNIT).toNumber() | ((north - y + PLACE_HALF) * PLACE_UNIT).toNumber() << 11 | (radius * PLACE_UNIT + 1).toNumber() << 22);
+    }
+
+    private function plane(at as Array<Float>) as Array<Float> {
+        var nx = at[5] * at[7] - at[4] * at[8];
+        var ny = at[3] * at[8] - at[5] * at[6];
+        var nz = at[4] * at[6] - at[3] * at[7];
+        var long = Math.sqrt(nx * nx + ny * ny + nz * nz).toFloat();
+        nx /= long;
+        ny /= long;
+        nz /= long;
+        var out = [nx, ny, nz, nx * at[0] + ny * at[1] + nz * at[2], at[0], at[1], at[2], at[3], at[4]] as Array<Float>;
+        if (at[5].abs() + at[6].abs() + at[7].abs() < 0.001) { return out.add(-at[8]); }
+        return out.addAll([at[5], at[6], at[7], at[8]] as Array<Float>);
+    }
+}

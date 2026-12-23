@@ -26,10 +26,17 @@ const VIEW_SLOPE = 0.73;
 const LIST_SLOPE = 0.9;
 // Metres of room round what is listed, for the steps until the next list.
 const LIST_SPARE = 1.0;
-const SORT_BY = 256;
-// Places are kept in one number each: 11 bits east, 11 north and the radius, in sixteenths of a metre.
+// What is listed is a number: how far off, then which chunk, then which of its things. The last chunk is the actors'.
+const SORT_BY = 4096;
+const SORT_EACH = 64;
+const ACTORS = 63;
+// Places are kept in one number each: 11 bits east and 11 north of the chunk's middle, and the radius, in sixteenths of a metre.
 const PLACE_UNIT = 16.0;
-const PLACE_HALF = 30.0;
+const PLACE_HALF = 64.0;
+// Beyond this somebody is too small to make out.
+const ACTOR_REACH = 45.0;
+// How much of the pictures at half size is kept. The rest goes, what was seen longest ago first.
+const SMALL_BYTES = 1200000;
 // What an entry of the draw list is. An actor is its own number.
 const WALL = -2;
 const SLOPE = -3;
@@ -67,6 +74,12 @@ class Face {
     var far as Float = 0.0;
     // The hours it is there, as bits, and the height and size of a lamp in it.
     var hours as Number = ALL_HOURS;
+    // Its size in metres and how far its foot reaches forward, for something round.
+    var metresWide as Float = 0.0;
+    var metresHigh as Float = 0.0;
+    var foot as Float = 0.0;
+    // Its chunk was let go of.
+    var gone as Boolean = false;
     var glowHigh as Float = 0.0;
     var glowWide as Float = 0.0;
 
@@ -92,10 +105,13 @@ class Face {
     function bytes() as Number {
         return (whole ? 2 : 4) * columns * cell * high;
     }
+
+    function smallBytes() as Number {
+        return (whole ? 2 : 4) * smallWide * smallHigh;
+    }
 }
 
 class Town {
-    var faces as Array<Face> = [] as Array<Face>;
     var shapes as Array<Face> = [] as Array<Face>;
     var wanted as Face?;
     var wantedLarge as Boolean = false;
@@ -103,12 +119,9 @@ class Town {
     var actors as Array<Actor> = [] as Array<Actor>;
     var bytes as Number = 0;
     private var mShop as Shop;
-    private var mPlaces as Array<Number> = [] as Array<Number>;
-    private var mFaces as Array<Array<Face>> = [] as Array<Array<Face>>;
-    // The thing whose distance says which of this one's faces are left out. The parts of an arch change to its simple picture together.
-    private var mHeads as Array<Number> = [] as Array<Number>;
-    // Which shape, where it stands, how wide and how tall, and how far its foot reaches forward from its middle.
-    private var mStanding as Array<Array<Float>> = [] as Array<Array<Float>>;
+    private var mChunks as Array<Chunk> = [] as Array<Chunk>;
+    private var mSmalls as Array<Face> = [] as Array<Face>;
+    private var mSmallBytes as Number = 0;
     // For each face or shape: what it is, its numbers, its pictures and their width and height. Else an actor.
     private var mList as Array<Array<Float> or Array<Picture> or Number> = [] as Array<Array<Float> or Array<Picture> or Number>;
     private var mOrder as Array<Number> = [] as Array<Number>;
@@ -116,8 +129,10 @@ class Town {
     private var mLarge as Array<Face> = [] as Array<Face>;
     private var mReach as Float = LARGE_REACH;
     private var mFrame as Number = 1;
-    private var mStale as Number = 0;
-    private var mDull as Number = 0;
+    // Where the search for something unpainted goes on: which chunk, thing and face.
+    private var mStale as Array<Number> = [0, 0, 0] as Array<Number>;
+    // What is seen but not painted under this light, farthest first.
+    private var mDull as Array<Face> = [] as Array<Face>;
     private var mWantedFar as Float = NOT_SEEN;
     private var mWidth as Number;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
@@ -127,66 +142,82 @@ class Town {
         mWidth = width;
         mShop = shop;
         mLook = {:transform => mMatrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
-        var things = book["things"] as Array<Array>;
-        for (var i = 0; i < things.size(); i++) {
-            var thing = things[i];
-            put(thing[0] as Float, thing[1] as Float, thing[2] as Float);
-            var own = [] as Array<Face>;
-            var list = thing[3] as Array<Array<Number>>;
-            for (var k = 0; k < list.size(); k++) {
-                var f = list[k];
-                own.add(new Face(f[0], f[1], f[2], f[3], f[4] == 1, f.slice(5, 9), plane(f.slice(9, 18) as Array<Float>), false, f[18]));
-            }
-            mFaces.add(own);
-            mHeads.add(thing[4] as Number);
-            faces.addAll(own);
-        }
         var sprites = book["sprites"] as Array<Array<Number>>;
         for (var i = 0; i < sprites.size(); i++) {
             var p = sprites[i];
-            var shape = new Face(p[0], 1, p[1], p[2], true, p.slice(5, 9), [] as Array<Float>, true, p[10]);
-            shape.glowHigh = p[11].toFloat();
-            shape.glowWide = p[12].toFloat();
-            shape.hours = p[13];
+            var shape = new Face(p[0], 1, p[1], p[2], true, p.slice(5, 10), [] as Array<Float>, true, p[11]);
+            shape.metresWide = p[3].toFloat();
+            shape.metresHigh = p[4].toFloat();
+            shape.foot = p[10].toFloat();
+            shape.glowHigh = p[12].toFloat();
+            shape.glowWide = p[13].toFloat();
+            shape.hours = p[14];
             shapes.add(shape);
         }
-        var standing = book["standing"] as Array<Array<Numeric>>;
-        for (var i = 0; i < standing.size(); i++) {
-            var at = standing[i];
-            var size = sprites[at[0] as Number];
-            var wide = (size[3] * at[3]).toFloat();
-            mStanding.add([at[0].toFloat(), at[1].toFloat(), at[2].toFloat(), wide, (size[4] * at[3]).toFloat(), size[9].toFloat(), at[4].toFloat()] as Array<Float>);
-            put(at[1].toFloat(), at[2].toFloat(), wide / 2);
+    }
+
+    function add(chunk as Chunk) as Void {
+        mChunks.add(chunk);
+        mStale = [0, 0, 0] as Array<Number>;
+    }
+
+    // Lets go of a chunk. The list of what is seen may still have some of it until it is made again.
+    function drop(chunk as Chunk) as Void {
+        mChunks.remove(chunk);
+        mStale = [0, 0, 0] as Array<Number>;
+        mOrder = [] as Array<Number>;
+        for (var i = 0; i < chunk.things.size(); i++) {
+            var own = chunk.things[i];
+            for (var k = 0; k < own.size(); k++) {
+                var face = own[k];
+                face.gone = true;
+                if (face.large != null) {
+                    bytes -= face.bytes();
+                    mLarge.remove(face);
+                }
+                if (face.small.size() > 0) { fold(face); }
+                if (wanted == face) { wanted = null; }
+            }
         }
     }
 
-    private function put(x as Float, y as Float, radius as Float) as Void {
-        mPlaces.add(packed(x, y, radius));
+    // How many faces there are to paint.
+    function count() as Number {
+        var out = shapes.size();
+        for (var c = 0; c < mChunks.size(); c++) {
+            var things = mChunks[c].things;
+            for (var i = 0; i < things.size(); i++) { out += things[i].size(); }
+        }
+        return out;
     }
 
-    private function packed(x as Float, y as Float, radius as Float) as Number {
-        return ((x + PLACE_HALF) * PLACE_UNIT).toNumber() | ((y + PLACE_HALF) * PLACE_UNIT).toNumber() << 11 | (radius * PLACE_UNIT + 1).toNumber() << 22;
+    // Takes a face's pictures at half size.
+    function hold(face as Face, pieces as Array<Picture>) as Void {
+        if (face.gone) { return; }
+        if (face.small.size() == 0) {
+            mSmalls.add(face);
+            mSmallBytes += face.smallBytes();
+        }
+        face.small = pieces;
+        face.smallStamp = mShop.stamp;
+        while (mSmallBytes > SMALL_BYTES) {
+            var worst = mSmalls[0];
+            for (var i = 1; i < mSmalls.size(); i++) { if (mSmalls[i].seen < worst.seen) { worst = mSmalls[i]; } }
+            if (worst.seen >= mFrame - 1) { return; }
+            fold(worst);
+        }
     }
 
-    private function plane(at as Array<Float>) as Array<Float> {
-        var nx = at[5] * at[7] - at[4] * at[8];
-        var ny = at[3] * at[8] - at[5] * at[6];
-        var nz = at[4] * at[6] - at[3] * at[7];
-        var long = Math.sqrt(nx * nx + ny * ny + nz * nz).toFloat();
-        nx /= long;
-        ny /= long;
-        nz /= long;
-        var out = [nx, ny, nz, nx * at[0] + ny * at[1] + nz * at[2], at[0], at[1], at[2], at[3], at[4]] as Array<Float>;
-        if (at[5].abs() + at[6].abs() + at[7].abs() < 0.001) { return out.add(-at[8]); }
-        return out.addAll([at[5], at[6], at[7], at[8]] as Array<Float>);
-    }
-
-    function item(k as Number) as Face {
-        return k < faces.size() ? faces[k] : shapes[k - faces.size()];
+    private function fold(face as Face) as Void {
+        face.small = [] as Array<Picture>;
+        face.smallStamp = 0;
+        mSmallBytes -= face.smallBytes();
+        mSmalls.remove(face);
     }
 
     // Takes a face's full-size pictures, and lets go of others' when they get too many.
     function keep(face as Face, pieces as Array<Picture>) as Void {
+        if (face.gone) { return; }
         if (face.large == null) {
             bytes += face.bytes();
             mLarge.add(face);
@@ -210,27 +241,36 @@ class Town {
         }
     }
 
-    // Something that still has an earlier hour's light.
+    // Something that isn't painted yet, or still has an earlier hour's light.
     function stale() as Face? {
-        for (; mStale < faces.size() + shapes.size(); mStale++) {
-            var face = item(mStale);
-            if (face.smallStamp != mShop.stamp) { return face; }
+        for (var i = 0; i < shapes.size(); i++) { if (shapes[i].smallStamp != mShop.stamp) { return shapes[i]; } }
+        // What there is no room for waits until it is seen.
+        if (mSmallBytes > SMALL_BYTES * 3 / 4) { return null; }
+        for (; mStale[0] < mChunks.size(); mStale[0]++) {
+            var things = mChunks[mStale[0]].things;
+            for (; mStale[1] < things.size(); mStale[1]++) {
+                var own = things[mStale[1]];
+                for (; mStale[2] < own.size(); mStale[2]++) { if (own[mStale[2]].smallStamp != mShop.stamp) { return own[mStale[2]]; } }
+                mStale[2] = 0;
+            }
+            mStale[1] = 0;
         }
         return null;
     }
 
     function dull() as Face? {
-        for (; mDull < faces.size() + shapes.size(); mDull++) {
-            var face = item(mDull);
-            if (face.seen == mFrame && face.smallStamp != mShop.stamp) { return face; }
+        while (mDull.size() > 0) {
+            var face = mDull[mDull.size() - 1];
+            if (face.smallStamp != mShop.stamp && !face.gone) { return face; }
+            mDull = mDull.slice(0, mDull.size() - 1);
         }
         return null;
     }
 
     // The hour changed, so no picture is right any more.
     function fade() as Void {
-        mStale = 0;
-        mDull = 0;
+        mStale = [0, 0, 0] as Array<Number>;
+        mDull = [] as Array<Face>;
         for (var i = 0; i < mLarge.size(); i++) { mLarge[i].large = null; }
         mLarge = [];
         bytes = 0;
@@ -256,32 +296,41 @@ class Town {
         mLead = lead;
         var s = Math.sin(eye.heading + lead).toFloat();
         var c = Math.cos(eye.heading + lead).toFloat();
-        var west = (eye.x + PLACE_HALF) * PLACE_UNIT;
-        var south = (eye.y + PLACE_HALF) * PLACE_UNIT;
-        var places = mPlaces;
-        var count = places.size();
         // Until the next list the view turns on, so a fast turn needs to see farther round.
         var slope = LIST_SLOPE + lead.abs();
         var order = [] as Array<Number>;
-        for (var i = 0; i < count; i++) {
-            var place = places[i];
-            var radius = place >> 22;
-            var dx = (place & 2047) - west;
-            var dy = (place >> 11 & 2047) - south;
-            var ahead = dx * s + dy * c + radius;
+        for (var k = 0; k < mChunks.size(); k++) {
+            var chunk = mChunks[k];
+            var dx = chunk.x - eye.x;
+            var dy = chunk.y - eye.y;
+            var ahead = dx * s + dy * c + chunk.reach;
             if (ahead < 0) { continue; }
-            var aside = dx * c - dy * s;
-            var edge = ahead * slope + radius;
-            if (aside > edge || aside < -edge) { continue; }
-            order.add(Math.sqrt(dx * dx + dy * dy).toNumber() * SORT_BY + i);
+            var aside = (dx * c - dy * s).abs();
+            if (aside > ahead * slope + chunk.reach) { continue; }
+            var west = (PLACE_HALF - dx) * PLACE_UNIT;
+            var south = (PLACE_HALF - dy) * PLACE_UNIT;
+            var places = chunk.places;
+            var count = places.size();
+            for (var i = 0; i < count; i++) {
+                var place = places[i];
+                var radius = place >> 22;
+                dx = (place & 2047) - west;
+                dy = (place >> 11 & 2047) - south;
+                ahead = dx * s + dy * c + radius;
+                if (ahead < 0) { continue; }
+                aside = dx * c - dy * s;
+                var edge = ahead * slope + radius;
+                if (aside > edge || aside < -edge) { continue; }
+                order.add(Math.sqrt(dx * dx + dy * dy).toNumber() * SORT_BY + k * SORT_EACH + i);
+            }
         }
         for (var i = 0; i < actors.size(); i++) {
-            var dx = (actors[i].x + PLACE_HALF) * PLACE_UNIT - west;
-            var dy = (actors[i].y + PLACE_HALF) * PLACE_UNIT - south;
-            var ahead = dx * s + dy * c + PLACE_UNIT;
+            var dx = actors[i].x - eye.x;
+            var dy = actors[i].y - eye.y;
+            var ahead = dx * s + dy * c + 1;
             var aside = (dx * c - dy * s).abs();
-            if (ahead < 0 || aside > ahead * slope + PLACE_UNIT) { continue; }
-            order.add(Math.sqrt(dx * dx + dy * dy).toNumber() * SORT_BY + count + i);
+            if (ahead < 0 || ahead > ACTOR_REACH || aside > ahead * slope + 1) { continue; }
+            order.add((Math.sqrt(dx * dx + dy * dy) * PLACE_UNIT).toNumber() * SORT_BY + ACTORS * SORT_EACH + i);
         }
         order.sort(null);
         mOrder = order;
@@ -299,29 +348,36 @@ class Town {
         var x = eye.x;
         var y = eye.y;
         var z = eye.z;
-        var places = mPlaces;
-        var count = places.size();
-        var things = mFaces.size();
+        var chunks = mChunks;
+        mDull = [] as Array<Face>;
         var hour = 1 << mShop.hour;
         var order = mOrder;
         var out = [] as Array<Array<Float> or Array<Picture> or Number>;
         for (var k = order.size() - 1; k >= 0; k--) {
-            var i = order[k] % SORT_BY;
+            var i = order[k] % SORT_EACH;
             var far = order[k] / SORT_BY / PLACE_UNIT;
-            if (i < count && far < IN_THE_WAY) {
+            var which = order[k] / SORT_EACH % SORT_EACH;
+            if (which == ACTORS) {
+                out.add(i);
+                continue;
+            }
+            var chunk = chunks[which];
+            var places = chunk.places;
+            var things = chunk.things.size();
+            if (far < IN_THE_WAY) {
                 var radius = (places[i] >> 22) / PLACE_UNIT;
                 // The camera is inside it, or brushes past it.
                 if (radius < IN_THE_WAY && far < (i < things ? radius : radius * 0.6) + CLOSEST) { continue; }
             }
             if (i < things) {
-                var own = mFaces[i];
+                var own = chunk.things[i];
                 far -= (places[i] >> 22) / PLACE_UNIT;
-                var head = mHeads[i];
+                var head = chunk.heads[i];
                 var reach = far;
                 if (head != NO_HEAD) {
                     var place = places[head];
-                    var dx = (place & 2047) / PLACE_UNIT - PLACE_HALF - x;
-                    var dy = (place >> 11 & 2047) / PLACE_UNIT - PLACE_HALF - y;
+                    var dx = (place & 2047) / PLACE_UNIT - PLACE_HALF + chunk.x - x;
+                    var dy = (place >> 11 & 2047) / PLACE_UNIT - PLACE_HALF + chunk.y - y;
                     reach = Math.sqrt(dx * dx + dy * dy).toFloat() - (place >> 22) / PLACE_UNIT;
                 }
                 for (var f = 0; f < own.size(); f++) {
@@ -331,7 +387,7 @@ class Town {
                     if (until < 0 ? reach <= -until : reach > until) { continue; }
                     if (g[0] * x + g[1] * y + g[2] * z < g[3] && !face.both) { continue; }
                     if (g.size() != WALL_SIZE) {
-                        add(out, SLOPE, g, pictures(face, far));
+                        show(out, SLOPE, g, pictures(face, far));
                         continue;
                     }
                     var px = g[4] - x;
@@ -348,21 +404,21 @@ class Town {
                         var edgeLast = last * slope + LIST_SPARE;
                         if ((aside > edge && asideLast > edgeLast) || (aside < -edge && asideLast < -edgeLast)) { continue; }
                     }
-                    add(out, WALL, g, pictures(face, far));
+                    show(out, WALL, g, pictures(face, far));
                 }
-            } else if (i < count) {
-                var stand = mStanding[i - things];
+            } else {
+                var stand = chunk.standing[i - things];
                 var shape = shapes[stand[SHAPE_KIND].toNumber()];
                 if (far > shape.until || shape.hours & hour == 0) { continue; }
-                add(out, SHAPE, stand, pictures(shape, far));
-            } else {
-                out.add(i - count);
+                show(out, SHAPE, stand, pictures(shape, far));
             }
         }
         mList = out;
     }
 
-    private function add(out as Array<Array<Float> or Array<Picture> or Number>, kind as Number, numbers as Array<Float>, pieces as Array<Picture>) as Void {
+    private function show(out as Array<Array<Float> or Array<Picture> or Number>, kind as Number, numbers as Array<Float>, pieces as Array<Picture>) as Void {
+        // It isn't painted yet.
+        if (pieces.size() == 0) { return; }
         out.add(kind);
         out.add(numbers);
         out.add(pieces);
@@ -492,6 +548,7 @@ class Town {
         if (large != null) { return large; }
         if (face.smallStamp != mShop.stamp) {
             want(face, false, far);
+            mDull.add(face);
         } else if (far < mReach) {
             want(face, true, far + LARGE_AFTER);
         }

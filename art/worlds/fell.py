@@ -813,7 +813,7 @@ def mix(a, b, t):
 def ground(kit):
     """Snow with paths trodden in it, and a spiral walked round and round inside the ring by people losing count."""
     rng = kit.rng
-    n, size = 266, 2 * T.FLOOR + 1.0
+    n, size = 266, 41.0
     step = size / n
     spots = [[(-size / 2 + i * step, -size / 2 + j * step) for i in range(n + 1)] for j in range(n + 1)]
     wear = [[worn(x, y) for x, y in row] for row in spots]
