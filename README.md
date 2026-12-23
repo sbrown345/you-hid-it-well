@@ -47,7 +47,7 @@ The three places in the open air are each about 100 metres across.
 | DOWN | Step back |
 | START, or tap yourself | Talk, look or hide. With nobody near it leaps, and in the air it flaps |
 | Tap the sky | Close your eyes and pick another hour |
-| BACK twice | Leave |
+| BACK twice | Leave. Once is enough on the title and the pictures. While you pick an hour, BACK stays at the one it is |
 | Hold UP on the title, or hold a finger there | Jump to any step of the story |
 
 **It saves by itself**, whenever you learn something, change the hour or stand still for a moment. CARRY ON takes you back to where you stood. The last hour starts again from its beginning. A jump puts your own game aside, and **Back to my game** in the same menu brings it back.

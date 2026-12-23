@@ -148,7 +148,7 @@ class Play {
         mFx = new Fx(where, width, world.shop);
         mCast = new Cast(where, world.shop);
         mGoal = new Rim(width);
-        mHourLabel = new Label(width * 4 / 5, Graphics.FONT_SMALL, 0xFFE9A8);
+        mHourLabel = new Label(width * 19 / 20, Graphics.FONT_SMALL, 0xFFE9A8);
         mHow = new Label(width * 4 / 5, Graphics.FONT_XTINY, NARRATOR);
         mToast = new Words(width, (width * TOAST_TOP).toNumber(), Graphics.FONT_XTINY);
     }
@@ -534,7 +534,7 @@ class Play {
     }
 
     private function pickHour(way as Number) as Void {
-        if (mClosing) { return; }
+        if (mClosing || sign != null) { return; }
         if (way == 0) {
             mPickMs = PICK_HOUR_MS;
             return;
@@ -544,9 +544,14 @@ class Play {
         mSound.play(SOUND_TICK);
     }
 
-    // True for a second press soon after the first.
+    // True for a second press soon after the first. While an hour is being chosen, it stays the one it was.
     function askToLeave() as Boolean {
         var w = walk;
+        if (mPicking >= 0 && sign == null) {
+            mPicking = world.shop.hour;
+            mPickMs = PICK_HOUR_MS;
+            return false;
+        }
         if (mLeaving > 0 || w == null) { return true; }
         w.stop();
         keep();

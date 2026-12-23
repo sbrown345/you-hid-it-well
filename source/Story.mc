@@ -30,6 +30,8 @@ class Story {
     private var mFacts as Dictionary<String, Boolean> = {} as Dictionary<String, Boolean>;
     // Started again, but not yet far enough to put it over the old game.
     private var mFresh as Boolean = false;
+    // This game was jumped into. The one it was jumped from is put aside.
+    private var mJumped as Boolean = false;
 
     function initialize() {
         read(Application.Storage.getValue(SAVE_KEY) as Saved?);
@@ -43,6 +45,8 @@ class Story {
         page = saved.hasKey("page") ? saved["page"] as Number : 0;
         place = saved["place"] as Array<Float>?;
         inside = saved.hasKey("inside");
+        // Older versions didn't say.
+        mJumped = saved.hasKey("jumped") ? saved["jumped"] as Boolean : jumped();
         mFacts = {} as Dictionary<String, Boolean>;
         var facts = saved["facts"] as Array<String>;
         for (var i = 0; i < facts.size(); i++) { mFacts[facts[i]] = true; }
@@ -51,7 +55,7 @@ class Story {
     }
 
     private function written() as Saved {
-        var out = {"stage" => stage, "hour" => hour, "finished" => finished, "page" => page, "facts" => mFacts.keys()} as Saved;
+        var out = {"stage" => stage, "hour" => hour, "finished" => finished, "page" => page, "jumped" => mJumped, "facts" => mFacts.keys()} as Saved;
         var at = place;
         if (at != null) { out["place"] = at; }
         if (inside) { out["inside"] = true; }
@@ -61,6 +65,8 @@ class Story {
     function save() as Void {
         mFresh = false;
         Application.Storage.setValue(SAVE_KEY, written());
+        // Once a new game has got to its first life, that is the player's game.
+        if (!mJumped && stage > STAGE_OPENING && jumped()) { Application.Storage.deleteValue(ASIDE_KEY); }
     }
 
     // Goes on to the start of a stage.
@@ -80,8 +86,9 @@ class Story {
 
     // Starts from a step of a chapter, as someone who has learned all that comes before it.
     function jump(chapters as Array<Array<Array>>, chapter as Number, step as Number) as Void {
-        if (!jumped()) { Application.Storage.setValue(ASIDE_KEY, written()); }
+        if (!mJumped && (stage > STAGE_OPENING || !jumped())) { Application.Storage.setValue(ASIDE_KEY, written()); }
         restart();
+        mJumped = true;
         for (var i = 0; i <= chapter; i++) {
             var steps = chapters[i];
             for (var j = 0; j < steps.size() && (i < chapter || j <= step); j++) {
@@ -106,6 +113,7 @@ class Story {
 
     function jumpBack() as Void {
         read(Application.Storage.getValue(ASIDE_KEY) as Saved?);
+        mJumped = false;
         save();
         Application.Storage.deleteValue(ASIDE_KEY);
     }
@@ -122,6 +130,7 @@ class Story {
         inside = false;
         mFacts = {} as Dictionary<String, Boolean>;
         mFresh = true;
+        mJumped = false;
     }
 
     function life() as Number {

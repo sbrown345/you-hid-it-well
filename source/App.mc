@@ -448,7 +448,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
     // BACK is under the thumb that steadies the watch while a finger presses UP, so one press isn't enough.
     function onBack() as Boolean {
         var play = mView.play;
-        return play != null && !play.askToLeave();
+        return play != null && mView.plates == null && !play.askToLeave();
     }
 
     function onMenu() as Boolean {
