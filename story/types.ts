@@ -77,6 +77,7 @@ export interface Beat {
 export interface Hide {
   id: string;
   label: string;
+  /** Its luggage tag hangs here, or beside it if this is in something solid that nobody has to climb. */
   x: number;
   y: number;
   /** Height to reach, for one that has to be flown to. */

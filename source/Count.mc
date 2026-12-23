@@ -51,13 +51,7 @@ class Count {
         mThing.glow = 0.7;
         var hides = last["hides"] as Array<Array>;
         for (var i = 0; i < hides.size(); i++) {
-            var x = (hides[i][2] as Numeric).toFloat();
-            var y = (hides[i][3] as Numeric).toFloat();
-            var z = (hides[i][4] as Numeric).toFloat();
-            // Above whatever solid thing is there.
-            var floor = world.ground(x, y);
-            if (floor < OUTSIDE && z < floor) { z = floor; }
-            var tag = new Spinner(cast, "tag", x, y, z + 1.0);
+            var tag = new Spinner(cast, "tag", hides[i][6] as Numeric, hides[i][7] as Numeric, (hides[i][8] as Numeric) + 1.0);
             tag.glow = 1.3;
             tag.size = 1.3;
             tag.bob = 0.14;

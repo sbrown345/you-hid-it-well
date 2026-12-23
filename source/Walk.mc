@@ -20,6 +20,7 @@ const STICK_FORWARD = 60.0;
 // A press shorter than this keeps the hero walking.
 const TAP_MS = 300;
 const STEPS_BACK_MS = 700;
+const HELD_BACK_MS = 900;
 const EASE_MS = 120.0;
 const STEP_UP = 0.5;
 // Where the hero can't go straight on, the way slips along what is there, at these angles, and the hero turns along it.
@@ -245,6 +246,10 @@ class Walk {
         mRise = 0.0;
     }
 
+    function moves() as Boolean {
+        return mSpeed.abs() > 0.3;
+    }
+
     // Off something springy.
     function bounce(speed as Float, ms as Number) as Void {
         up = true;
@@ -269,6 +274,8 @@ class Walk {
         landed = 0.0;
         mKeyMs += ms;
         mStepsBack -= mStepsBack > ms ? ms : mStepsBack;
+        // The watch doesn't say when a key comes up that opened a shortcut of its own.
+        if (mKeyPush < 0 && mKeyMs > HELD_BACK_MS) { mKeyPush = 0; }
         if (!held) { push = mStickPush != 0 ? mStickPush : mKeyPush != 0 ? mKeyPush.toFloat() : mStepsBack > 0 ? -1.0 : mGoing ? 1.0 : 0.0; }
         mSteer = (mSteer + ((held ? 0.0 : mStickTurn) - mSteer) * (ms < STEER_MS ? ms / STEER_MS : 1.0)).toFloat();
         hero.facing = within(hero.facing + mSteer * STEER_RATE * t);

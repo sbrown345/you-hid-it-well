@@ -1,6 +1,6 @@
 import type { Goes, Life, Line } from "./types";
 
-const OUT: Goes = { to: [-41.0, 8.0, 90], as: "BACK UP" };
+const OUT: Goes = { to: [-39.9, 8.0, 90], as: "BACK UP" };
 const FIRST: Goes = { to: [-50, -27.2, 180, "inside"], as: "THE FIRST FLOOR" };
 const FIRST_BY_STAIRS: Goes = { to: [-50, -53.0, 0, "inside"], as: "THE FIRST FLOOR" };
 const THIRD: Goes = { to: [50, -30.6, 180, "inside"], as: "THE THIRD FLOOR" };

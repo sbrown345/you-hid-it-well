@@ -6,7 +6,8 @@ export const fell: Life = {
   title: "The Countless Stones",
   hours: ["MORNING", "LATE SUN", "DUSK", "MOONRISE", "THE LAST HOUR"],
   hero: "nan",
-  start: [20.6, -9.4, 285],
+  // Not within reach of the doorstep, which is a hiding place.
+  start: [19.2, -9.8, 285],
   ways: {
     places: {
       home: [20.6, -9.4], bend: [15, -12.4], turn: [7, -17], green: [-0.2, -20.6], fire: [-0.6, -26], south: [0.2, -34], end: [0.4, -41],

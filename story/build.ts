@@ -6,8 +6,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { give, keep, LIVES, opening } from "./index";
 import { chapters } from "./jumps";
+import { heights } from "./stand";
 import { ways } from "./ways";
-import { type Beat, type Goes, type Hour, HOURS, type Life, type Plate, SONG, type Stand } from "./types";
+import { type Beat, type Goes, type Hide, type Hour, HOURS, type Life, type Plate, SONG, type Stand } from "./types";
 
 const page = (p: Plate) => ({ picture: p.picture, say: p.say, when: p.when ?? "", hum: p.hum ?? [], count: p.count ?? false });
 
@@ -49,9 +50,19 @@ function life(l: Life) {
       }
       : {}),
     ...(l.last
-      ? { last: { ...l.last, hides: l.last.hides.map((h) => [h.id, h.label, h.x, h.y, h.z, h.say]) } }
+      ? { last: { ...l.last, hides: l.last.hides.map((h) => [h.id, h.label, h.x, h.y, h.z, h.say, ...tag(l, h)]) } }
       : {}),
   };
+}
+
+/** Where the luggage tag of a hiding place hangs: over it, or this side of whatever solid thing it is in. */
+function tag(l: Life, h: Hide): [number, number, number] {
+  const height = heights(l.id), long = Math.hypot(l.start[0] - h.x, l.start[1] - h.y);
+  const out = (d: number) => [h.x + ((l.start[0] - h.x) / long) * d, h.y + ((l.start[1] - h.y) / long) * d] as const;
+  if (h.z === 0 && height(h.x, h.y) > 0.5) {
+    for (let d = 0; d < 4; d += 0.2) if (height(...out(d)) < 0.5) return [...out(d + 0.5), 0];
+  }
+  return [h.x, h.y, h.z];
 }
 
 const folder = new URL("../resources/story/", import.meta.url).pathname;

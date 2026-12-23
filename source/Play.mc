@@ -27,6 +27,9 @@ const KEEP_MOVED = 0.8;
 const CALL_MS = 5200;
 const FIRE_HOT = 0.75;
 const BOUNCE = 7.4;
+// Each bounce is this much of the one before, for whoever does nothing. The last is the least.
+const BOUNCE_LESS = 0.8;
+const BOUNCE_LEAST = 3.0;
 const BOUNCE_MS = 1100;
 const CAT_BESIDE = 1.15;
 const CAT_REACH = 1.2;
@@ -109,6 +112,7 @@ class Play {
     private var mLeaving as Number = 0;
     private var mClock as Number = 0;
     private var mHopped as Number = 0;
+    private var mSpring as Float = BOUNCE;
     private var mMisses as Number = 0;
     // The spot the cat sits by to show it. Negative if it has nothing to show.
     private var mBeside as Number = -1;
@@ -149,7 +153,7 @@ class Play {
         mCast = new Cast(where, world.shop);
         mGoal = new Rim(width);
         mHourLabel = new Label(width * 19 / 20, Graphics.FONT_SMALL, 0xFFE9A8);
-        mHow = new Label(width * 4 / 5, Graphics.FONT_XTINY, NARRATOR);
+        mHow = new Label(width * 9 / 10, Graphics.FONT_XTINY, NARRATOR);
         mToast = new Words(width, (width * TOAST_TOP).toNumber(), Graphics.FONT_XTINY);
     }
 
@@ -468,7 +472,8 @@ class Play {
 
     function tap(x as Number, y as Number) as Void {
         if (mPicking >= 0) {
-            pickHour(1);
+            // By touch alone, the last hour is begun on its name.
+            pickHour(mPicking == LAST_HOUR && y > mWidth * 0.4 && y < mWidth * 0.75 ? 0 : 1);
         } else if (mPanel != null) {
             tell(-1, x, y);
         } else if (mDawn != null) {
@@ -492,6 +497,12 @@ class Play {
     function act() as Void {
         var w = walk as Walk;
         if (w.held) { return; }
+        mSpring = BOUNCE;
+        // Whoever presses on through what is asked of them hasn't chosen a place yet.
+        if (mCount != null && mToastMs > 0) {
+            mToastMs = 0;
+            return;
+        }
         look(w);
         if (!inReach(w)) {
             w.leap();
@@ -805,8 +816,11 @@ class Play {
         for (var i = 0; i < mAnimals.size(); i++) {
             var a = mAnimals[i];
             if (a.near(w.hero.x, w.hero.y) > 0.8) { continue; }
+            if (w.moves()) { mSpring = BOUNCE; }
+            if (mSpring < BOUNCE_LEAST) { return; }
             a.squash = 0.45;
-            w.bounce(BOUNCE, BOUNCE_MS);
+            w.bounce(mSpring, BOUNCE_MS);
+            mSpring *= BOUNCE_LESS;
             buzz(70, 60);
             var sheep = a.model.name.equals("sheep");
             mSound.play(sheep ? SOUND_SHEEP : SOUND_GOOSE);
@@ -957,8 +971,10 @@ class Play {
             return;
         }
         if (mPicking >= 0) {
-            mPickMs += ms;
-            if (sign == null) { mHow.draw(dc, mWidth / 2, (mWidth * 0.64).toNumber(), "UP or DOWN to choose"); }
+            // Nobody comes back from the last hour, so it waits for a yes.
+            var asks = mPicking == LAST_HOUR && sign == null;
+            if (!asks) { mPickMs += ms; }
+            if (sign == null) { mHow.draw(dc, mWidth / 2, (mWidth * 0.64).toNumber(), asks ? "START or tap. No way back." : "UP or DOWN to choose"); }
             if (mPickMs < PICK_HOUR_MS) { return; }
             var hour = mPicking;
             mPicking = -1;
