@@ -61,6 +61,7 @@ mj build .                                       # debug build, bin/Hid.prg
 mj build . --release                             # release build, bin/release/Hid.prg
 mj web . out/you-hid-it-well.html --release      # one web page that plays the game
 bun install && bun run check                     # types, and that nothing you do can lock you out
+mj test .                                        # every line of the story fits its page
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
 bun tools/saves.ts                               # leaves in every way, comes back, and jumps to every step
 bun tools/film.ts                                # films the picture at the top of this page

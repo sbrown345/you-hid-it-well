@@ -106,7 +106,7 @@ When you have the line and know who is coming, the last hour opens. He counts fr
 
 ## The run of it
 
-1. **Marrow Street.** The tag. The sofa. "I'll count down from ten."
+1. **Marrow Street.** The office under platform four. The tag, in Wren's own handwriting. The sofa, and four hummed notes. "I'll count down from ten."
 2. **The Drowning School.** The door to the Vault opens for the name of whoever first carried the Song here. The name was plastered over on the bell tower, and only low sun shows it: AMMU. Down past the sealed secrets and the lamp oil, the ninth floor is letting the sea in, and there is the shell. *Nothing is lost.* The Warden burns the boats.
 3. **Tape two.** Teague asks whether the man really counted. He pulls down his cuff.
 4. **The House of Life.** The second line was never catalogued. The mason said his obelisk would point to it once a day, and the goose girl knows when. A clay whistle, stopped with wax. *Until it is kept.* Setna burns the jars.

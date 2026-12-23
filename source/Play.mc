@@ -11,6 +11,7 @@ const ECHO_REACH = 1.0;
 const SHUT_MS = 350;
 const PICK_MS = 1100;
 const REPAINT_MS = 140;
+const TOAST_TOP = 0.66;
 const TOAST_MS = 4200;
 const ASIDE = -0.7;
 // A thing isn't gone round, only looked down on.
@@ -135,7 +136,7 @@ class Play {
         mCast = new Cast(where, world.shop);
         mGoal = new Rim(width);
         mHourLabel = new Label(width * 4 / 5, Graphics.FONT_SMALL, 0xFFE9A8);
-        mToast = new Words(width, (width * 0.66).toNumber(), Graphics.FONT_XTINY);
+        mToast = new Words(width, (width * TOAST_TOP).toNumber(), Graphics.FONT_XTINY);
     }
 
     // Paints the world a bit at a time. True when it is ready to be walked in.

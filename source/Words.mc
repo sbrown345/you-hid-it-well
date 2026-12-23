@@ -10,7 +10,7 @@ const RIM = 18;
 const RIM_GAP = 8;
 
 // A few rows of text that fit the round screen, written once into a picture and then uncovered row by row. What doesn't
-// fit waits for the next page.
+// fit waits for the next page, which starts with a new sentence if it can.
 class Words {
     private var mPicture as Picture;
     private var mDc as Graphics.Dc;
@@ -60,27 +60,55 @@ class Words {
         if (mRest.size() == 0) { return false; }
         clean(mDc);
         mMs = 0;
+        var count = lay(mRest.size(), false);
+        if (count < mRest.size()) { count = stop(count); }
+        lay(count, true);
+        mRest = mRest.slice(count, null);
+        return true;
+    }
+
+    // Fills the rows with as many of the first `most` words as fit, and says how many did.
+    private function lay(most as Number, seen as Boolean) as Number {
         mShown = 0;
         var k = 0;
         var middle = mWidth / 2;
-        while (mShown < ROWS && k < mRest.size()) {
+        while (mShown < ROWS && k < most) {
             var off = mTop + (mShown + 1) * mRow - middle;
             var room = 2 * Math.sqrt(middle * middle - off * off) - 2 * RIM;
             var row = mRest[k];
             k++;
-            while (k < mRest.size() && mDc.getTextWidthInPixels(row + " " + mRest[k], mFont) < room) {
+            while (k < most && mDc.getTextWidthInPixels(row + " " + mRest[k], mFont) < room) {
                 row += " " + mRest[k];
                 k++;
             }
-            var y = mShown * mRow;
-            mDc.setColor(INK_SHADE, Graphics.COLOR_TRANSPARENT);
-            mDc.drawText(middle + 2, y + 2, mFont, row, Graphics.TEXT_JUSTIFY_CENTER);
-            mDc.setColor(mColour, Graphics.COLOR_TRANSPARENT);
-            mDc.drawText(middle, y, mFont, row, Graphics.TEXT_JUSTIFY_CENTER);
+            if (seen) {
+                var y = mShown * mRow;
+                mDc.setColor(INK_SHADE, Graphics.COLOR_TRANSPARENT);
+                mDc.drawText(middle + 2, y + 2, mFont, row, Graphics.TEXT_JUSTIFY_CENTER);
+                mDc.setColor(mColour, Graphics.COLOR_TRANSPARENT);
+                mDc.drawText(middle, y, mFont, row, Graphics.TEXT_JUSTIFY_CENTER);
+            }
             mShown++;
         }
-        mRest = mRest.slice(k, null);
-        return true;
+        return k;
+    }
+
+    // How many of the first `count` words to show, so that the page ends with a sentence, or else at a comma.
+    private function stop(count as Number) as Number {
+        for (var i = count; i > 0; i--) { if (ends(mRest[i - 1], ".?!")) { return i; } }
+        for (var i = count; i > count / 2; i--) { if (ends(mRest[i - 1], ",:;")) { return i; } }
+        return count;
+    }
+
+    private function ends(word as String, marks as String) as Boolean {
+        return marks.find(word.substring(word.length() - 1, word.length()) as String) != null;
+    }
+
+    // Whether the page stops in the middle of a sentence. `text` is all that was written.
+    (:debug)
+    function broken(text as String) as Boolean {
+        var words = split(text);
+        return mRest.size() > 0 && !ends(words[words.size() - mRest.size() - 1], ".?!");
     }
 
     // True when all of the page is there.

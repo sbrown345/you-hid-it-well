@@ -320,7 +320,7 @@ export const school: Life = {
     { at: "pool", say: [["", "Sweet water, on an island in the sea. Nobody here thinks that's strange. That's strange."]] },
     { at: "waterway", needs: ["wet"], say: [["", "It carries the sea back to the sea. All day, all night. Somebody down there has been bailing out an island."]] },
     { at: "waterway", say: [["", "Water runs along the top, day and night, out of the Vault and away to sea. Nobody has asked Dovic where it comes from."]] },
-    { at: "nets", say: [["", "Nets, drying. There's a hole in every one, and a neat knot beside each hole, and another hole beside each knot."]] },
+    { at: "nets", say: [["", "Nets, drying. Every hole has a neat knot beside it. Every knot has another hole."]] },
     { at: "fig", say: [["", "The oldest thing on the island. It has seen every one of these secrets walk past."]] },
   ],
   last: {

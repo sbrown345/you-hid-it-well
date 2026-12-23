@@ -234,7 +234,7 @@ export const house: Life = {
     { x: 44.6, y: 3.2, z: 4.8, say: "Beer on the roof. Hori doing all the voices." },
     { x: -36.4, y: 7.4, z: 0.6, say: "Waking up one summer to find that the river had come to see you." },
     { x: 20.6, y: 17.2, z: 0.6, say: "Khay whistling. Badly. You could tell it was on purpose." },
-    { x: 12.9, y: 37.6, z: 0.6, say: "Finding a joke in a margin, in your own handwriting, from forty years ago. Laughing." },
+    { x: 12.9, y: 37.6, z: 0.6, say: "A joke in a margin, in your own handwriting, forty years old. Laughing." },
   ],
   after: [
     { picture: "jars", say: [["", "Ten thousand jars. It took until morning."], ["", "Iput sat down in the road and began to recite the ones she knew by heart."], ["", "People stopped to listen. Nobody had ever read them any of it before."]] },

@@ -248,8 +248,8 @@ export const fell: Life = {
     { x: 0, y: 28, z: 5.0, say: "The fell from above, and one lit window, and knowing whose." },
     { x: -19.0, y: -27.0, z: 9.6, say: "Church bells, in snow. As if somebody had put a coat on them." },
     { x: 26.0, y: -8.0, z: 5.4, say: "Nine babies in one winter, and every one of them furious." },
-    { x: 22.6, y: 17.6, z: 0.6, say: "Going through the ice at six, and being pulled out by the hair, and being glad of the hair." },
-    { x: -31.4, y: -1.2, z: 0.6, say: "Wat, at nineteen, trying to give you a lamb. You said, what would I do with a lamb?" },
+    { x: 22.6, y: 17.6, z: 0.6, say: "Going through the ice at six. Being pulled out by the hair, and glad of it." },
+    { x: -31.4, y: -1.2, z: 0.6, say: "Wat, at nineteen, trying to give you a lamb. What would you do with a lamb?" },
     { x: -10.4, y: 40.6, z: 0.6, say: "Bringing a boy up here, once, and neither of you counting anything." },
   ],
   after: [

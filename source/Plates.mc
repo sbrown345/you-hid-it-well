@@ -5,7 +5,9 @@ import Toybox.WatchUi;
 
 const PAN_MS = 14000.0;
 const PAN_SCALE = 0.09;
-const FADE_MS = 420;
+const FADE_MS = 900;
+// A new picture is alone for this long before its words come.
+const ALONE_MS = 1300;
 const PLATE_TOP = 0.64;
 const COUNT_FROM = 10;
 const COUNT_EACH_MS = 620;
@@ -123,6 +125,7 @@ class Plates {
             return;
         }
         if (!mWords.whole()) {
+            mMs = mMs < ALONE_MS ? ALONE_MS : mMs;
             mWords.hurry();
             return;
         }
@@ -157,7 +160,7 @@ class Plates {
             countDown(dc, ms);
             return;
         }
-        if (mOver) { return; }
+        if (mOver || mMs < ALONE_MS) { return; }
         var top = (mWidth * (PLATE_TOP - 0.02)).toNumber();
         dc.setFill(0x60080A14);
         dc.fillRectangle(0, top - 26, mWidth, 13);

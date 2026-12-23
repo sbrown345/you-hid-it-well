@@ -15,7 +15,7 @@ const SPOTS: { life: string; hide: string; label: string; x: number; y: number; 
 
 const FOUND: Record<string, Beat["say"]> = {
   "school:bell": [["", "Inside the bell, where nobody looks up. A shell, the size of a fist."]],
-  "school:well": [["", "You reach into the well, past the stars, and somebody's hand puts a shell in yours."]],
+  "school:well": [["", "You reach into the well, past the stars. Somebody's hand puts a shell in yours."]],
   "school:fig": [["", "Between two roots, tucked in. A shell, the size of a fist."]],
   "house:pond": [["", "A goose comes up with it. She has never told anybody. The clay whistle."]],
   "house:paws": [["", "Between the paws, where a cat would put it. The clay whistle."]],
