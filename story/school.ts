@@ -31,8 +31,8 @@ export const school: Life = {
     start: FIRST.to,
     door: "door",
     levels: [
-      { at: [-50, -40], stairs: "stairs1", out: "out", deep: 34, wet: [0, 0, 0, 0, 0] },
-      { at: [50, -40], stairs: "stairs3", deep: 24, wet: [0, 0, 0, 0, 0] },
+      { at: [-50, -40], stairs: "stairs1", out: "out", deep: 14, wet: [0, 0, 0, 0, 0] },
+      { at: [50, -40], stairs: "stairs3", deep: 0, wet: [0, 0, 0, 0, 0] },
       { at: [0, 40], stairs: "stairs9", deep: 0.35, wet: [0.12, 0.2, 0.32, 0.5, 0.6] },
     ],
     ways: {

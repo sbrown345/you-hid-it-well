@@ -164,6 +164,8 @@ class World:
     suns: dict = field(default_factory=lambda: dict(morning=(0.62, -0.68, 0.95), evening=(-0.92, -0.22, 0.42)))
     # True where nothing can be stood on, for floors with a sea or a sky under them.
     outside: object = None
+    # A place in the chunk whose ground goes on beyond the map, or None for the first chunk.
+    edge: tuple = None
     # Metres from the middle to each edge, in whole chunks.
     half: float = 20.0
     # How far off, in metres, the panorama seems to be when one walks.

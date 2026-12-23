@@ -26,7 +26,16 @@ function under(world as String) as Under? {
         var tints = [0x50C8BC, 0x50C8BC, 0x48BCB4, 0x38A8A4, 0x38A8A4] as Array<Number>;
         var fills = [] as Array<Number>;
         for (var i = 0; i < tints.size(); i++) { fills.add(times(SEA_MEAN, tints[i])); }
-        return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 11.0, 0.35, [0.16, 0.08, -0.14, 0.12] as Array<Float>, tints, fills, 4, false);
+        return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 18.0, 0.35, [0.16, 0.08, -0.14, 0.12] as Array<Float>, tints, fills, 4, false);
+    }
+    if (world.equals("house")) {
+        var tints = [0xC8F0D8, 0xF0B888, 0x8C66A0, 0x2C4878, 0x7A4438] as Array<Number>;
+        var fills = [] as Array<Number>;
+        for (var i = 0; i < tints.size(); i++) { fills.add(times(SEA_MEAN, tints[i])); }
+        var nile = new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 14.0, 0.4, [0.05, -0.42, -0.08, -0.7] as Array<Float>, tints, fills, 4, false);
+        // As BANK in art/worlds/house.py.
+        nile.bank = -28.0;
+        return nile;
     }
     if (world.equals("between")) {
         return new Under(Rez.Drawables.Deep, Rez.Drawables.DeepTop, 130.0, 26.0, [0.8, 0.3, -0.5, 0.9] as Array<Float>,

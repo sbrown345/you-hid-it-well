@@ -348,8 +348,10 @@ class Under {
     private var mAlways as Boolean;
     private var mTints as Array<Number>;
     private var mFills as Array<Number>;
-    // Metres that it lies below the floor.
+    // Metres that it lies below the floor, or 0 where there is nothing below it.
     var deep as Float;
+    // Dry land goes on for ever to the east of this, or null where there is none.
+    var bank as Float?;
     // Metres that a tile covers, and how fast each of the two layers drifts in metres a second.
     private var mTile as Float;
     private var mDrift as Array<Float>;
@@ -399,6 +401,44 @@ class Under {
             cover(dc, eye, mSkin, mTile, scale, zero, nearest, farthest, 0, 0.0);
             cover(dc, eye, mTop, mTile, scale, zero, nearest, farthest, 2, 0.37);
         }
+    }
+
+    // The part of the plan's rows from `top` to `bottom` that is dry land beyond the bank, or null if all of it is.
+    // It is cut to those rows here, for a polygon costs the watch all of its area, seen or not.
+    function land(eye as Eye, scale as Array<Float>, zero as Float, top as Number, bottom as Number) as Array<Graphics.Point2D>? {
+        var out = [] as Array<Graphics.Point2D>;
+        var from = bank;
+        if (from == null) { return out; }
+        var right = eye.cos * eye.z / scale[0];
+        var up = eye.sin * eye.z / scale[1];
+        var x = 0;
+        var y = top;
+        var cuts = 0;
+        // Metres to the east of the bank.
+        var dry = eye.x - from - right * (PLAN_WIDE / 2) + up * (zero - top);
+        for (var i = 0; i < 4; i++) {
+            var nextX = i < 2 ? PLAN_WIDE : 0;
+            var nextY = i == 1 || i == 2 ? bottom : top;
+            var next = dry + right * (nextX - x) - up * (nextY - y);
+            if (dry >= 0) { out.add([x, y]); }
+            if ((dry >= 0) != (next >= 0)) {
+                var part = dry / (dry - next);
+                cuts++;
+                out.add([x + (nextX - x) * part, y + (nextY - y) * part]);
+            }
+            x = nextX;
+            y = nextY;
+            dry = next;
+        }
+        if (cuts == 0 && dry >= 0) { return null; }
+        return out;
+    }
+
+    // No water can be seen from here.
+    function dry(eye as Eye) as Boolean {
+        if (deep <= 0) { return true; }
+        var from = bank;
+        return from != null && eye.x - from > PLAN_FARTHEST * eye.z;
     }
 
     // Water over the near floor, thicker and thinner as the waves come and go.

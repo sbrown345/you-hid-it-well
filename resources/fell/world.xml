@@ -6,106 +6,239 @@
     <bitmap id="Fell003" filename="tower-west.png" automaticPalette="true" dithering="none"/>
     <bitmap id="Fell004" filename="tower-top.png" automaticPalette="true" dithering="none"/>
     <bitmap id="Fell005" filename="nave-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell006" filename="nave-side.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell007" filename="nave-slope-slope.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell008" filename="nan-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell009" filename="nan-side.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell010" filename="nan-slope-slope.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell011" filename="vicarage-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell012" filename="vicarage-side.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell013" filename="vicarage-slope-slope.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell014" filename="cottage-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell015" filename="cottage-side.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell016" filename="cottage-slope-slope.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell017" filename="drywall-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell018" filename="drywall-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell019" filename="drywall-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell020" filename="drywall-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell021" filename="drywall-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell022" filename="logs-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell023" filename="logs-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell024" filename="logs-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell025" filename="logs-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell026" filename="logs-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell027" filename="sprite-tall.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell028" filename="sprite-broad.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell029" filename="sprite-leaning.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell030" filename="sprite-tenth.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell031" filename="sprite-spire.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell032" filename="sprite-chimney.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell033" filename="sprite-yew.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell034" filename="sprite-fir.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell035" filename="sprite-snowman.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell036" filename="sprite-brazier.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell037" filename="sprite-lantern.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell038" filename="sprite-pyre.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell039" filename="sprite-rick.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell040" filename="sprite-grave.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell041" filename="map0000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell042" filename="floor0000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell043" filename="floor0002.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell044" filename="floor0020.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell045" filename="floor0022.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell046" filename="stone0006.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell047" filename="stone0024.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell048" filename="stone0026.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell049" filename="stone0042.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell050" filename="stone0044.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell051" filename="stone0046.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell052" filename="stone0062.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell053" filename="stone0064.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell054" filename="stone0066.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell055" filename="map1000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell056" filename="floor1000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell057" filename="floor1002.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell058" filename="floor1020.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell059" filename="floor1022.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell060" filename="stone1000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell061" filename="stone1020.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell062" filename="stone1022.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell063" filename="stone1024.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell064" filename="stone1040.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell065" filename="stone1042.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell066" filename="stone1044.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell067" filename="stone1060.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell068" filename="stone1062.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell069" filename="stone1064.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell070" filename="map0100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell071" filename="floor0100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell072" filename="floor0102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell073" filename="floor0120.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell074" filename="floor0122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell075" filename="stone0102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell076" filename="stone0104.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell077" filename="stone0106.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell078" filename="stone0122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell079" filename="stone0124.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell080" filename="stone0126.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell081" filename="stone0144.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell082" filename="stone0146.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell083" filename="stone0166.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell084" filename="map1100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell085" filename="floor1100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell086" filename="floor1102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell087" filename="floor1120.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell088" filename="floor1122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell089" filename="stone1100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell090" filename="stone1102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell091" filename="stone1104.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell092" filename="stone1120.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell093" filename="stone1122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell094" filename="stone1124.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell095" filename="stone1140.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell096" filename="stone1142.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell097" filename="stone1144.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell098" filename="far0.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell099" filename="far1.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell100" filename="far2.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell101" filename="far3.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell102" filename="far4.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell103" filename="far5.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell104" filename="far6.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="Fell105" filename="far7.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell006" filename="nave-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell007" filename="nave-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell008" filename="nave-slope-slope.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell009" filename="nan-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell010" filename="nan-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell011" filename="nan-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell012" filename="nan-slope-slope.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell013" filename="vicarage-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell014" filename="vicarage-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell015" filename="vicarage-slope-slope.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell016" filename="cottage-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell017" filename="cottage-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell018" filename="cottage-slope-slope.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell019" filename="cottage-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell020" filename="drywall-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell021" filename="drywall-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell022" filename="drywall-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell023" filename="drywall-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell024" filename="drywall-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell025" filename="logs-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell026" filename="logs-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell027" filename="logs-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell028" filename="logs-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell029" filename="logs-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell030" filename="sprite-tall.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell031" filename="sprite-broad.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell032" filename="sprite-leaning.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell033" filename="sprite-tenth.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell034" filename="sprite-spire.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell035" filename="sprite-chimney.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell036" filename="sprite-yew.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell037" filename="sprite-fir.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell038" filename="sprite-snowman.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell039" filename="sprite-brazier.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell040" filename="sprite-lantern.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell041" filename="sprite-pyre.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell042" filename="sprite-rick.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell043" filename="sprite-grave.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell044" filename="sprite-signpost.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell045" filename="sprite-cairn.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell046" filename="sprite-crag.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell047" filename="sprite-rowboat.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell048" filename="sprite-snowbank.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell049" filename="sprite-farnan.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell050" filename="sprite-farcottage.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell051" filename="sprite-farvicarage.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell052" filename="map1000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell053" filename="floor1000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell054" filename="floor1002.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell055" filename="floor1020.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell056" filename="floor1022.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell057" filename="map2000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell058" filename="floor2000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell059" filename="floor2002.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell060" filename="floor2020.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell061" filename="floor2022.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell062" filename="stone2040.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell063" filename="stone2042.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell064" filename="stone2044.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell065" filename="stone2046.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell066" filename="stone2060.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell067" filename="stone2062.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell068" filename="stone2064.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell069" filename="stone2066.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell070" filename="map3000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell071" filename="floor3000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell072" filename="floor3002.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell073" filename="floor3020.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell074" filename="floor3022.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell075" filename="map1100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell076" filename="floor1100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell077" filename="floor1102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell078" filename="floor1120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell079" filename="floor1122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell080" filename="map2100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell081" filename="floor2100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell082" filename="floor2102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell083" filename="floor2120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell084" filename="floor2122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell085" filename="stone2100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell086" filename="stone2102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell087" filename="stone2104.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell088" filename="stone2106.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell089" filename="stone2120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell090" filename="stone2122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell091" filename="stone2124.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell092" filename="stone2126.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell093" filename="stone2142.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell094" filename="stone2144.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell095" filename="stone2162.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell096" filename="stone2164.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell097" filename="map3100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell098" filename="floor3100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell099" filename="floor3102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell100" filename="floor3120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell101" filename="floor3122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell102" filename="stone3140.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell103" filename="stone3142.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell104" filename="stone3144.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell105" filename="stone3146.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell106" filename="stone3160.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell107" filename="stone3162.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell108" filename="stone3164.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell109" filename="stone3166.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell110" filename="map0200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell111" filename="floor0200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell112" filename="floor0202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell113" filename="floor0220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell114" filename="floor0222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell115" filename="map1200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell116" filename="floor1200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell117" filename="floor1202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell118" filename="floor1220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell119" filename="floor1222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell120" filename="stone1202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell121" filename="stone1204.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell122" filename="stone1220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell123" filename="stone1222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell124" filename="stone1224.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell125" filename="stone1240.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell126" filename="stone1242.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell127" filename="stone1244.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell128" filename="stone1260.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell129" filename="stone1262.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell130" filename="stone1264.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell131" filename="map2200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell132" filename="floor2200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell133" filename="floor2202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell134" filename="floor2220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell135" filename="floor2222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell136" filename="stone2202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell137" filename="stone2204.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell138" filename="stone2222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell139" filename="stone2224.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell140" filename="stone2242.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell141" filename="stone2244.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell142" filename="stone2262.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell143" filename="stone2264.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell144" filename="map3200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell145" filename="floor3200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell146" filename="floor3202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell147" filename="floor3220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell148" filename="floor3222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell149" filename="stone3200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell150" filename="stone3202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell151" filename="stone3204.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell152" filename="stone3206.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell153" filename="stone3222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell154" filename="stone3242.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell155" filename="stone3244.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell156" filename="stone3260.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell157" filename="stone3262.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell158" filename="stone3264.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell159" filename="stone3266.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell160" filename="map1300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell161" filename="floor1300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell162" filename="floor1302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell163" filename="floor1320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell164" filename="floor1322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell165" filename="stone1344.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell166" filename="stone1346.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell167" filename="stone1362.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell168" filename="stone1364.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell169" filename="stone1366.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell170" filename="map2300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell171" filename="floor2300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell172" filename="floor2302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell173" filename="floor2320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell174" filename="floor2322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell175" filename="stone2302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell176" filename="stone2304.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell177" filename="stone2322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell178" filename="stone2324.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell179" filename="stone2340.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell180" filename="stone2342.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell181" filename="stone2344.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell182" filename="stone2346.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell183" filename="stone2360.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell184" filename="stone2362.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell185" filename="stone2364.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell186" filename="stone2366.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell187" filename="map3300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell188" filename="floor3300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell189" filename="floor3302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell190" filename="floor3320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell191" filename="floor3322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell192" filename="stone3300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell193" filename="stone3302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell194" filename="stone3304.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell195" filename="stone3306.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell196" filename="stone3322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell197" filename="stone3324.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell198" filename="stone3340.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell199" filename="stone3360.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell200" filename="stone3362.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell201" filename="map1400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell202" filename="floor1400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell203" filename="floor1402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell204" filename="floor1420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell205" filename="floor1422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell206" filename="stone1404.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell207" filename="stone1406.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell208" filename="map2400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell209" filename="floor2400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell210" filename="floor2402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell211" filename="floor2420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell212" filename="floor2422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell213" filename="stone2400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell214" filename="stone2402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell215" filename="stone2404.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell216" filename="stone2406.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell217" filename="stone2420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell218" filename="stone2422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell219" filename="stone2424.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell220" filename="stone2426.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell221" filename="stone2442.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell222" filename="stone2444.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell223" filename="map3400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell224" filename="floor3400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell225" filename="floor3402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell226" filename="floor3420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell227" filename="floor3422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell228" filename="stone3400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell229" filename="stone3402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell230" filename="stone3420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell231" filename="far0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell232" filename="far1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell233" filename="far2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell234" filename="far3.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell235" filename="far4.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell236" filename="far5.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell237" filename="far6.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Fell238" filename="far7.png" automaticPalette="true" dithering="none"/>
     <bitmap id="FellLight0x0" filename="light0x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight0x1" filename="light0x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight0x2" filename="light0x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
@@ -113,6 +246,17 @@
     <bitmap id="FellLight0x4" filename="light0x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight0x5" filename="light0x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight0x6" filename="light0x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x7" filename="light0x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x8" filename="light0x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x9" filename="light0x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x10" filename="light0x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x11" filename="light0x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x12" filename="light0x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x13" filename="light0x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x14" filename="light0x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x15" filename="light0x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x16" filename="light0x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight0x17" filename="light0x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight1x0" filename="light1x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight1x1" filename="light1x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight1x2" filename="light1x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
@@ -120,6 +264,17 @@
     <bitmap id="FellLight1x4" filename="light1x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight1x5" filename="light1x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight1x6" filename="light1x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x7" filename="light1x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x8" filename="light1x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x9" filename="light1x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x10" filename="light1x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x11" filename="light1x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x12" filename="light1x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x13" filename="light1x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x14" filename="light1x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x15" filename="light1x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x16" filename="light1x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight1x17" filename="light1x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight2x0" filename="light2x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight2x1" filename="light2x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight2x2" filename="light2x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
@@ -127,6 +282,17 @@
     <bitmap id="FellLight2x4" filename="light2x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight2x5" filename="light2x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight2x6" filename="light2x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x7" filename="light2x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x8" filename="light2x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x9" filename="light2x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x10" filename="light2x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x11" filename="light2x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x12" filename="light2x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x13" filename="light2x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x14" filename="light2x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x15" filename="light2x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x16" filename="light2x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight2x17" filename="light2x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight3x0" filename="light3x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight3x1" filename="light3x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight3x2" filename="light3x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
@@ -134,6 +300,17 @@
     <bitmap id="FellLight3x4" filename="light3x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight3x5" filename="light3x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight3x6" filename="light3x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x7" filename="light3x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x8" filename="light3x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x9" filename="light3x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x10" filename="light3x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x11" filename="light3x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x12" filename="light3x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x13" filename="light3x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x14" filename="light3x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x15" filename="light3x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x16" filename="light3x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight3x17" filename="light3x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight4x0" filename="light4x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight4x1" filename="light4x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight4x2" filename="light4x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
@@ -141,15 +318,50 @@
     <bitmap id="FellLight4x4" filename="light4x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight4x5" filename="light4x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="FellLight4x6" filename="light4x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x7" filename="light4x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x8" filename="light4x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x9" filename="light4x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x10" filename="light4x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x11" filename="light4x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x12" filename="light4x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x13" filename="light4x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x14" filename="light4x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x15" filename="light4x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x16" filename="light4x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="FellLight4x17" filename="light4x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
 </drawables>
     <jsonData id="Fell" filename="world.json"/>
     <jsonData id="FellChunks" filename="chunks.json"/>
-    <jsonData id="FellChunk0x0" filename="chunk0x0.json"/>
-    <jsonData id="FellGround0x0" filename="ground0x0.json"/>
     <jsonData id="FellChunk1x0" filename="chunk1x0.json"/>
     <jsonData id="FellGround1x0" filename="ground1x0.json"/>
-    <jsonData id="FellChunk0x1" filename="chunk0x1.json"/>
-    <jsonData id="FellGround0x1" filename="ground0x1.json"/>
+    <jsonData id="FellChunk2x0" filename="chunk2x0.json"/>
+    <jsonData id="FellGround2x0" filename="ground2x0.json"/>
+    <jsonData id="FellChunk3x0" filename="chunk3x0.json"/>
+    <jsonData id="FellGround3x0" filename="ground3x0.json"/>
     <jsonData id="FellChunk1x1" filename="chunk1x1.json"/>
     <jsonData id="FellGround1x1" filename="ground1x1.json"/>
+    <jsonData id="FellChunk2x1" filename="chunk2x1.json"/>
+    <jsonData id="FellGround2x1" filename="ground2x1.json"/>
+    <jsonData id="FellChunk3x1" filename="chunk3x1.json"/>
+    <jsonData id="FellGround3x1" filename="ground3x1.json"/>
+    <jsonData id="FellChunk0x2" filename="chunk0x2.json"/>
+    <jsonData id="FellGround0x2" filename="ground0x2.json"/>
+    <jsonData id="FellChunk1x2" filename="chunk1x2.json"/>
+    <jsonData id="FellGround1x2" filename="ground1x2.json"/>
+    <jsonData id="FellChunk2x2" filename="chunk2x2.json"/>
+    <jsonData id="FellGround2x2" filename="ground2x2.json"/>
+    <jsonData id="FellChunk3x2" filename="chunk3x2.json"/>
+    <jsonData id="FellGround3x2" filename="ground3x2.json"/>
+    <jsonData id="FellChunk1x3" filename="chunk1x3.json"/>
+    <jsonData id="FellGround1x3" filename="ground1x3.json"/>
+    <jsonData id="FellChunk2x3" filename="chunk2x3.json"/>
+    <jsonData id="FellGround2x3" filename="ground2x3.json"/>
+    <jsonData id="FellChunk3x3" filename="chunk3x3.json"/>
+    <jsonData id="FellGround3x3" filename="ground3x3.json"/>
+    <jsonData id="FellChunk1x4" filename="chunk1x4.json"/>
+    <jsonData id="FellGround1x4" filename="ground1x4.json"/>
+    <jsonData id="FellChunk2x4" filename="chunk2x4.json"/>
+    <jsonData id="FellGround2x4" filename="ground2x4.json"/>
+    <jsonData id="FellChunk3x4" filename="chunk3x4.json"/>
+    <jsonData id="FellGround3x4" filename="ground3x4.json"/>
 </resources>

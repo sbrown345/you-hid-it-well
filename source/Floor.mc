@@ -426,16 +426,12 @@ class Floor {
     function plan(eye as Eye) as Void {
         var plan = mPlanDc;
         var under = mUnder;
-        if (under == null) {
+        if (under == null || under.dry(eye)) {
             plan.setColor(mShop.border, mShop.border);
             plan.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         } else {
-            if (gaps(eye)) {
-                plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
-                under.draw(plan, eye, mShop.hour, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE);
-            }
-            plan.setClip(0, NEAR_ROWS, PLAN_WIDE, FAR_ROWS);
-            under.draw(plan, eye, mShop.hour, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], PLAN_MIDDLE, PLAN_FARTHEST);
+            if (gaps(eye)) { beneath(plan, under, eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE, 0, NEAR_ROWS); }
+            beneath(plan, under, eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], PLAN_MIDDLE, PLAN_FARTHEST, NEAR_ROWS, FAR_ROWS);
         }
         if (eye.z < PATCH_HIGHEST) {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
@@ -449,6 +445,20 @@ class Floor {
         plan.setClip(0, NEAR_ROWS, PLAN_WIDE, FAR_ROWS);
         maps(plan, eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], PLAN_MIDDLE);
         plan.clearClip();
+    }
+
+    // The water and the land that lie under the maps, in some rows of the plan.
+    private function beneath(plan as Graphics.Dc, under as Under, eye as Eye, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, top as Number, rows as Number) as Void {
+        var land = under.land(eye, scale, zero, top, top + rows);
+        plan.setClip(0, top, PLAN_WIDE, rows);
+        if (land == null) {
+            plan.setColor(mShop.border, mShop.border);
+            plan.fillRectangle(0, top, PLAN_WIDE, rows);
+            return;
+        }
+        under.draw(plan, eye, mShop.hour, scale, zero, nearest, farthest);
+        plan.setColor(mShop.border, mShop.border);
+        if (land.size() > 2) { plan.fillPolygon(land); }
     }
 
     // The coarse map, and the middle one over it in the four parts that its wrapping round cuts it into.

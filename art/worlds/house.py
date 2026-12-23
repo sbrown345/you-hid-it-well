@@ -3,7 +3,7 @@ import math
 import random
 
 import plan as T
-from pieces import Block, palm
+from pieces import Block, Wall, palm
 
 try:
     import kit as K
@@ -17,6 +17,36 @@ OBELISK, TALL = (-4.0, -1.0), 7.0
 EVENING_TIP, MORNING_TIP = (11.2, 2.6), (-8.4, 3.9)
 COURT = (-6.9, -6.9, 8.9, 9.9)
 POND, POND_WIDE, POND_DEEP = (3.6, -11.6), 2.3, 1.8
+
+HALF = 50.0
+# The library behind the towers: how far its walls stand from the middle, and where they begin and end.
+PRECINCT, NEAR_WALL, FAR_WALL = 16.2, 12.6, 45.0
+# East of this line the watch draws desert beyond the map, and west of it the river. The shore never lies east of it.
+BANK = -28.0
+# The quay, by west, south, east and north.
+QUAY = (-39.0, -2.6, -26.0, 8.6)
+MARKET, SQUARE = (35.0, -1.6), 7.6
+YARD = (23.6, 19.6)
+# From, to, and half the width.
+STREETS = [
+    ((8.9, -3.2), (30.0, -3.2), 1.5), ((-6.9, 5.4), (-15.0, 5.4), 1.2), ((-15.0, 5.4), (-27.0, 3.4), 1.3), ((-6.9, -3.0), (-8.6, -2.8), 0.9),
+    ((22.7, -3.0), (22.9, 12.0), 0.9), ((22.9, 12.0), (23.4, 17.0), 0.9), ((1.0, -9.8), (3.0, -9.4), 0.6), ((-15.0, 5.4), (-19.0, 12.0), 0.8), ((-3.0, -18.0), (-16.0, -24.0), 0.8),
+    ((8.9, 6.6), (11.6, 6.8), 0.8), ((-4.5, -6.9), (-9.0, -10.4), 0.8),
+]
+# Strips of barley, flax and onions between ditches, by west, south, east and north.
+FIELDS = [(-26.4, -29.4, -8.4, -26.0), (-26.4, -33.8, -8.4, -30.4), (-26.4, -38.2, -8.4, -34.8)]
+
+
+def shore(x, y):
+    """Metres to the river, below 0 in it."""
+    land = x - BANK + 1.1 + 0.55 * math.sin(0.34 * y) + 0.35 * math.sin(0.83 * y + 1)
+    west, south, east, north = QUAY
+    return max(land, min(x - west, east - x, y - south, north - y))
+
+
+def on_map(x, y):
+    """The desert goes on beyond this, but the picture of it doesn't."""
+    return abs(y) < 48 and -30 < x < 29.4 or abs(y) < 9.4 and x < 48
 
 
 def sun_over(tip):
@@ -300,25 +330,40 @@ class Pylon(Block):
                         sign(kit, SIGNS[(q * 3 + r * 4) % 10], -1.5 + 0.75 * q, 2.1 + 1.05 * r, 0.7, side, ("lapis", "ochre", "turquoise")[(q + r) % 3], 0.05)
 
 
-class Gate(Block):
-    """The door between the towers. The sign on it is a house with a life in it, which is its name."""
+class Gate(T.Piece):
+    """What the towers hold up between them, and two doors that stand open. The sign on it is a house with a life in it,
+    which is its name."""
 
-    kind, size = "gate", (3.2, 1.9, 5.3)
+    kind, wide, deep, low, high = "gate", 3.2, 1.9, 3.5, 5.3
+    # Where the doors stand: aside, beyond the middle, and how long and high they are.
+    leaf = (1.36, 1.95, 1.4, 3.3)
 
     def things(self):
-        w, d, h = self.size
+        w, d, low, h = self.wide, self.deep, self.low, self.high
         t = self.thing()
-        t.face("front", (-w / 2 - 0.1, -d / 2, h), (w + 0.2, 0, 0), (0, 0, -h - Pylon.sunk), 2, (0.6, 0.5))
-        t.face("back", (w / 2 + 0.1, d / 2, h), (-w - 0.2, 0, 0), (0, 0, -h), 2, (0.6, 0.5))
+        t.face("front", (-w / 2 - 0.1, -d / 2, h), (w + 0.2, 0, 0), (0, 0, low - h), 2, (0.6, 0.5))
+        t.face("back", (w / 2 + 0.1, d / 2, h), (-w - 0.2, 0, 0), (0, 0, low - h), 2, (0.6, 0.5))
         t.face("top", (-w / 2 - 0.1, d / 2 + 0.25, h), (w + 0.2, 0, 0), (0, -d - 0.5, 0), 1, (0.3, 0.3))
-        return [t]
+        t.face("under", (-w / 2, -d / 2, low), (w, 0, 0), (0, d, 0), 1, (0.1, 0.4))
+        out = [t]
+        x, y, long, tall = self.leaf
+        for s, side in ((-1, "left"), (1, "right")):
+            t = self.thing(side, s * x, y)
+            t.face("leaf", (0, -long / 2, tall), (0, long, 0), (0, 0, -tall), 1, (0.2, 0.2), True)
+            out.append(t)
+        return out
+
+    def solids(self):
+        x, y, long, tall = self.leaf
+        return [(self.x + s * x, self.y + y, 0, 0.2, long, tall) for s in (-1, 1)]
 
     def model(self, kit):
-        w, d, h = self.size
-        # It fills the gap between two walls that lean apart.
-        battered(kit, (1.5, d / 2), (1.66, d / 2), 4.4, "limestone")
-        kit.box("limestone", (3.0, d + 0.24, 0.2), Move((0, 0, -0.08)))
-        kit.box("plaster", (3.3, d, 0.8), Move((0, 0, 4.8)))
+        w, d, low, h = self.wide, self.deep, self.low, self.high
+        kit.box("limestone", (w, d, h - low - 0.1), Move((0, 0, (h + low) / 2)))
+        kit.box("lapis", (w - 0.1, d - 0.1, 0.04), Move((0, 0, low)))
+        for k in range(24):
+            a, q = 2.4 * k, 0.17 * math.sqrt(k)
+            kit.ball("gold", 0.06, Move((1.6 * q * math.cos(a), q * math.sin(a), low - 0.02)), (1, 1, 0.4), rings=4, sides=5)
         for turn in (0, 180):
             side = spin(turn) @ Move((0, -d / 2, 0))
             for k in range(11):
@@ -327,27 +372,26 @@ class Gate(Block):
                     kit.box(LEAVES[k % 6], (0.285, at + 0.12, 0.2), side @ Move(((k - 5) * 0.3, 0.06 - at / 2, 4.5 + 0.18 * q)), kit.shade(0.95, 1.08))
             kit.rod("gold", (-1.6, -0.03, 4.4), (1.6, -0.03, 4.4), 0.08, 0.08, side)
             kit.box("limestone", (3.36, 0.4, 0.14), side @ Move((0, -0.1, h - 0.07)), 1.08)
-            for paint, half, top, out in (("ochre", 1.24, 3.36, 0.06), ("gold", 1.12, 3.24, 0.085), ("ink", 1.0, 3.12, 0.1)):
-                shape(kit, paint, [(-half, 0), (half, 0), (half, top), (-half, top)], side, out)
-            for sx in (-1, 1):
-                for k in range(4):
-                    kit.box("cedar", (0.235, 0.1, 3.0), side @ Move((sx * (0.13 + 0.243 * k), -0.14, 1.52)), kit.shade(0.85, 1.12))
-                for z in (0.4, 1.02, 2.72):
-                    kit.box("gold", (0.94, 0.06, 0.13), side @ Move((sx * 0.49, -0.21, z)))
-                    for k in range(4):
-                        kit.ball("gold", 0.055, side @ Move((sx * (0.13 + 0.243 * k), -0.24, z)), rings=5, sides=8)
-                kit.lathe("gold", [(0.13, 0), (0.13, 0.05)], side @ Move((sx * 0.2, -0.2, 1.36)) @ spin(90, "X"), 14, smooth=False)
-                for k, name in enumerate(("reed", "ankh", "scarab", "eye", "djed")):
-                    sign(kit, name, sx * 1.42 if k else sx * 1.4, 0.55 + 0.62 * k, 0.34, side, ("lapis", "ochre")[k % 2], 0.12)
-            name = side @ Move((0, -0.19, 0))
-            shape(kit, "gold", [(-0.62, 1.64), (0.62, 1.64), (0.62, 2.54), (-0.62, 2.54)], name, 0.03)
-            shape(kit, "lapis", [(-0.55, 1.71), (0.55, 1.71), (0.55, 2.47), (-0.55, 2.47)], name, 0.05)
-            sign(kit, "pr", 0, 2.09, 0.98, name, "plaster", 0.08)
-            sign(kit, "ankh", 0, 2.06, 0.4, name, "gold", 0.08)
-            winged_sun(kit, side @ Move((0, 0, 3.86)), 2.9)
+            kit.box("ochre", (3.36, 0.16, 0.12), side @ Move((0, -0.02, low + 0.06)))
+            winged_sun(kit, side @ Move((0, 0, 3.98)), 2.9)
+            name = side @ Move((0, -0.1, 0))
+            for s in (-1, 1):
+                sign(kit, "pr", s * 1.2, 3.78, 0.3, name, "ochre", 0.05)
         for i in range(4):
             for j in range(3):
                 kit.box("limestone", (0.8, 0.6, 0.06), Move(((i - 1.5) * 0.82, (j - 1) * 0.63, h - 0.05)), kit.shade(0.85, 1.05))
+        x, y, long, tall = self.leaf
+        for s in (-1, 1):
+            for k in range(5):
+                kit.box("cedar", (0.1, long / 5 - 0.02, tall), Move((s * x, y - long / 2 + (k + 0.5) * long / 5, tall / 2)), kit.shade(0.82, 1.12))
+            for way in (90, 270):
+                at = Move((s * x, y, 0)) @ spin(way) @ Move((0, -0.05, 0))
+                for z in (0.4, 1.2, 2.9):
+                    kit.box("gold", (long, 0.05, 0.13), at @ Move((0, -0.01, z)))
+                shape(kit, "gold", [(-0.5, 1.6), (0.5, 1.6), (0.5, 2.6), (-0.5, 2.6)], at, 0.02)
+                shape(kit, "lapis", [(-0.44, 1.66), (0.44, 1.66), (0.44, 2.54), (-0.44, 2.54)], at, 0.035)
+                sign(kit, "pr", 0, 2.1, 0.8, at, "plaster", 0.05)
+                sign(kit, "ankh", 0, 2.07, 0.34, at, "gold", 0.05)
 
 
 class Jars(Block):
@@ -633,6 +677,211 @@ class Stall(T.Piece):
                 kit.lathe("gold", [(0.1, 0), (0.1, 0.14)], Move((s * w / 2, -d / 2 - 0.08, z)), 10)
 
 
+class FruitStall(Stall):
+    """Melons, onions and flat bread, with a turquoise awning."""
+
+    kind = "fruitstall"
+
+    def model(self, kit):
+        w, d = self.wide, self.deep
+        back = Move((0, d / 2, 0))
+        for k in range(14):
+            kit.box("plank", (w / 14 - 0.015, 0.08, self.high - 0.05), back @ Move((-w / 2 + (k + 0.5) * w / 14, 0.06, self.high / 2)), kit.shade(0.8, 1.05))
+        for z in (0.55, 1.15, 1.75):
+            kit.box("cedar", (w, 0.44, 0.08), back @ Move((0, -0.2, z)))
+            for k in range(9):
+                paint, r, squash = (("leaf2", 0.17, 0.9), ("ochre", 0.12, 1.0), ("papyrus", 0.17, 0.4), ("plaster", 0.12, 1.1), ("pink", 0.11, 1.0))[(k + round(z * 5)) % 5]
+                for n in range(3):
+                    kit.ball(paint, r, back @ Move((-w / 2 + 0.24 + k * (w - 0.48) / 8 + 0.07 * (n - 1), -0.2 - 0.08 * (n % 2), z + 0.04 + r * squash * (1 + 1.1 * (n == 1)))), (1, 1, squash), rings=6, sides=9, tint=kit.shade(0.85, 1.12))
+        for k in range(5):
+            for n in range(6):
+                kit.ball("cotton" if k % 2 else "clay", 0.075, back @ Move((-1.3 + 0.65 * k, -0.12, 2.5 - 0.11 * n)), rings=5, sides=7, tint=kit.shade())
+        run = math.hypot(d + 0.35, self.high - self.low)
+        cloth = Move((-w / 2 - 0.15, d / 2 + 0.1, self.high + 0.04)) @ spin(math.degrees(math.atan2(self.high - self.low, d + 0.35)), "X")
+        for k in range(9):
+            wide = (w + 0.3) / 9
+            kit.box("cotton" if k % 2 else "turquoise", (wide, run, 0.05), cloth @ Move(((k + 0.5) * wide, -run / 2, 0)), 1.02)
+            at = Move((-w / 2 - 0.15 + (k + 0.5) * wide, -d / 2 - 0.23, self.low + 0.05))
+            shape(kit, "cotton" if k % 2 else "turquoise", [(-wide / 2, 0), (-wide / 2, -0.2), (0, -0.36), (wide / 2, -0.2), (wide / 2, 0)], at, 0.03)
+        for s in (-1, 1):
+            kit.rod("ochre", (s * w / 2, -d / 2 - 0.08, 0), (s * w / 2, -d / 2 - 0.08, self.low), 0.075, 0.075)
+
+
+class Guard(T.Piece):
+    """A small sphinx on a plinth, one of the ten along the way. It faces -y."""
+
+    kind, size = "guard", (1.3, 2.7, 0.8)
+    # How much smaller than the big one, and the height of its back and of its head from the ground.
+    scale, low, tall = 0.52, 1.8, 2.66
+
+    def things(self):
+        w, d, h = self.size
+        t = self.thing("body", 0, 0.45)
+        t.face("back", (w / 2, d / 2 - 0.45, self.low), (-w, 0, 0), (0, 0, -self.low), 1, (0.4, 1.0))
+        t.face("east", (w / 2, -d / 2 - 0.45, self.tall), (0, d, 0), (0, 0, -self.tall), 1, (0.3, 0.65))
+        t.face("west", (-w / 2, d / 2 - 0.45, self.tall), (0, -d, 0), (0, 0, -self.tall), 1, (0.3, 0.65))
+        t.face("front", (-w / 2, -d / 2 - 0.45, self.tall), (w, 0, 0), (0, 0, -self.tall), 1, (0.3, 1.6))
+        return [t]
+
+    def solids(self):
+        return [(self.x, self.y, self.turn, *self.size[:2], self.low)]
+
+    def model(self, kit):
+        w, d, h = self.size
+        kit.box("limestone", (w, d, h - 0.1), Move((0, 0, h / 2)))
+        for z, more in ((0.1, 0.0), (h - 0.06, 0.0)):
+            kit.box("ochre" if z < 0.2 else "gold", (w + 0.02, d + 0.02, 0.13), Move((0, 0, z)))
+        for turn in range(0, 360, 90):
+            wide, deep = (w, d) if turn % 180 == 0 else (d, w)
+            side = spin(turn) @ Move((0, -deep / 2, 0))
+            for k in range(round(wide / 0.43)):
+                sign(kit, SIGNS[(k * 3 + turn // 90) % 10], -wide / 2 + (k + 0.5) * wide / round(wide / 0.43), 0.44, 0.36, side, ("lapis", "ochre", "turquoise")[k % 3], 0.03)
+        big = Sphinx(0, 0)
+        big.model(Smaller(kit, Move((0, -0.86, h)) @ Matrix.Scale(self.scale, 4)))
+
+
+class Smaller:
+    """A kit that puts what is made with it somewhere else, at another size."""
+
+    def __init__(self, kit, at):
+        self.kit, self.at, self.rng, self.shade = kit, at, kit.rng, kit.shade
+
+    def add(self, paint, verts, faces, at=None, *rest, **more):
+        self.kit.add(paint, verts, faces, self.at @ at if at else self.at, *rest, **more)
+
+    def __getattr__(self, name):
+        return lambda *args, **more: getattr(type(self.kit), name)(self, *args, **more)
+
+
+class Kiosk(T.Piece):
+    """A roof on four columns at the river end of the way, where a god's boat would stop for a rest."""
+
+    kind, size, base = "kiosk", (4.8, 4.4, 0.95), 3.42
+
+    def things(self):
+        w, d, h = self.size
+        t = self.thing()
+        t.box(w, d, h, 2, self.base, (0.4, 0.4), True)
+        t.face("under", (-w / 2, -d / 2, self.base), (w, 0, 0), (0, d, 0), 2, (0.1, 0.4))
+        return [t]
+
+    def model(self, kit):
+        w, d, h = self.size
+        up = Move((0, 0, self.base))
+        kit.box("limestone", (w - 0.4, d - 0.4, h - 0.1), up @ Move((0, 0, h / 2)))
+        kit.box("lapis", (w - 0.5, d - 0.5, 0.05), up @ Move((0, 0, 0.03)))
+        for k in range(60):
+            kit.ball("gold", 0.05, up @ Move((kit.rng.uniform(-w / 2 + 0.4, w / 2 - 0.4), kit.rng.uniform(-d / 2 + 0.4, d / 2 - 0.4), 0.0)), (1, 1, 0.5), rings=4, sides=5)
+        for turn, wide, deep in ((0, w, d), (90, d, w), (180, w, d), (270, d, w)):
+            side = up @ spin(turn) @ Move((0, -deep / 2 + 0.2, 0))
+            kit.box("ochre", (wide - 0.4, 0.1, 0.14), side @ Move((0, 0, 0.08)))
+            kit.rod("gold", (-wide / 2 + 0.2, -0.02, 0.24), (wide / 2 - 0.2, -0.02, 0.24), 0.06, 0.06, side)
+            n = round(wide / 0.3)
+            for k in range(n):
+                for q in range(3):
+                    at = 0.2 * ((q + 1) / 3) ** 2
+                    kit.box(LEAVES[k % 6], (wide / n - 0.015, at + 0.12, 0.2), side @ Move((-wide / 2 + (k + 0.5) * wide / n, 0.06 - at / 2, 0.38 + 0.18 * q)), kit.shade(0.95, 1.08))
+            kit.box("limestone", (wide, 0.4, 0.14), side @ Move((0, 0.0, h - 0.07)), 1.08)
+            winged_sun(kit, side @ Move((0, -0.16, 0.5)), 1.7, 0.05)
+
+
+class Precinct(Wall):
+    """One length of the wall round the library: whitewash, with books painted along it."""
+
+    kind, tall, thick, step = "precinct", 3.3, 0.9, 99
+
+    def model(self, kit):
+        w, d, h = self.long, 0.7, self.tall
+        kit.box("plaster", (w, d, h - 0.3), Move((0, 0, (h - 0.3) / 2)))
+        kit.box("limestone", (w, d + 0.24, 0.3), Move((0, 0, h - 0.2)), 1.05)
+        for turn in (0, 180):
+            side = spin(turn) @ Move((0, -d / 2, 0))
+            kit.box("sandstone", (w, 0.16, 0.6), side @ Move((0, 0.02, 0.3)))
+            for z, high, paint in ((0.68, 0.1, "ochre"), (0.8, 0.06, "gold"), (2.36, 0.06, "gold"), (2.78, 0.1, "ochre")):
+                kit.box(paint, (w, 0.05, high), side @ Move((0, 0, z)))
+            n = round(w / 0.45)
+            for k in range(n):
+                x = -w / 2 + (k + 0.5) * w / n
+                sign(kit, "reed", x, 2.57, 0.32, side, ("lapis", "turquoise")[k % 2], 0.03)
+            figure(kit, side @ Move((-w * 0.3, 0, 0.84)), 1.5, "ibis")
+            figure(kit, side @ Move((w * 0.3, 0, 0.84)), 1.5, "star", "turquoise", "honey", -1)
+            for k, name in enumerate(("scroll", "eye", "djed", "ibis", "scroll")):
+                sign(kit, name, (k - 2) * 0.46, 1.9 - 0.46 * (k % 2), 0.42, side, ("lapis", "ochre", "turquoise")[k % 3], 0.03)
+            for s in (-1, 1):
+                kit.box("sandstone", (0.3, 0.14, h - 0.5), side @ Move((s * (w / 2 - 0.15), 0, (h - 0.5) / 2)))
+
+
+class Shrine(Block):
+    """Where Seshat sits, who keeps the count of books and years. Somebody has left her a cake."""
+
+    kind, size, columns, over, reach = "shrine", (4.4, 2.8, 4.1), 2, 0.1, (0.5, 0.7)
+
+    def model(self, kit):
+        w, d, h = self.size
+        for s in (-1, 1):
+            kit.box("limestone", (1.05, d, h - 0.8), Move((s * (w / 2 - 0.55), 0, (h - 0.8) / 2)))
+        kit.box("limestone", (w - 0.1, d - 1.1, h - 0.8), Move((0, 0.5, (h - 0.8) / 2)))
+        kit.box("limestone", (w - 0.1, d, h - 3.0), Move((0, 0, (h + 2.2) / 2)))
+        cornice(kit, w - 0.3, d - 0.3, h - 0.72, 0.72, 0.26, 0.27)
+        front = Move((0, -d / 2, 0))
+        winged_sun(kit, front @ Move((0, 0, 2.95)), 3.4)
+        kit.box("lapis", (2.3, 0.05, 2.6), Move((0, -0.02, 1.3)))
+        for k in range(26):
+            kit.ball("gold", 0.035, Move((kit.rng.uniform(-1.1, 1.1), -0.05, kit.rng.uniform(1.2, 2.55))), rings=4, sides=5)
+        # She sits with a palm branch in her hand, on which she cuts a notch for each year.
+        kit.box("granite", (1.0, 1.0, 0.75), Move((0, -0.5, 0.37)))
+        kit.box("cotton", (0.62, 0.7, 0.3), Move((0, -0.72, 0.88)))
+        kit.box("cotton", (0.58, 0.24, 0.62), Move((0, -1.0, 0.45)))
+        kit.lathe("lion", [(0.3, 0.9), (0.22, 1.2), (0.32, 1.52), (0.1, 1.62)], Move((0, -0.45, 0)), 16)
+        kit.ball("honey", 0.21, Move((0, -0.5, 1.8)), (0.9, 0.95, 1.1), rings=10, sides=14)
+        kit.ball("ink", 0.24, Move((0, -0.42, 1.84)), (1.05, 0.9, 1.1), rings=10, sides=14)
+        for s in (-1, 1):
+            kit.box("ink", (0.12, 0.16, 0.42), Move((s * 0.2, -0.5, 1.58)))
+            kit.rod("honey", (s * 0.32, -0.45, 1.48), (s * 0.38, -0.85, 1.12), 0.07, 0.06)
+            disc(kit, "ink", s * 0.08, 1.82, 0.03, Move((0, -0.69, 0)), 0.01)
+        for k in range(7):
+            a = math.radians(-60 + 20 * k + 90)
+            kit.rod("gold", (0, -0.45, 2.1), (0.3 * math.cos(a), -0.45, 2.1 + 0.3 * math.sin(a)), 0.03, 0.045)
+        kit.rod("leaf", (0.42, -0.9, 0.7), (0.5, -0.85, 2.3), 0.035, 0.03)
+        for k in range(5):
+            kit.box("leaf", (0.16, 0.04, 0.05), Move((0.52 + 0.01 * k, -0.86, 1.5 + 0.16 * k)))
+        kit.lathe("papyrus", [(0.18, 0.0), (0.2, 0.06), (0.1, 0.12)], Move((-0.4, -1.12, 0.05)), 14)
+        for turn, wide, deep in ((0, w, d), (90, d, w), (180, w, d), (270, d, w)):
+            side = spin(turn) @ Move((0, -deep / 2, 0))
+            for s in (-1, 1):
+                for k, name in enumerate(("scroll", "ankh", "ibis", "eye", "djed")):
+                    sign(kit, name, s * (wide / 2 - 0.55), 0.7 + 0.46 * k, 0.4, side, ("lapis", "ochre", "turquoise")[k % 3], 0.05)
+            if turn:
+                figure(kit, side @ Move((0, 0, 0.5)), 2.3, "ibis" if turn == 180 else "star")
+
+
+class Unfinished(Block):
+    """Khay's other obelisk. It cracked, so it is still lying where he left it, with his wedges in it."""
+
+    kind, size, columns, over, reach = "unfinished", (8.4, 1.5, 1.3), 3, 0.3, (0.3, 0.8)
+
+    def model(self, kit):
+        w, d, h = self.size
+        for x in (-3.4, -1.7, 0.0, 1.7, 3.2):
+            kit.rod("cedar", (x, -d / 2 + 0.05, 0.14), (x, d / 2 - 0.05, 0.14), 0.13, 0.13, tint=kit.shade())
+        n = 8
+        half = lambda q: 0.6 - 0.2 * q
+        for k in range(n):
+            a, b = k / n, (k + 1) / n
+            x0, x1 = -w / 2 + 0.05 + a * (w - 1.0), -w / 2 + 0.05 + b * (w - 1.0) - (0.08 if k == 4 else 0.0)
+            ring = lambda x, q: [(x, -half(q), 0.28), (x, half(q), 0.28), (x, half(q), 0.28 + 1.0 - 0.12 * q), (x, -half(q), 0.28 + 1.0 - 0.12 * q)]
+            kit.add("granite", ring(x0, a) + ring(x1, b), [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], None, kit.shade(0.88, 1.08))
+        kit.add("granite", [(w / 2 - 0.95, y, z) for y, z in ((-0.4, 0.28), (0.4, 0.28), (0.4, 1.16), (-0.4, 1.16))] + [(w / 2 - 0.02, 0, 0.72)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], None, 1.1)
+        for turn in (0, 180):
+            side = spin(turn) @ Move((0, -0.6, 0))
+            for k in range(5):
+                sign(kit, SIGNS[(k * 3 + 1) % 10], (-3.6 + 0.62 * k) * (1 if turn == 0 else -1), 0.76, 0.56, side, "carved", 0.03)
+        for k in range(6):
+            kit.box("cedar", (0.12, 0.1, 0.34), Move((0.42 + 0.03 * (k % 2), -0.5 + 0.2 * k, 1.24)), kit.shade())
+        for k in range(3):
+            kit.box("bronze", (0.5, 0.05, 0.05), Move((-2.6 + 0.5 * k, 0.2 - 0.1 * k, 1.28)) @ spin(20 * k))
+
+
 # No light falls on the floor under a model, so a sprite's foot is narrow or its picture of the floor shows a black disc.
 
 
@@ -780,6 +1029,121 @@ def basket(kit):
         kit.ball(paint, r, Move((q * math.cos(a), q * math.sin(a), 0.72 - 1.1 * q * q)), rings=6, sides=9, tint=kit.shade(0.88, 1.15))
 
 
+def desk(kit):
+    """A scribe's low desk with a lamp on it, and work that somebody will be back for."""
+    for s in (-1, 1):
+        kit.box("cedar", (0.1, 0.6, 0.42), Move((s * 0.6, 0, 0.21)))
+    kit.box("cedar", (1.5, 0.72, 0.08), Move((0, 0, 0.45)))
+    kit.box("papyrus", (0.8, 0.5, 0.02), Move((-0.2, -0.04, 0.5)) @ spin(4))
+    for k in range(6):
+        kit.box("ink", (0.6 - 0.14 * (k == 5), 0.025, 0.01), Move((-0.2, 0.12 - 0.065 * k, 0.515)) @ spin(4))
+    for s in (-1, 1):
+        kit.rod("papyrus", (-0.2 + s * 0.42, -0.3, 0.53), (-0.2 + s * 0.42, 0.22, 0.53), 0.05, 0.05)
+    kit.box("ochre", (0.16, 0.4, 0.04), Move((0.4, -0.05, 0.51)) @ spin(-12))
+    kit.rod("reed", (0.34, -0.2, 0.56), (0.44, 0.16, 0.56), 0.015, 0.015)
+    kit.lathe("bronze", [(0.09, 0.49), (0.04, 0.54), (0.04, 0.78), (0.13, 0.84), (0.13, 0.88)], Move((0.58, 0.08, 0)), 14)
+    kit.lathe("lamp", [(0.02, 0.88), (0.06, 0.94), (0.045, 1.02), (0.004, 1.14)], Move((0.58, 0.08, 0)), 8)
+    kit.lathe("ochre", [(0.3, 0), (0.33, 0.1), (0.26, 0.17)], Move((0.0, -0.62, 0)), 18)
+
+
+def granary(kit):
+    """A beehive of whitewashed mud, with a hatch and a step to it."""
+    rings = [(1.36, 0.0), (1.42, 0.5), (1.36, 1.2), (1.16, 1.9), (0.82, 2.5), (0.42, 2.92), (0.1, 3.08)]
+    kit.lathe("plaster", rings, sides=30)
+    for r, z, paint in ((1.44, 0.5, "ochre"), (1.41, 0.95, "lapis"), (1.2, 1.88, "gold")):
+        kit.lathe(paint, [(r, z), (r - 0.01, z + 0.12)], sides=30, caps=False)
+    kit.lathe("ochre", [(0.24, 2.96), (0.2, 3.12), (0.05, 3.26)], sides=14)
+    front = Move((0, -1.34, 0))
+    shape(kit, "cedar", [(-0.32, 0.62), (0.32, 0.62), (0.32, 1.32), (-0.32, 1.32)], front @ Move((0, 0.06, 0)), 0.12)
+    sign(kit, "sun", 0, 0.97, 0.4, front, "gold", 0.1)
+    for k in range(3):
+        kit.box("mudbrick", (0.7 - 0.1 * k, 0.3, 0.2), front @ Move((0, -0.1 + 0.02 * k, 0.1 + 0.2 * k)), kit.shade())
+    kit.ball("gold", 0.34, Move((0.9, -1.2, 0.0)), (1.2, 1, 0.5), rings=7, sides=12)
+
+
+def felucca_near(kit):
+    """A boat of planks with its sail up, seen from its side."""
+    hull = [(-1.9, 0.95), (-1.5, 0.3), (-0.8, 0.02), (0.8, 0.02), (1.6, 0.34), (2.1, 1.15), (1.5, 0.72), (-1.4, 0.66)]
+    shape(kit, "cedar", hull, Move((0, 0, 0)), 0.36)
+    line(kit, "lapis", [(-1.86, 0.86), (-1.4, 0.6), (1.5, 0.66), (2.04, 1.04)], 0.14, Move((0, 0, 0)), 0.39)
+    sign(kit, "eye", 1.32, 0.46, 0.4, Move((0, 0, 0)), "plaster", 0.41)
+    kit.rod("bark", (0.1, -0.1, 0.1), (0.1, -0.1, 4.0), 0.07, 0.05)
+    kit.rod("bark", (-1.5, -0.14, 1.1), (1.0, -0.14, 5.1), 0.05, 0.035)
+    n = 9
+    for k in range(n):
+        a, b = k / n, (k + 1) / n
+        top = lambda q: (-1.45 + 2.4 * q, 1.2 + 3.85 * q)
+        low = lambda q: (-1.4 + 3.3 * q - 0.75 * q * q, 1.1 + 0.5 * q + 3.0 * q ** 3)
+        kit.add("sail" if k % 2 else "cotton", [(top(a)[0], -0.2, top(a)[1]), (low(a)[0], -0.34, low(a)[1]), (low(b)[0], -0.34, low(b)[1]), (top(b)[0], -0.2, top(b)[1])], [(0, 1, 2, 3)], None, kit.shade(0.94, 1.05))
+    kit.lathe("lamp", [(0.09, 1.2), (0.12, 1.36), (0.05, 1.5)], Move((-1.55, -0.3, 0)), 8)
+
+
+def reed_boat(kit):
+    """Bundles of papyrus, tied, with both ends turned up."""
+    pts = [(-1.7, 1.15), (-1.45, 0.62), (-0.95, 0.26), (0, 0.16), (0.95, 0.26), (1.4, 0.55), (1.6, 0.95)]
+    for y in (-0.3, 0.0, 0.3):
+        for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
+            kit.rod("papyrus", (ax, y * (1 - (ax / 2) ** 2), az), (bx, y * (1 - (bx / 2) ** 2), bz), 0.17, 0.17, tint=kit.shade(0.85, 1.08))
+    for x, z in ((-1.2, 0.44), (-0.6, 0.22), (0.0, 0.17), (0.6, 0.22), (1.15, 0.42)):
+        kit.lathe("leaf", [(0.2, -0.05), (0.2, 0.05)], Move((x, -0.28, z)) @ spin(90, "Y"), 12, caps=False)
+    kit.rod("cedar", (0.7, 0.0, 0.3), (0.9, 0.0, 1.9), 0.03, 0.03)
+    kit.lathe("papyrus", [(0.2, 0.34), (0.26, 0.6), (0.24, 0.64)], Move((-0.3, 0, 0)), 14)
+
+
+def shaduf(kit):
+    """A pole that lifts water: a bucket at one end, and a lump of mud as heavy as a full bucket at the other."""
+    for s in (-1, 1):
+        kit.lathe("mudbrick", [(0.3, 0), (0.22, 1.7), (0.24, 1.8)], Move((0.0, s * 0.45, 0)), 12)
+    kit.rod("cedar", (0, -0.6, 1.72), (0, 0.6, 1.72), 0.07, 0.07)
+    kit.rod("bark", (-1.5, 0, 0.95), (1.75, 0, 3.2), 0.07, 0.05)
+    kit.ball("mudbrick", 0.36, Move((-1.45, 0, 0.92)), (1.1, 1, 0.9), 0.08, 4, 8, 12)
+    kit.rod("papyrus", (1.72, 0, 3.18), (1.72, 0, 1.0), 0.02, 0.02, sides=5)
+    kit.lathe("clay", [(0.14, 0.62), (0.24, 0.8), (0.23, 1.02)], Move((1.72, 0, 0)), 14)
+    kit.lathe("shallows", [(0.2, 0.98), (0.01, 0.99)], Move((1.72, 0, 0)), 14)
+
+
+def barley(kit):
+    """A few feet of a field, ripe."""
+    for k in range(120):
+        x, y = kit.rng.uniform(-1.15, 1.15), kit.rng.uniform(-0.35, 0.35)
+        tall = kit.rng.uniform(0.55, 0.95)
+        tip = (x + kit.rng.uniform(-0.12, 0.2), y, tall)
+        kit.rod("leaf2" if k % 3 == 0 else "gold", (x, y, 0), tip, 0.018, 0.014, sides=4, tint=kit.shade(0.7, 1.05))
+        kit.rod("gold", tip, (tip[0] + 0.08, y, tall + 0.2), 0.045, 0.012, sides=5, tint=kit.shade(0.85, 1.15))
+
+
+def dune(kit):
+    """The edge of the desert, which has been meaning to come in."""
+    for k, (x, y, wide, high, seed) in enumerate(((0, 0.3, 3.0, 1.35, 1), (-1.7, 0.0, 1.8, 0.8, 2), (1.8, -0.1, 1.7, 0.7, 3))):
+        kit.ball("sand", wide, Move((x, y, -0.1)), (1, 0.42, high / wide), 0.03, seed, 14, 26, (1.04, 1.02, 0.98))
+    for k in range(5):
+        tuft(kit, kit.rng.uniform(-2.4, 2.4), -1.0 - 0.1 * (k % 2), 8, 0.34)
+
+
+def well(kit):
+    """The market's, with a wheel for the rope."""
+    for z, paint in ((0.0, "sandstone"), (0.28, "limestone"), (0.56, "sandstone")):
+        for k in range(14):
+            kit.box(paint, (0.44, 0.24, 0.26), spin(360 * (k + (z > 0.2) / 2) / 14) @ Move((0, 0.9, z + 0.14)), kit.shade(0.88, 1.08))
+    kit.lathe("ochre", [(1.06, 0.8), (1.06, 0.92), (0.76, 0.92)], sides=28)
+    kit.lathe("deepwater", [(0.78, 0.6), (0.01, 0.6)], sides=24)
+    for s in (-1, 1):
+        kit.rod("cedar", (s * 0.95, 0, 0.8), (s * 0.95, 0, 2.3), 0.08, 0.07)
+    kit.rod("cedar", (-1.1, 0, 2.3), (1.1, 0, 2.3), 0.08, 0.08)
+    kit.lathe("lapis", [(0.3, -0.06), (0.24, 0.0), (0.3, 0.06)], Move((0, 0, 2.2)) @ spin(90, "Y"), 20)
+    kit.rod("papyrus", (0, -0.28, 2.2), (0, -0.28, 1.2), 0.025, 0.025)
+    kit.lathe("clay", [(0.14, 0.82), (0.24, 1.0), (0.16, 1.2)], Move((0, -0.28, 0)), 14)
+
+
+def blocks(kit):
+    """Stone that Khay never got round to."""
+    for x, y, z, w, h, turn, paint in ((-0.45, 0.1, 0, 1.2, 0.7, 6, "granite"), (0.75, -0.05, 0, 0.9, 0.6, -14, "limestone"), (-0.2, 0.0, 0.7, 0.95, 0.55, 18, "limestone"), (0.7, 0.1, 0.6, 0.6, 0.42, 30, "granite")):
+        kit.box(paint, (w, 0.8, h), Move((x, y, z + h / 2)) @ spin(turn), kit.shade(0.9, 1.06))
+        kit.box("carved", (w * 0.5, 0.82, 0.04), Move((x, y, z + h * 0.7)) @ spin(turn))
+    for s in (-1, 1):
+        kit.rod("cedar", (s * 1.35, -0.5, 0.05), (s * 1.0, 0.3, 1.6), 0.05, 0.04)
+
+
 def near_path(x, y, paths):
     """How far a place is from the nearest path, in widths of it."""
     best = math.inf
@@ -796,28 +1160,43 @@ def in_pond(x, y, more=0.0):
 def ground(kit):
     rng = kit.rng
     x0, y0, x1, y1 = COURT
-    edge = 20.6
-    kit.add("sand", [(-edge, -edge, 0), (edge, -edge, 0), (edge, edge, 0), (-edge, edge, 0)], [(0, 1, 2, 3)])
-    dunes(kit, edge)
-    paths = [((x0, -3.0), (-8.6, -2.8), 0.9), ((-4.5, y0), (-7.4, -8.2), 0.9), ((x1, -3.2), (12.0, -3.4), 0.9), ((x1, 7.4), (10.4, 7.6), 0.9), ((1.0, -9.8), (3.0, -9.4), 0.6)]
-    way = lambda x, y: abs(x) < 1.35 and y < 11.6
+    K.cut_out(kit, "wetsand", lambda x, y: shore(x, y), (-42, -50, -24, 50), -0.006)
+    K.cut_out(kit, "grass", lambda x, y: shore(x, y) - 0.6 - 0.3 * math.sin(1.7 * y), (-42, -50, -20, 50), 0.0)
+    K.cut_out(kit, "sand", lambda x, y: min(shore(x, y) - 2.2 - 0.6 * math.sin(0.9 * y), 60), (-42, -52.5, 52.5, 52.5), 0.006, 0.75)
+    dunes(kit)
+    fields(kit)
     court = lambda x, y: x0 < x < x1 and y0 < y < y1
-    rosette = (0.0, 5.6)
+    rosettes = [(0.0, 5.6), (0.0, 29.0)]
+    library = lambda x, y: abs(x) < PRECINCT and NEAR_WALL < y < FAR_WALL
+    square = lambda x, y: math.hypot(x - MARKET[0], y - MARKET[1]) < SQUARE
     for a, b in ((x0 + 0.82, -1.46), (1.46, x1 - 0.82)):
         pave(kit, a, y0 + 0.82, b, y1 - 0.82)
-    K.flagstones(kit, lambda x, y: near_path(x, y, paths) < 1 and not court(x, y), (-10, -10, 13, 9), "court", "sand", (0.55, 1.1), (0.5, 0.8), 0.7, (0.84, 1.08))
-    # The processional way: broad worn slabs between two painted kerbs.
-    y = -edge
-    while y < 11.5:
+    # The library has a floor of dark and light squares, with a lane of tiles between its rows of shelves.
+    for s in (-1, 1):
+        for j in range(22):
+            for i in range(10):
+                x, y = s * (1.46 + 0.74 + 1.48 * i), NEAR_WALL + 1.1 + 1.45 * j
+                if abs(x) < PRECINCT - 0.5 and math.dist((x, y), rosettes[1]) > 2.6:
+                    K.flag(kit, "court" if (i + j) % 2 else "tile", x, y, 1.43, 1.4, (0.86, 1.06))
+    kit.box("joint", (2 * PRECINCT, FAR_WALL - NEAR_WALL, 0.012), Move((0, (FAR_WALL + NEAR_WALL) / 2, 0.012)))
+    streets = lambda x, y: near_path(x, y, STREETS) < 1 and not court(x, y) and not library(x, y) and not square(x, y) and abs(x) > 1.5
+    K.flagstones(kit, streets, (-28, -30, 32, 20), "court", "sand", (0.55, 1.1), (0.5, 0.8), 0.7, (0.84, 1.08))
+    quay(kit)
+    market(kit)
+    yard(kit)
+    # The processional way: broad worn slabs between two painted kerbs, from the kiosk to Seshat.
+    y = -47.0
+    while y < 41.0:
         d = rng.uniform(0.8, 1.15)
-        if abs(y + d / 2 - rosette[1]) > 2.35:
+        clear = min(abs(y + d / 2 - r[1]) for r in rosettes)
+        if clear > 2.35:
             worn = 0.94 + 0.1 * rng.random()
-            kit.box("joint", (2.5, d, 0.012), Move((0, y + d / 2, 0.006)))
+            kit.box("joint", (2.5, d, 0.012), Move((0, y + d / 2, 0.014)))
             split = rng.choice((0, 0, -0.35, 0.4))
             for a, b in (((-1.22, 1.22),) if not split else ((-1.22, split), (split, 1.22))):
                 K.flag(kit, "way", (a + b) / 2, y + d / 2, b - a - 0.05, d - 0.06, (0.86 * worn, 1.04 * worn))
         for s in (-1, 1):
-            if abs(y + d / 2 - rosette[1]) > 2.2:
+            if clear > 2.2:
                 for k in range(3):
                     kit.box(("lapis", "gold", "ochre")[k], (0.17, d / 3 - 0.03, 0.05), Move((s * 1.36, y + (k + 0.5) * d / 3, 0.035)), kit.shade(0.9, 1.1))
         y += d
@@ -840,11 +1219,87 @@ def ground(kit):
                     half = long / n / 2 - 0.05
                     tone = "lapis" if k % 2 else "turquoise"
                     kit.add(tone, [(u - half, -0.2, high + 0.006), (u + half, -0.2, high + 0.006), (u, 0.2, high + 0.006)], [(0, 1, 2)], at, kit.shade(0.92, 1.12))
-    flower(kit, *rosette)
+    for at in rosettes:
+        flower(kit, *at)
     kit.lathe("joint", [(2.8, 0.0), (2.8, 0.052)], Move((*OBELISK, 0)), 48, smooth=False)
     K.ring_of_flags(kit, *OBELISK, [(0.9, 1.95, 12), (1.95, 2.2, 28), (2.2, 2.75, 22)], ("court", "ochre", "court"))
     pond(kit)
-    scatter(kit, lambda x, y: court(x, y) or way(x, y) or in_pond(x, y, 0.7) or near_path(x, y, paths) < 1.1 or built(x, y, 0) or min(math.dist((x, y), tip) for tip in (EVENING_TIP, MORNING_TIP)) < 1.1)
+    clear = [(*EVENING_TIP, 1.1), (*MORNING_TIP, 1.1), (*YARD, 7.0)]
+    scatter(kit, lambda x, y: shore(x, y) < 1.4 or on_quay(x, y) or court(x, y) or library(x, y) or square(x, y) or abs(x) < 1.6 or in_pond(x, y, 0.7) or near_path(x, y, STREETS) < 1.1 or built(x, y, 0) or any(math.hypot(x - a, y - b) < r for a, b, r in clear))
+
+
+def on_quay(x, y):
+    west, south, east, north = QUAY
+    return west < x < east and south < y < north
+
+
+def quay(kit):
+    """A platform of big blocks that runs out over the water, with a border like the court's."""
+    west, south, east, north = QUAY
+    kit.box("joint", (east - west, north - south, 0.02), Move(((west + east) / 2, (south + north) / 2, 0.0)))
+    pave(kit, west + 0.6, south + 0.6, east, north - 0.6)
+    for a, b in (((west, south + 0.3), (east, south + 0.3)), ((west, north - 0.3), (east, north - 0.3)), ((west + 0.3, south), (west + 0.3, north))):
+        n = round(math.dist(a, b) / 0.7)
+        for k in range(n):
+            t = (k + 0.5) / n
+            kit.box(("limestone", "limestone", "lapis", "limestone", "limestone", "ochre")[k % 6], (0.66, 0.56, 0.1) if a[1] == b[1] else (0.56, 0.66, 0.1), Move((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.04)), kit.shade(0.9, 1.08))
+    # Rings of rope for the boats, and what fell off them.
+    for x, y in ((-38.2, 0.4), (-38.2, 5.6), (-33.4, 7.9), (-33.4, -1.9)):
+        for q in range(3):
+            pts = oval(x, y, 0.32 - 0.07 * q, 0.32 - 0.07 * q, 0, 360, 14)
+            for p, r in zip(pts[:-1], pts[1:]):
+                kit.rod("papyrus", (*p, 0.09), (*r, 0.09), 0.035, 0.035, sides=5)
+    for _ in range(90):
+        x, y = kit.rng.uniform(west + 1, east), kit.rng.uniform(south + 1, north - 1)
+        kit.box("gold", (0.12, 0.03, 0.01), Move((x, y, 0.065)) @ spin(kit.rng.uniform(0, 180)), kit.shade())
+
+
+def market(kit):
+    """Trodden earth, a ring of flags round the well, and mats where people sell things from the ground."""
+    x, y = MARKET
+    kit.add("earth", [(x + SQUARE * (1 + 0.05 * math.sin(5 * a)) * math.cos(a), y + SQUARE * (1 + 0.05 * math.sin(5 * a)) * math.sin(a), 0.014) for a in (2 * math.pi * k / 64 for k in range(64))], [tuple(range(64))])
+    K.ring_of_flags(kit, x, y, [(1.1, 1.9, 16), (1.9, 2.1, 36), (2.1, 3.1, 24)], ("court", "turquoise", "court"))
+    for k, (mx, my, turn, paint) in enumerate(((30.6, 1.6, 14, "ochre"), (32.6, -6.6, -20, "lapis"), (38.6, -6.2, 28, "turquoise"), (40.0, 1.0, 80, "ochre"))):
+        at = Move((mx, my, 0.02)) @ spin(turn)
+        for n in range(9):
+            kit.box(paint if n % 3 == 0 else "papyrus", (1.9, 0.14, 0.02), at @ Move((0, -0.6 + 0.15 * n, 0)), kit.shade(0.9, 1.08))
+        for n in range(16):
+            r = 0.1 if n % 2 else 0.13
+            kit.ball(("clay", "leaf2", "pink", "plaster", "gold")[(n + k) % 5], r, at @ Move((-0.75 + 0.21 * (n % 8), -0.25 + 0.45 * (n // 8), r * 0.7)), (1, 1, 0.8), rings=6, sides=9, tint=kit.shade(0.85, 1.12))
+
+
+def yard(kit):
+    """Khay's: chips of stone, chalk lines, and a drawing of an obelisk to work from."""
+    x, y = YARD
+    kit.add("earth", [(x + 7.0 * (1 + 0.07 * math.sin(4 * a + 1)) * math.cos(a), y + 6.4 * (1 + 0.06 * math.sin(5 * a)) * math.sin(a), 0.012) for a in (2 * math.pi * k / 64 for k in range(64))], [tuple(range(64))])
+    for _ in range(420):
+        a, q = kit.rng.uniform(0, 6.283), 6.4 * math.sqrt(kit.rng.random())
+        size = kit.rng.uniform(0.04, 0.16)
+        kit.box(kit.rng.choice(("granite", "limestone", "granite")), (size * 1.4, size, size * 0.5), Move((x + q * math.cos(a), y + q * math.sin(a), 0.03)) @ spin(kit.rng.uniform(0, 180)), kit.shade(0.75, 1.1))
+    at = Move((x - 1.0, y - 3.6, 0.03))
+    for pts in ([(-1.9, -0.3), (1.4, -0.18), (1.9, 0), (1.4, 0.18), (-1.9, 0.3), (-1.9, -0.3)], [(1.4, -0.18), (1.4, 0.18)], [(-2.4, -0.55), (2.3, -0.55)]):
+        for (ax, ay), (bx, by) in zip(pts[:-1], pts[1:]):
+            long = math.hypot(bx - ax, by - ay)
+            kit.box("cotton", (long, 0.06, 0.01), at @ Move(((ax + bx) / 2, (ay + by) / 2, 0)) @ spin(math.degrees(math.atan2(by - ay, bx - ax))))
+
+
+def fields(kit):
+    """Barley, flax and onions, and the ditches that the river comes up."""
+    for n, (west, south, east, north) in enumerate(FIELDS):
+        kit.box("earth", (east - west, north - south, 0.02), Move(((west + east) / 2, (south + north) / 2, 0.01)))
+        for k in range(round((east - west) / 0.42)):
+            for j in range(round((north - south) / 0.3)):
+                px, py = west + 0.2 + 0.42 * k + kit.rng.uniform(-0.05, 0.05), south + 0.2 + 0.3 * j
+                if n == 0:
+                    kit.add("gold" if (k + j) % 3 else "leaf2", [(px - 0.12, py, 0.03), (px + 0.12, py, 0.03), (px + 0.05, py + 0.3, 0.05)], [(0, 1, 2)], None, kit.shade(0.75, 1.1))
+                elif n == 1:
+                    kit.ball("lapis" if (k * 3 + j) % 4 == 0 else "leaf", 0.09, Move((px, py, 0.04)), (1, 1, 0.5), rings=4, sides=6, tint=kit.shade(0.8, 1.2))
+                elif j % 3 == 0:
+                    kit.add("leaf", [(px - 0.05, py, 0.03), (px + 0.05, py, 0.03), (px + kit.rng.uniform(-0.1, 0.1), py + 0.34, 0.05)], [(0, 1, 2)], None, kit.shade(0.8, 1.15))
+                    kit.ball("plaster", 0.07, Move((px, py, 0.03)), rings=4, sides=6)
+        ditch = south - 0.5
+        kit.box("mudbrick", (east - west + 2.0, 0.86, 0.02), Move(((west + east) / 2 - 1.0, ditch, 0.015)))
+        kit.box("shallows", (east - west + 2.0, 0.5, 0.02), Move(((west + east) / 2 - 1.0, ditch, 0.025)), kit.shade())
 
 
 def pave(kit, x0, y0, x1, y1):
@@ -875,17 +1330,16 @@ def flower(kit, x, y):
     kit.lathe("gold", [(0.42, 0.0), (0.42, 0.075)], Move((x, y, 0)), 28, smooth=False)
 
 
-def dunes(kit, edge):
-    """Swells of sand outside the court, low enough for a flat floor, each with a pale crest and a shaded lee."""
+def dunes(kit):
+    """Swells of sand where nothing else is, low enough for a flat floor, each with a pale crest and a shaded lee."""
     rng = kit.rng
-    for k in range(34):
-        a = 2 * math.pi * k / 34 + rng.uniform(-0.08, 0.08)
-        r = rng.uniform(16.4, 24)
-        x, y, long, wide = r * math.cos(a), r * math.sin(a), rng.uniform(3, 5.5), rng.uniform(1.0, 1.8)
-        if abs(x) < 4.5 and y < 0 or max(abs(x), abs(y)) > 17.8 or built(x, y, 3.0):
+    busy = lambda x, y: (abs(x) < 7.5 or abs(x) < 19 and -8 < y < 47 or shore(x, y) < 6 or built(x, y, 3.0) or near_path(x, y, STREETS) < 3 or math.dist((x, y), MARKET) < 11 or math.dist((x, y), YARD) < 9
+                         or any(w - 3 < x < e + 3 and s - 3 < y < n + 3 for w, s, e, n in FIELDS) or math.dist((x, y), POND) < 5)
+    for _ in range(420):
+        x, y, long, wide = rng.uniform(-28, 48), rng.uniform(-48, 48), rng.uniform(3, 5.5), rng.uniform(1.0, 1.8)
+        if busy(x, y) or not on_map(x, y):
             continue
-        turn = 20 + 14 * math.sin(3 * a) + rng.uniform(-8, 8)
-        at = K.spot(x, y, turn)
+        at = K.spot(x, y, 20 + 10 * math.sin(0.1 * x + 0.13 * y) + rng.uniform(-8, 8))
         n, rows = 14, 5
         verts = []
         for i in range(n + 1):
@@ -894,7 +1348,7 @@ def dunes(kit, edge):
             bend = 0.5 * u * u * wide
             for j in range(rows):
                 v = j / (rows - 1)
-                verts.append((u * long / 2, bend + (v - 0.35) * wide * full, 0.004 + 0.13 * full * (v / 0.65 if v < 0.65 else (1 - v) / 0.35)))
+                verts.append((u * long / 2, bend + (v - 0.35) * wide * full, 0.008 + 0.12 * full * (v / 0.65 if v < 0.65 else (1 - v) / 0.35)))
         faces = [(i * rows + j, (i + 1) * rows + j, (i + 1) * rows + j + 1, i * rows + j + 1) for i in range(n) for j in range(rows - 1)]
         kit.add("sand", verts, faces, at, (1.05, 1.03, 0.98), True)
 
@@ -932,14 +1386,14 @@ def pond(kit):
 
 
 def built(x, y, room):
-    return any(math.hypot(x - a, y - b) < r + room for a, b, r in [(*spot[:2], 3.1) for spot in HOUSES] + [(-11.0, -3.5, 1.6), (-13.6, -4.4, 1.9)])
+    return any(math.hypot(x - a, y - b) < r + room for a, b, r in [(*spot[:2], 3.1) for spot in HOUSES] + [(-11.0, -3.5, 1.6), (-13.6, -4.4, 1.9), *[(*at, 1.5) for at in GUARDS], *[(*at[:2], 1.5) for at in GRANARIES]])
 
 
 def scatter(kit, taken):
     rng = kit.rng
-    for _ in range(620):
-        x, y = rng.uniform(-19, 19), rng.uniform(-19, 19)
-        if taken(x, y):
+    for _ in range(3000):
+        x, y = rng.uniform(-28, 48), rng.uniform(-48, 48)
+        if taken(x, y) or not on_map(x, y):
             continue
         what = rng.random()
         if what < 0.55:
@@ -959,15 +1413,16 @@ def tuft(kit, x, y, n, long):
 
 
 def far():
-    """The Nile from south round to the north-west with fields, palms and pyramids beyond it, and cliffs behind the House."""
+    """The Nile along the west with fields, palms and pyramids beyond it, and cliffs behind the House."""
     rng = random.Random(8)
     way = lambda deg: (math.sin(math.radians(deg)), math.cos(math.radians(deg)))
     at = lambda deg, r, z=0.0: Move((way(deg)[0] * r, way(deg)[1] * r, z))
     # The land rises a little with distance, or the river would be a line: the eye is only two metres up.
     level = lambda r: -0.15 + max(r - 40, 0) * 0.0125
-    river = lambda deg: math.cos(math.radians(deg - 246)) > math.cos(math.radians(88))
-    near = lambda deg: 42 + 10 * math.sin(math.radians(3 * deg)) + 60 * max(0, abs((deg - 246 + 180) % 360 - 180) - 62) / 26
-    beyond = lambda deg: 215 + 18 * math.sin(math.radians(4 * deg))
+    # The near bank runs north and south past the quay, and the far one bends.
+    river = lambda deg: math.sin(math.radians(deg)) < -0.06
+    near = lambda deg: BANK / math.sin(math.radians(deg))
+    beyond = lambda deg: near(deg) + 190 + 18 * math.sin(math.radians(4 * deg))
     kit = K.Kit("land")
     for j in range(72):
         r0, r1 = 20 * 1.055 ** j, 20 * 1.055 ** (j + 1)
@@ -979,17 +1434,10 @@ def far():
                 paint, tone = "openwater", (0.92 + rng.uniform(-0.07, 0.07) + 0.12 * (r / 215))
             elif field:
                 paint, tone = ("grass", "leaf2", "sand")[int(mid / 5 + j / 2) % 3], rng.uniform(0.85, 1.05)
-            elif river(mid) and near(mid) - 7 < r <= near(mid):
-                paint, tone = "grass", rng.uniform(0.85, 1.05)
             else:
                 paint, tone = "sand", 1 + 0.05 * math.sin(j * 1.7 + 3 * math.sin(k / 9)) + rng.uniform(-0.015, 0.015)
             corners = [(r0, 2 * k), (r1, 2 * k), (r1, 2 * k + 2), (r0, 2 * k + 2)]
             kit.add(paint, [(way(a)[0] * r, way(a)[1] * r, level(r)) for r, a in corners], [(3, 2, 1, 0)], None, tone)
-    for k in range(70):
-        deg = 246 + rng.uniform(-84, 84)
-        r = near(deg) - rng.uniform(1, 6)
-        for n in range(12):
-            kit.rod("reed", (at(deg, r) @ Move((rng.uniform(-0.9, 0.9), rng.uniform(-0.9, 0.9), -0.4))).translation, (at(deg, r) @ Move((rng.uniform(-1.2, 1.2), rng.uniform(-1.2, 1.2), rng.uniform(0.7, 1.9)))).translation, 0.05, 0.13, sides=5, tint=kit.shade(0.8, 1.15))
     kit.finish()
     kit = K.Kit("pyramids")
     for deg, r, half, high in ((262, 620, 150, 190), (289, 760, 124, 158), (236, 700, 78, 100)):
@@ -997,7 +1445,7 @@ def far():
     kit.finish()
     kit = K.Kit("banks")
     for k in range(64):
-        deg = 246 + (k - 31.5) * 2.7 + rng.uniform(-1.2, 1.2)
+        deg = 268 + (k - 31.5) * 2.3 + rng.uniform(-1.2, 1.2)
         r = beyond(deg) + rng.uniform(4, 40)
         if k % 5 == 4:
             hamlet(kit, at(deg, r, level(r)) @ spin(-deg), rng)
@@ -1096,35 +1544,95 @@ HOURS = [
 ]
 
 LOTUSES = [(4.3, -11.3, 1.15), (3.0, -12.2, 1.0), (4.9, -12.1, 0.85), (2.4, -11.2, 0.75)]
-BRAZIERS = [(-2.5, 10.3), (2.5, 10.3), (6.7, 4.9), (6.2, -4.4), (-8.6, 6.4), (-7.9, -0.9), (-8.3, -5.7), (-2.2, -9.6), (9.0, -9.9)]
+BRAZIERS = [
+    (-2.5, 10.3), (2.5, 10.3), (6.7, 4.9), (6.2, -4.4), (-8.6, 6.4), (-7.9, -0.9), (-8.3, -5.7), (-2.2, -9.6), (9.0, -9.9),
+    (-3.0, 26.2), (3.0, 31.8), (-3.0, 40.6), (3.0, 40.6), (-9.4, 29.2), (9.4, 29.2), (-2.6, -42.0), (2.6, -42.0), (-2.5, -30.2), (2.5, -20.8),
+    (-37.6, 2.6), (-28.6, 0.6), (-20.0, 6.8), (18.2, -0.6), (25.6, -5.6), (30.2, 6.6), (39.4, 4.0), (35.0, -8.4), (20.4, 14.6), (-9.8, -21.6),
+]
 COLUMNS = [(sx * 2.7, y) for y in (3.3, -5.6) for sx in (-1, 1)] + [(-2.4, -13.6), (2.4, -15.0)]
-HOUSES = [(-12.0, -12.3, 136), (12.6, 9.4, -52), (14.9, -3.2, -96), (10.0, -14.4, -146)]
+COLUMNS += [(sx * 2.0, -44.0 + sy * 1.8) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * x, y) for sx in (-1, 1) for x, y in ((4.4, 26.6), (4.4, 31.6), (8.0, 26.6), (8.0, 31.6))]
+HOUSES = [(-12.0, -12.3, 136), (14.2, 7.0, -90), (10.0, -14.4, -146), (19.4, 2.9, 0), (26.4, 3.2, 0), (16.4, -9.4, 180), (22.2, -9.6, 180), (28.0, -12.2, 160), (44.6, 3.2, -90), (44.8, -5.2, -90)]
+WHITE = (2, 4, 5, 9)
 TOWERS = [(-3.9, 12.6), (3.9, 12.6)]
 FLAGS = [(x + s * Pylon.pole, y - Pylon.foot[1] + 0.02, 1, Pylon.size[2] - 0.06) for x, y in TOWERS for s in (-1, 1)]
+GUARDS = [(s * 3.7, y) for y in (-37.6, -33.2, -28.8, -24.4, -20.0) for s in (-1, 1)]
+# The rows of shelves in the library, and how far from the middle they stand.
+SHELVES = [(s * x, y) for y in (18.4, 22.4, 35.6, 39.6) for x in (6.4, 12.9) for s in (-1, 1)]
+GRANARIES = [(-20.6, 14.6), (-23.8, 17.2, 0.9), (-20.2, 18.4, 0.85), (-24.2, 13.2, 0.8)]
+
+
+def round_precinct():
+    """The wall round the library, in lengths that all look the same."""
+    out, long = [], 5.4
+    for s in (-1, 1):
+        for k in range(2):
+            out.append(Precinct((s * (5.4 + long * k), NEAR_WALL), (s * (5.4 + long * (k + 1)), NEAR_WALL)))
+        for k in range(6):
+            out.append(Precinct((s * PRECINCT, NEAR_WALL + long * k), (s * PRECINCT, NEAR_WALL + long * (k + 1))))
+        for k in range(3):
+            out.append(Precinct((s * long * k, FAR_WALL), (s * long * (k + 1), FAR_WALL)))
+    return out
+
+
+def rim():
+    """Dunes along the desert's edge."""
+    along = [(x, -47.4) for x in range(-24, 30, 6) if abs(x) > 4] + [(x, 47.4) for x in range(-24, 30, 6)]
+    along += [(28.8, y) for y in (-43, -37, -31, -25, -19)] + [(29.2, y) for y in (13, 26, 31, 36, 41)] + [(33, 9.2), (39, 9.2), (45, 8.6), (47.2, 0), (46.8, -9.0), (39.4, -9.2), (33.4, -9.3)]
+    return [(x, y, 0.8 + 0.07 * ((k * 5) % 6)) for k, (x, y) in enumerate(along)]
+
+
+def far_house(kit):
+    House(0, 0).model(kit)
+
+
+def far_white(kit):
+    WhiteHouse(0, 0).model(kit)
 
 
 def world():
+    houses = [(WhiteHouse if k in WHITE else House)(*spot) for k, spot in enumerate(HOUSES)]
     pieces = [
-        Obelisk(*OBELISK), *[Pylon(x, y) for x, y in TOWERS], Gate(0, 12.6), Jars(-5.6, 9.4, 14), Sphinx(-10.6, -3.4, 107.8),
-        *[kind(*spot) for kind, spot in zip((House, House, WhiteHouse, WhiteHouse), HOUSES)],
-        Stall(-10.2, -9.3, 136),
+        Obelisk(*OBELISK), *[Pylon(x, y) for x, y in TOWERS], Gate(0, 12.6), Jars(-5.6, 9.4, 14), Sphinx(-10.6, -3.4, 107.8), *houses,
+        Stall(34.2, 6.4, 0), FruitStall(39.4, -7.4, 200), *[Jars(x, y) for x, y in SHELVES], Shrine(0, 42.9), *round_precinct(),
+        *[Guard(x, y) for x, y in GUARDS], Kiosk(0, -44.0), Unfinished(*YARD, 24),
     ]
     sprites = [
-        T.Sprite("datepalm", 4.6, 6.0, date_palm, [(11.6, -7.4), (-15.2, 3.4, 0.92), (-10.6, 10.6, 1.0), (6.2, -15.6, 0.8), (14.6, 3.4, 0.86), (-15.0, -7.6, 0.84), (-7.0, -15.4, 0.94), (9.0, 13.2, 0.95)], 28, 0.3, solid=(0.32, 4.7)),
-        T.Sprite("papyrus", 2.2, 2.2, papyrus_reeds, [(5.9, -12.6), (5.3, -13.4, 0.85), (2.0, -13.4, 0.9), (6.3, -11.5, 0.75), (1.2, -12.7, 0.7)], 40, 0.35, 18),
+        T.Sprite("datepalm", 4.6, 6.0, date_palm, [
+            (11.6, -7.4), (-15.2, 1.8, 0.92), (-10.6, 10.0, 1.0), (6.2, -15.6, 0.8), (-15.0, -7.6, 0.84), (-7.0, -15.4, 0.94), (-24.6, -5.4), (-23.0, 9.6, 0.9), (-25.4, -14.0, 1.05), (-24.8, 23.4), (-22.6, 31.6, 0.9), (-25.4, 40.0),
+            (-20.6, -41.6, 0.9), (-9.8, -41.0), (8.6, -26.6, 0.95), (9.6, -36.2), (15.8, -21.4, 0.9), (30.2, 8.4, 0.95), (41.6, 6.6, 0.9), (42.2, -9.0), (23.0, 27.2, 0.95), (13.6, 26.8, 0.9), (-13.6, 31.4, 0.9), (17.6, 11.0, 0.85)], 28, 0.3, 60, solid=(0.32, 4.7)),
+        T.Sprite("papyrus", 2.2, 2.2, papyrus_reeds, [(5.9, -12.6), (5.3, -13.4, 0.85), (2.0, -13.4, 0.9), (6.3, -11.5, 0.75), (1.2, -12.7, 0.7), *[(BANK + 0.4 + 0.8 * math.sin(2.1 * k), y, 0.85 + 0.1 * (k % 4)) for k, y in enumerate((-45, -40.5, -36.6, -24.2, -21.4, -17.0, -12.6, -8.4, -5.0, 11.6, 15.0, 20.4, 26.0, 29.6, 35.4, 38.4, 44))]], 40, 0.35, 30),
         T.Sprite("lotus", 0.9, 0.55, lotus, [(*spot, 0.07) for spot in LOTUSES], 40, 0.1, 14),
-        T.Sprite("brazier", 1.04, 2.35, brazier, BRAZIERS, 44, 0.38, solid=(0.36, 1.3), glow=(1.6, 1.7)),
+        T.Sprite("brazier", 1.04, 2.35, brazier, BRAZIERS, 44, 0.38, 45, solid=(0.36, 1.3), glow=(1.6, 1.7)),
         T.Sprite("flag", 2.8, 2.8, flag, FLAGS, 32),
-        T.Sprite("oiljars", 1.76, 1.5, oil_jars, [(8.6, 8.2), (7.5, 9.7)], 42, 0.8, 20, solid=(0.75, 1.3)),
-        T.Sprite("jar", 0.9, 1.55, jar, [(-8.8, 8.4), (-2.6, 9.4, 0.9), (10.3, 5.6), (12.2, -0.4), (6.7, -13.2, 0.9)], 42, 0.2, 18, solid=(0.4, 1.0)),
-        T.Sprite("paintpots", 1.4, 1.45, paint_pots, [(-9.3, -7.4)], 44, 0.18, 18, solid=(0.6, 0.8)),
-        T.Sprite("column", 1.2, 4.05, column, COLUMNS, 40, 0.26, solid=(0.4, 3.9)),
-        T.Sprite("sycamore", 4.0, 4.4, sycamore, [(-13.6, 7.6), (12.9, -12.2, 0.9), (-4.0, -12.6, 0.85)], 28, 0.42, solid=(0.45, 3.6)),
-        T.Sprite("basket", 1.24, 0.88, basket, [(12.1, -5.2), (10.3, 7.0, 0.95), (-7.6, -10.6), (7.9, -12.0, 0.9)], 42, 0.22, 18, solid=(0.55, 0.5)),
-        T.Sprite("oleander", 2.0, 1.55, oleander, [(-10.4, 7.8), (12.0, 5.4, 0.9), (9.8, -8.6, 0.85), (-13.6, -6.9), (13.0, -7.2, 0.8), (-4.6, -9.6, 0.8), (7.2, 11.2, 0.95)], 34, 0.45, solid=(0.6, 0.9)),
+        T.Sprite("oiljars", 1.76, 1.5, oil_jars, [(8.6, 8.2), (7.5, 9.7), (-35.6, 6.4), (-33.4, 7.0, 0.95), (-30.8, 6.8), (-34.2, -0.8), (3.9, 34.2, 0.9)], 42, 0.8, 28, solid=(0.75, 1.3)),
+        T.Sprite("jar", 0.9, 1.55, jar, [(-8.8, 8.4), (-2.6, 9.4, 0.9), (10.3, 5.6), (6.7, -13.2, 0.9), (-3.4, 16.2), (3.4, 16.2), (-9.7, 24.0), (9.7, 34.0), (-2.8, 38.2), (2.8, 38.2), (32.0, 5.6)], 42, 0.2, 18, solid=(0.4, 1.0)),
+        T.Sprite("paintpots", 1.4, 1.45, paint_pots, [(36.6, 4.6), (4.6, 24.6, 0.9)], 44, 0.18, 18, solid=(0.6, 0.8)),
+        T.Sprite("column", 1.2, 4.05, column, COLUMNS, 40, 0.26, 50, solid=(0.4, 3.9)),
+        T.Sprite("sycamore", 4.0, 4.4, sycamore, [(-13.6, 7.6), (12.9, -12.2, 0.9), (-4.0, -12.6, 0.85), (29.0, -7.4, 0.9), (41.2, -2.0, 1.05), (12.8, 29.0), (-19.0, -9.0, 0.95), (17.6, -26.4), (28.0, 15.0, 0.85), (-16.4, -21.4)], 28, 0.42, 50, solid=(0.45, 3.6)),
+        T.Sprite("basket", 1.24, 0.88, basket, [(13.0, -5.4), (10.3, 7.0, 0.95), (-7.6, -10.6), (7.9, -12.0, 0.9), (-29.6, 5.0), (-36.4, -0.6, 0.9), (37.4, -5.6), (31.2, 2.8, 0.9), (24.0, -6.4, 0.9)], 42, 0.22, 18, solid=(0.55, 0.5)),
+        T.Sprite("oleander", 2.0, 1.55, oleander, [(-10.4, 7.8), (11.4, 4.2, 0.9), (9.8, -8.6, 0.85), (-13.6, -6.9), (13.4, 1.8, 0.8), (-4.6, -9.6, 0.8), (7.2, 11.2, 0.95), (12.6, 24.6), (-12.8, 27.2, 0.9), (-6.0, -18.0), (6.0, -22.0, 0.9), (6.2, -31.0), (-6.2, -35.4, 0.9), (23.2, 5.4, 0.8), (31.0, -9.0)], 34, 0.45, 40, solid=(0.6, 0.9)),
+        T.Sprite("desk", 1.7, 1.25, desk, [(-1.9, 24.3), (1.9, 24.3), (-6.2, 29.1), (6.2, 29.1), (-1.9, 33.6), (11.4, 32.0)], 44, 0.6, 26, solid=(0.6, 0.6), glow=(1.0, 0.8)),
+        T.Sprite("granary", 3.0, 3.3, granary, GRANARIES, 34, 1.3, 60, solid=(1.35, 2.4)),
+        T.Sprite("felucca", 4.4, 5.3, felucca_near, [(-41.4, 3.0, 1, -0.25), (-34.4, 9.9, 0.95, -0.25), (-43.0, -7.0, 0.9, -0.25)], 32, 0.5, 80, glow=(1.36, 1.0)),
+        T.Sprite("reedboat", 3.8, 2.0, reed_boat, [(-34.6, -4.6, 1, -0.15), (-29.8, 15.6, 0.9, -0.15), (-29.8, -16.4, 0.9, -0.15)], 36, 0.4, 60),
+        T.Sprite("shaduf", 4.2, 3.4, shaduf, [(-25.6, -31.8), (-25.6, -23.6, 0.95)], 34, 0.6, 50, solid=(0.6, 1.8)),
+        T.Sprite("barley", 2.5, 1.2, barley, [(-24.6 + 2.5 * k, -27.7 + 0.8 * (k % 2), 1.0) for k in range(7)], 38, 0.3, 34),
+        T.Sprite("dune", 7.2, 1.7, dune, rim(), 24, 1.4, 70),
+        T.Sprite("well", 2.4, 2.5, well, [MARKET], 42, 1.0, 50, solid=(1.1, 0.9)),
+        T.Sprite("blocks", 2.9, 1.75, blocks, [(19.2, 21.8), (28.0, 18.2, 0.9), (21.4, 25.2, 0.85)], 36, 0.5, 40, solid=(1.0, 1.2)),
+        T.Sprite("farhouse", 5.0, 4.3, far_house, [], 30, 2.0),
+        T.Sprite("farwhite", 5.0, 4.3, far_white, [], 30, 2.0),
     ]
     lamps = [(x, y, 2.9, 100, 0xFFA648, 0.25) for x, y in BRAZIERS]
-    lamps += [(-9.6, -8.7, 1.7, 26, 0xFFC26B, 0.2), (-5.2, 7.9, 1.9, 34, 0xFFC26B, 0.3), (0, 10.6, 3.2, 60, 0xFFC26B, 0.3), (-9.4, -3.0, 0.9, 24, 0xFFB55C, 0.2)]
+    lamps += [(35.0, 5.2, 1.7, 26, 0xFFC26B, 0.2), (39.0, -6.2, 1.7, 26, 0xFFC26B, 0.2), (-5.2, 7.9, 1.9, 34, 0xFFC26B, 0.3), (0, 10.6, 3.2, 60, 0xFFC26B, 0.3), (0, 14.6, 3.2, 60, 0xFFC26B, 0.3), (-9.4, -3.0, 0.9, 24, 0xFFB55C, 0.2), (0, 40.6, 2.6, 60, 0xFFC26B, 0.3), (0, -44, 2.4, 60, 0xFFC26B, 0.3)]
+    lamps += [(x + 0.58, y - 0.3, 1.2, 14, 0xFFC26B, 0.1) for x, y in [(-1.9, 24.3), (1.9, 24.3), (-6.2, 29.1), (6.2, 29.1), (-1.9, 33.6), (11.4, 32.0)]]
+    # Somebody is reading late between each two rows.
+    lamps += [(s * x, y, 2.4, 40, 0xFFC26B, 0.25) for s in (-1, 1) for x in (6.4, 12.6) for y in (20.4, 37.6)]
+    for x, y, turn in HOUSES:
+        a = math.radians(turn)
+        lamps.append((x + 2.9 * math.sin(a), y - 2.9 * math.cos(a), 1.8, 24, 0xFFB55C, 0.15))
+    groups = [T.Group(x, y, 21, ("whitehouse",) if k in WHITE else ("house",), 1, "farwhite" if k in WHITE else "farhouse") for k, (x, y, _) in enumerate(HOUSES)]
+    lamps += [(T.STUDIO + 40 * k, -3.4, 2.4, 60, 0xFFB55C, 0.2) for k, sprite in enumerate(sprites) if not sprite.at]
     return T.World(
         "house", pieces, sprites, HOURS, ground, far, lamps,
         paints=dict(
@@ -1134,8 +1642,14 @@ def world():
             bronze=(0x9A6034, 0.12, 5, 1), reed=(0x5C9A3C, 0.14, 5, 3), lotus=(0xFFB0C8, 0.05, 5, 1),
             ember=(0xFF7A22, 0.10, 6, 1), lamp=(0xFFD23C, 0.0, 2, 1),
             sand=(0xEBBE78, 0.10, 0.9, 1), court=(0xE8CE9E, 0.09, 2, 1), joint=(0xBE9050, 0.10, 3, 1), way=(0xD99A68, 0.12, 2.2, 1),
+            tile=(0xC9A26C, 0.10, 2, 1), earth=(0xCF9A5E, 0.14, 2.2, 1), wetsand=(0xA9804E, 0.14, 2.4, 1), grass=(0x7FA04A, 0.2, 3, 1),
             shallows=(0x57C8C4, 0.10, 2, 1), deepwater=(0x2A95BE, 0.12, 2, 1), foam=(0xC8F2EC, 0.02, 2, 1), openwater=(0x35A3CC, 0.06, 0.2, 1),
         ),
-        grounds=[(0, 0, 10.8), (-9.4, 0, 4.4), (-7.4, -6.2, 3.2), (9.6, -3.0, 4.2), (3.4, -10.4, 3.4), (6.0, 6.0, 4.2)],
+        grounds=[
+            (0, 0, 10.8), (-9.4, 0, 4.4), (-7.4, -6.2, 3.2), (9.6, -3.0, 4.2), (3.4, -10.4, 3.4), (6.0, 6.0, 4.2), (0, -18, 5), (0, -26, 5), (0, -34, 5), (0, -42, 4), (0, 16.4, 3), (0, 22, 4), (0, 29, 7), (0, 37, 4), (-9.8, 20.4, 5), (9.8, 20.4, 5), (-9.8, 37.6, 5), (9.8, 37.6, 5),
+            (-10, 29, 5), (10, 29, 5), (-15, 5, 3), (-21, 5, 4), (-29, 3, 5), (-35, 3, 4), (-19, 12, 4), (-12, -23, 5), (-20, -24, 4), (15, -3.2, 3), (22, -3.2, 4), (30, -3, 4), (35, -1.6, 7), (22.8, 9, 2.5), (22, 18, 6)],
+        fine=[(0, 0, 10.5), (0, 6, 7), (-9.4, 0, 3), (3.4, -10.4, 2.5), (0, -39, 3), (0, -28, 2.5), (0, 16, 2.5), (0, 24, 4), (0, 29, 6), (0, 39, 3), (-32.6, 3, 5), (35, -0.5, 6), (33.6, 3.4, 3), (22.6, 17.6, 3), (-6.4, 20.4, 3)],
+        outside=lambda x, y: not on_map(x, y) or shore(x, y) < 0.5,
+        edge=(20.0, -44.0), half=HALF, away=200.0, landmarks=("pylon", "gate", "obelisk", "flag"), groups=groups,
         suns=dict(morning=sun_over(MORNING_TIP), evening=sun_over(EVENING_TIP)),
     )

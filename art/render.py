@@ -3,9 +3,11 @@
 blender -b --factory-startup --python art/render.py -- WORLD pictures SHARD SHARDS [NAME...]
 blender -b --factory-startup --python art/render.py -- WORLD far
 blender -b --factory-startup --python art/render.py -- WORLD still X,Y,Z,HEADING,TILT NAME [day|gold|night]
+blender -b --factory-startup --python art/render.py -- WORLD map TILT
 blender -b --factory-startup --python art/render.py -- WORLD save
 
-`pictures` writes out/WORLD/raw/NAME.exr and skips what is there already, `far` writes out/WORLD/far.exr.
+`pictures` writes out/WORLD/raw/NAME.exr and skips what is there already, `far` writes out/WORLD/far.exr. `map` is the
+whole world from above, tipped back by so many degrees, for art/maps.py to write on: out/WORLD/map.png.
 """
 import json
 import math
@@ -96,6 +98,27 @@ def still(world, where, name, hour="day"):
     bpy.ops.render.render(write_still=True)
 
 
+MAP_PIXELS = 1800
+
+
+def overview(world, tilt, pixels):
+    K.build(world)
+    scene, cam = K.cycles(128)
+    K.light_up(scene, world)
+    for obj in bpy.data.objects:
+        if obj.type == "LIGHT":
+            obj.hide_render = obj.lightgroup == "evening"
+    next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (0.42, 0.55, 0.85, 1)
+    scene.cycles.use_denoising = True
+    scene.render.film_transparent = True
+    cam.data.type, cam.data.ortho_scale = "ORTHO", 2 * world.half
+    cam.data.clip_end = 1000
+    cam.matrix_world = K.spin(tilt, "X") @ K.Move((0, 0, 300))
+    scene.render.resolution_x = scene.render.resolution_y = pixels
+    scene.render.filepath = str(T.OUT / world.name / "map.png")
+    bpy.ops.render.render(write_still=True)
+
+
 if __name__ == "__main__":
     name, mode, *rest = sys.argv[sys.argv.index("--") + 1:]
     world = T.load(name)
@@ -105,6 +128,8 @@ if __name__ == "__main__":
         far(world)
     elif mode == "still":
         still(world, *rest)
+    elif mode == "map":
+        overview(world, float(rest[0]), int(rest[1]) if rest[1:] else MAP_PIXELS)
     elif mode == "save":
         K.build(world)
         K.light_up(K.cycles(128)[0], world)

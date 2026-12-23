@@ -10,7 +10,7 @@ const HIDE_HIGH = 1.7;
 const ECHO_REACH = 1.0;
 const SHUT_MS = 350;
 const PICK_MS = 1100;
-const REPAINT_MS = 200;
+const REPAINT_MS = 140;
 const TOAST_MS = 4200;
 const ASIDE = -0.7;
 // A thing isn't gone round, only looked down on.
@@ -142,9 +142,9 @@ class Play {
     function load(ms as Number) as Boolean {
         if (walk != null) { return true; }
         loaded = world.load(ms);
-        if (loaded < 1.0) { return false; }
-        fill();
-        return true;
+        // The first picture waits for the next frame: with the people it would be close to the most code the watch allows.
+        if (loaded >= 1.0) { fill(); }
+        return false;
     }
 
     // Where the hero is to begin with: east, north and the way they look.

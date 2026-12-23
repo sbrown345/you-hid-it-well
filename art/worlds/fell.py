@@ -17,7 +17,23 @@ try:
 except ImportError:
     pass
 
-RING, ROUND = (0.0, 6.0), 5.5
+RING, ROUND = (0.0, 28.0), 5.5
+HALF = 50.0
+# The village green, the church tower's foot, and the middle and half sizes of the frozen tarn.
+GREEN, CHURCH = (0.0, -26.0), (-19.0, -27.0)
+TARN_AT, TARN_WIDE, TARN_DEEP = (19.6, 15.0), 8.8, 7.2
+
+
+def on_map(x, y):
+    """The snow goes on beyond this, but the picture of it doesn't."""
+    return abs(y) < 48 and -29.4 < x < 29.4 or abs(y) < 9.4 and -44 < x < 0
+
+
+def tarn(x, y):
+    """Metres or so to the shore from on the ice, below 0 off it."""
+    dx, dy = (x - TARN_AT[0]) / TARN_WIDE, (y - TARN_AT[1]) / TARN_DEEP
+    a = math.atan2(dy, dx)
+    return (1 + 0.07 * math.sin(3 * a + 1) + 0.05 * math.sin(5 * a) - math.hypot(dx, dy)) * TARN_DEEP
 
 
 def ring_at(k, r=ROUND):
@@ -757,25 +773,97 @@ def grave(kit):
     heap(kit, 0.9, 0.72, 0.18, Move((0, 0, 0.14)))
 
 
+def signpost(kit):
+    kit.lathe("snow", [(0.36, -0.03), (0.3, 0.1), (0.1, 0.2)], sides=14)
+    kit.lathe("timber", [(0.09, 0), (0.07, 2.2)], sides=8, smooth=False)
+    for z, way, paint in ((1.85, 1, "limewash"), (1.5, -1, "limewash")):
+        shape = [(0.0, z - 0.13), (way * 0.95, z - 0.13), (way * 1.14, z), (way * 0.95, z + 0.13), (0.0, z + 0.13)]
+        prism(kit, paint, shape if way > 0 else shape[::-1], Move((0, 0, 0)), -0.12, -0.06)
+        for k in range(6):
+            kit.box("black", (0.05, 0.02, 0.05 + 0.08 * ((k * 5 + (way > 0)) % 2)), Move((way * (0.2 + 0.12 * k), -0.13, z)))
+        heap(kit, 0.9, 0.12, 0.08, Move((way * 0.48, -0.09, z + 0.13)))
+    kit.lathe("snow", [(0.12, 2.18), (0.1, 2.28), (0.02, 2.34)], sides=10)
+
+
+def cairn(kit):
+    """A stone from everybody who has ever come up here."""
+    for ring, (r, z, n, size) in enumerate(((0.86, 0.12, 9, 0.36), (0.74, 0.42, 8, 0.33), (0.56, 0.72, 7, 0.3), (0.4, 1.0, 5, 0.28), (0.22, 1.26, 4, 0.24), (0.0, 1.5, 1, 0.24))):
+        for k in range(n):
+            a = 6.283 * (k + ring / 2) / n
+            kit.ball("fieldstone", size, Move((r * math.cos(a), r * math.sin(a), z)) @ spin(math.degrees(a)), (0.8, 1.15, 0.62), 0.12, ring * 10 + k, 7, 10, kit.shade(0.7, 1.15))
+            if (k + ring) % 2 == 0:
+                kit.ball("snow", size * 0.72, Move((r * 1.05 * math.cos(a), r * 1.05 * math.sin(a), z + size * 0.42)), (1, 1.1, 0.4), 0.08, k, 6, 9)
+    heap(kit, 0.5, 0.5, 0.2, Move((0, 0, 1.6)))
+
+
+def crag(kit):
+    """Rock that the snow won't stay on."""
+    for x, y, r, tall, seed in ((-0.7, 0.2, 1.1, 2.0, 3), (0.6, 0.0, 1.25, 1.5, 7), (1.7, 0.2, 0.8, 0.9, 4), (-1.8, 0.0, 0.75, 1.0, 9)):
+        kit.ball("menhir", 1.0, Move((x, y, tall * 0.42)) @ spin(20 * seed), (r, r * 0.75, tall * 0.62), 0.16, seed, 12, 14, kit.shade(0.72, 0.95))
+        kit.ball("snow", 1.0, Move((x + 0.06, y - 0.02, tall * 0.84)) @ spin(20 * seed), (r * 0.72, r * 0.6, tall * 0.2), 0.12, seed + 1, 9, 14)
+    kit.ball("snow", 1.0, Move((0, 0, -0.05)), (2.7, 1.1, 0.34), 0.08, 5, 9, 20)
+
+
+def rowboat(kit):
+    """Turned over for the winter."""
+    ribs = [(-1.3, 0.1, 0.3), (-0.8, 0.46, 0.5), (0, 0.6, 0.58), (0.8, 0.46, 0.5), (1.3, 0.1, 0.3)]
+    for (x0, w0, z0), (x1, w1, z1) in zip(ribs[:-1], ribs[1:]):
+        for s in (-1, 1):
+            for n, paint in enumerate(("madder", "timber", "madder")):
+                a, b = n / 3, (n + 1) / 3
+                at = lambda x, w, z, q: (x, s * w * math.cos(q * 1.35), 0.06 + z * math.sin(q * 1.35))
+                kit.add(paint, [at(x0, w0, z0, a), at(x1, w1, z1, a), at(x1, w1, z1, b), at(x0, w0, z0, b)], [(0, 1, 2, 3), (3, 2, 1, 0)], None, kit.shade(0.85, 1.1))
+    kit.box("timber", (2.5, 0.09, 0.09), Move((0, 0, 0.62)))
+    heap(kit, 2.0, 0.6, 0.18, Move((0.05, 0, 0.6)))
+    kit.rod("plank", (-1.5, -0.5, 0.05), (0.6, -0.72, 0.09), 0.04, 0.04)
+
+
+def snowbank(kit):
+    """Where the wind has left it."""
+    for x, y, wide, high, seed in ((0, 0.3, 3.0, 1.2, 1), (-1.7, 0.0, 1.8, 0.75, 2), (1.8, -0.1, 1.7, 0.6, 3)):
+        kit.ball("snow", wide, Move((x, y, -0.1)), (1, 0.42, high / wide), 0.04, seed, 14, 26)
+    for k in range(9):
+        x = kit.rng.uniform(-2.4, 2.4)
+        kit.rod("straw", (x, -1.1, 0), (x + kit.rng.uniform(-0.2, 0.2), -1.15, kit.rng.uniform(0.3, 0.6)), 0.02, 0.008, sides=4, tint=kit.shade(0.6, 1.1))
+
+
+def far_nan(kit):
+    Nan(0, 0).model(kit)
+
+
+def far_cottage(kit):
+    Cottage(0, 0).model(kit)
+
+
+def far_vicarage(kit):
+    Vicarage(0, 0).model(kit)
+
+
 # The ground.
 
-STEP = (8.6, 1.4)
+STEP = (22.9, -8.64)
 PATHS = [
     # A width, and the places it goes by.
-    (0.85, [(1.62, 0.9), (1.2, -1.6), (0.9, -4.6), (0.4, -7.4), (0.7, -10.2), (0.4, -12.8)]),
-    (0.85, [(9.0, 1.5), (6.4, -0.4), (3.6, -2.4), (0.9, -4.0)]),
-    (0.8, [(-9.4, -5.6), (-6.4, -5.2), (-3.2, -4.6), (0.8, -4.8)]),
-    (0.75, [(0.6, -7.0), (3.4, -7.0), (6.4, -7.9), (9.0, -8.5)]),
-    (0.7, [(-5.1, -11.4), (-3.4, -9.2), (0.3, -7.6)]),
-    (0.6, [(-10.2, 1.8), (-8.2, 0.9), (-5.6, -1.2), (-3.0, -4.4)]),
-    (0.45, [(-9.0, 8.2), (-7.4, 4.6), (-8.2, 1.2)]),
-    (0.45, [(4.5, -11.0), (5.3, -9.4), (6.3, -8.2)]),
-    (0.4, [(-6.6, -6.2), (-8.6, -8.4), (-9.8, -10.0)]),
-    (0.45, [(9.4, 2.4), (8.8, 5.6), (6.2, 6.2)]),
+    (1.15, [(0.2, -48.0), (0.5, -40.0), (0.0, -33.0), (0.5, -26.0), (-0.6, -18.0), (-0.3, -8.0), (0.5, 2.0), (-0.5, 12.0), (0.3, 20.5), (0.0, 23.4)]),
+    (0.85, [(-0.4, -19.5), (7.0, -17.0), (15.0, -12.4), (22.0, -8.9)]),
+    (0.85, [(0.4, -28.0), (6.0, -29.6), (12.8, -31.2)]),
+    (0.85, [(0.0, -27.0), (-8.0, -28.0), (-17.4, -27.8)]),
+    (0.75, [(0.0, -34.4), (-4.4, -36.0), (-7.0, -37.0)]),
+    (0.75, [(0.2, -36.0), (4.0, -38.4), (7.4, -39.4)]),
+    (0.7, [(2.0, -19.4), (7.0, -20.6), (11.2, -22.0)]),
+    (0.7, [(-0.5, -13.0), (-4.6, -14.8), (-7.4, -16.4)]),
+    (0.7, [(-0.3, -10.0), (-9.0, -6.6), (-16.6, -2.6), (-21.4, 0.4)]),
+    (0.5, [(-21.0, 0.8), (-19.0, 5.6), (-13.6, 13.0), (-5.0, 21.4)]),
+    (0.5, [(-20.6, -2.4), (-25.0, -4.6), (-30.4, 2.6)]),
+    (0.45, [(-14.4, 12.4), (-21.0, 19.0), (-23.4, 25.6)]),
+    (0.5, [(21.8, -8.0), (18.4, -2.0), (17.6, 7.4)]),
+    (0.5, [(13.0, 18.4), (8.6, 21.4), (4.6, 24.0)]),
+    (0.45, [(-14.4, -28.0), (-15.0, -23.4), (-16.0, -20.6)]),
+    (0.45, [(9.4, -29.6), (10.6, -27.4), (12.4, -24.4)]),
 ]
 TWIST = [(4.45 - 3.8 * k / 90, math.radians(163 + 640 * k / 90)) for k in range(91)]
 SPIRAL = [(RING[0] + r * math.sin(a), RING[1] + r * math.cos(a)) for r, a in TWIST]
-POND = (-1.7, -10.7, 1.55, 1.1)
+POND = (6.4, -34.2, 1.7, 1.2)
 
 
 def off_line(x, y, line):
@@ -796,13 +884,15 @@ def worn(x, y):
     q = math.hypot(x - RING[0], y - RING[1])
     if q < 5.2:
         much = max(much, min(1, max(0, (0.46 - off_line(x, y, SPIRAL) + rag * 0.6) / 0.24)))
-    for cx, cy, r in ((0.4, -7.4, 1.6), (4.6, -3.9, 1.45), (-10.6, 1.8, 1.6), (4.6, -11.4, 1.0), (0, 11.6, 0.75)):
+    for cx, cy, r in ((-2.8, -25.6, 1.7), (5.0, -24.4, 1.6), (0.4, -25.6, 2.6), (-22.6, 0.8, 1.7), (10.0, -28.0, 1.0), (0, 33.6, 0.75), (-24.0, 27.0, 1.2)):
         much = max(much, min(1, max(0, (r - math.hypot(x - cx, y - cy) + 2 * rag) / 0.6)))
     return much
 
 
 def lie(x, y, much):
-    """The snow's height."""
+    """The snow's height. The ice of the tarn lies over it."""
+    if tarn(x, y) > 0.2:
+        return -0.05
     return 0.055 * noise.noise(Vector((x * 0.42, y * 0.6, 0))) + 0.03 * noise.noise(Vector((x * 1.3, y * 1.5, 7))) + 0.02 - 0.075 * much + 0.012 * much * noise.noise(Vector((x * 6, y * 6, 1)))
 
 
@@ -813,7 +903,7 @@ def mix(a, b, t):
 def ground(kit):
     """Snow with paths trodden in it, and a spiral walked round and round inside the ring by people losing count."""
     rng = kit.rng
-    n, size = 266, 41.0
+    n, size = 520, 101.0
     step = size / n
     spots = [[(-size / 2 + i * step, -size / 2 + j * step) for i in range(n + 1)] for j in range(n + 1)]
     wear = [[worn(x, y) for x, y in row] for row in spots]
@@ -832,6 +922,34 @@ def ground(kit):
     faces = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)]
     skin_of_colours(kit, "snow", verts, faces, tints)
     marks(kit, rng)
+    frozen(kit, rng)
+
+
+def frozen(kit, rng):
+    """The tarn: black ice in the middle, white at the edges, and what people have done on it."""
+    box = (TARN_AT[0] - 11, TARN_AT[1] - 9, TARN_AT[0] + 11, TARN_AT[1] + 9)
+    for less, z, tone in ((0.0, 0.03, 1.12), (0.9, 0.034, 0.94), (2.2, 0.038, 0.76), (3.9, 0.042, 0.6)):
+        K.cut_out(kit, "ice" if tone > 1 else "deepice", lambda x, y: tarn(x, y) - less - 0.3 * math.sin(1.3 * x + y), box, z, 0.25)
+    for k in range(34):
+        x, y = TARN_AT[0] + rng.uniform(-7, 7), TARN_AT[1] + rng.uniform(-6, 6)
+        a = rng.uniform(0, 6.283)
+        for _ in range(rng.randint(3, 8)):
+            nx, ny = x + 0.7 * math.cos(a), y + 0.7 * math.sin(a)
+            if tarn(nx, ny) < 0.5:
+                break
+            kit.box("white", (0.72, rng.uniform(0.02, 0.05), 0.004), K.spot((x + nx) / 2, (y + ny) / 2, math.degrees(a), 0.048))
+            x, y, a = nx, ny, a + rng.uniform(-0.7, 0.7)
+    # Somebody has been skating, and thought about it afterwards.
+    for r, cx, cy in ((1.7, -1.6, 0.6), (1.7, 1.8, 0.6)):
+        for k in range(60):
+            a = 6.283 * k / 60
+            kit.box("white", (r * 0.11, 0.035, 0.004), K.spot(TARN_AT[0] + cx + r * math.cos(a), TARN_AT[1] + cy + r * math.sin(a), math.degrees(a) + 90, 0.05))
+    kit.lathe("black", [(0.42, 0.05), (0.01, 0.0505)], Move((TARN_AT[0] + 4.4, TARN_AT[1] - 2.6, 0)), 20, caps=False)
+    for k in range(60):
+        a = rng.uniform(0, 6.283)
+        x, y = TARN_AT[0] + TARN_WIDE * 1.04 * math.cos(a), TARN_AT[1] + TARN_DEEP * 1.04 * math.sin(a)
+        for _ in range(5):
+            kit.rod("straw", (x, y, 0.02), (x + rng.uniform(-0.12, 0.12), y + rng.uniform(-0.12, 0.12), rng.uniform(0.25, 0.55)), 0.018, 0.008, sides=4, tint=kit.shade(0.6, 1.1))
 
 
 def mark(kit, x, y, turn, long, wide, tint):
@@ -863,17 +981,19 @@ def marks(kit, rng):
         for side in (-0.035, 0.035):
             mark(kit, x + side * c, y + side * s, turn, 0.13, 0.055, dent)
 
-    for _, line in PATHS[:6]:
+    for _, line in PATHS[:9]:
         walk(line, 0.42, 0.2, boot)
     # Somebody has been over to the tenth stone and back.
-    walk([(5.6, 6.4), (4.4, 9.6), (2.4, 12.6), (0.6, 12.6)], 0.34, 0.12, boot)
-    walk([(12.9, -3.2), (9.6, -5.4), (8.6, -7.4)], 0.4, 0.14, boot)
-    walk([(3.4, -12.4), (2.4, -14.0), (6.6, -14.4), (6.2, -12.2), (4.9, -12.6)], 0.3, 0.1, boot)
-    for line in ([(-9.0, 2.4), (-6.6, 1.2), (-4.6, -2.2), (-6.2, -3.6)], [(-10.0, 3.4), (-7.0, 3.6), (-6.8, 9.8), (-3.0, 13.2)], [(-9.8, 1.2), (-7.6, -1.6), (-3.8, -0.8), (-1.4, 0.4)], [(-8.6, 4.4), (-7.2, 6.2), (-7.4, 12.4)], [(3.0, 13.4), (7.6, 10.4), (9.4, 7.0)], [(-7.0, -8.4), (-3.4, -7.0), (-2.2, -2.6)]):
+    walk([(5.6, 28.4), (4.4, 31.6), (2.4, 34.6), (0.6, 34.6)], 0.34, 0.12, boot)
+    walk([(22.4, -12.0), (16.0, -20.0), (12.4, -26.0)], 0.4, 0.14, boot)
+    walk([(9.0, -29.6), (8.0, -30.8), (12.2, -31.0), (11.6, -28.8), (10.4, -29.2)], 0.3, 0.1, boot)
+    walk([(17.6, 7.4), (18.2, 11.0), (21.0, 14.0)], 0.4, 0.14, boot)
+    for line in ([(-21.0, 1.4), (-18.6, 0.2), (-14.0, -5.2), (-9.2, -8.6)], [(-22.0, 2.4), (-19.0, 6.6), (-14.8, 16.8), (-9.0, 24.2)], [(-21.8, 0.2), (-19.6, -4.6), (-13.8, -9.8), (-6.4, -11.6)], [(-20.6, 3.4), (-17.2, 9.2), (-19.4, 17.4)], [(3.0, 35.4), (7.6, 32.4), (12.4, 26.0)], [(-10.0, 16.4), (-4.4, 10.0), (5.2, 9.6)], [(6.0, -4.0), (12.4, -2.2), (15.6, 4.0)]):
         for off in (0, 0.45):
             walk([(x + off * 0.6 + rng.uniform(-0.2, 0.2), y - off + rng.uniform(-0.2, 0.2)) for x, y in line], 0.36, 0.08, hoof)
 
-    stones = [(*STEP, 1.8, 1.05, -78.3), (7.4, 0.55, 0.9, 0.7, 20), (6.2, -0.35, 0.8, 0.7, 35), (4.9, -1.35, 0.95, 0.65, 30), (3.4, -2.5, 0.8, 0.7, 30), (-9.35, -5.7, 2.0, 1.0, 70), (-7.8, -5.3, 0.9, 0.8, 5), (-6.2, -5.15, 0.8, 0.9, 5), (-4.4, -4.9, 0.9, 0.7, 10), (-2.6, -4.55, 0.8, 0.7, 0), (1.2, -2.6, 0.9, 0.7, 8), (0.95, -5.6, 0.95, 0.75, -4), (0.6, -9.6, 0.9, 0.7, 6), (0.35, -11.4, 0.8, 0.7, 0), (0.3, -12.75, 1.5, 0.9, 0), (8.95, -8.45, 1.7, 0.9, 46.6), (7.3, -8.1, 0.8, 0.7, -10), (4.7, -7.4, 0.85, 0.7, -12), (-5.05, -11.05, 1.5, 0.9, 155.4), (-3.1, -9.0, 0.8, 0.7, 40)]
+    stones = [(*STEP, 1.8, 1.05, -78.3), (21.4, -9.3, 0.9, 0.7, 20), (19.8, -10.2, 0.8, 0.7, 35), (18.0, -11.0, 0.95, 0.65, 30), (12.6, -31.1, 1.7, 0.9, 60), (11.2, -30.9, 0.8, 0.7, -10), (9.6, -30.4, 0.85, 0.7, -12), (-17.2, -27.7, 2.0, 1.0, 70), (-15.6, -27.9, 0.9, 0.8, 5), (-13.8, -27.9, 0.8, 0.9, 5), (-11.8, -28.0, 0.9, 0.7, 10), (-9.6, -28.1, 0.8, 0.7, 0),
+              (-7.1, -36.9, 1.5, 0.9, 140), (-5.6, -36.4, 0.8, 0.7, 20), (7.5, -39.5, 1.5, 0.9, 200), (6.0, -39.0, 0.8, 0.7, 20), (11.4, -22.2, 1.5, 0.9, -70), (-7.5, -16.3, 1.5, 0.9, 40), (-30.6, 3.3, 1.5, 0.9, 75), *[(0.3 + 0.2 * math.sin(2 * k), -23.0 + 2.1 * k, 0.9, 0.7, 14 * math.sin(3 * k)) for k in range(12)]]
     for x, y, w, d, turn in stones:
         at = K.spot(x, y, turn, lie(x, y, worn(x, y)))
         tone = kit.shade(0.86, 1.1)
@@ -896,21 +1016,21 @@ def marks(kit, rng):
         for _ in range(4):
             kit.rod("straw", (x, y, 0.02), (x + rng.uniform(-0.12, 0.12), y + rng.uniform(-0.12, 0.12), rng.uniform(0.25, 0.5)), 0.018, 0.008, sides=4, tint=kit.shade(0.6, 1.1))
 
-    for _ in range(150):
-        a, q = rng.uniform(0, 6.283), 18.6 * math.sqrt(rng.random())
-        x, y = q * math.cos(a), q * math.sin(a)
-        if worn(x, y) > 0.35 or math.hypot((x - px) / pw, (y - py) / pd) < 1.2:
+    for _ in range(620):
+        x, y = rng.uniform(-42, 29), rng.uniform(-47, 47)
+        if not on_map(x, y) or tarn(x, y) > -0.4 or worn(x, y) > 0.35 or math.hypot((x - px) / pw, (y - py) / pd) < 1.2:
             continue
         kit.add("snow", [(x + 0.2 * math.cos(0.7 * k), y + 0.2 * math.sin(0.7 * k), lie(x, y, 0) + 0.014) for k in range(9)], [tuple(range(9))], None, (0.62, 0.68, 0.78))
         for _ in range(11):
             b, long = rng.uniform(0, 6.283), rng.uniform(0.18, 0.42)
             side = (0.03 * math.sin(b), -0.03 * math.cos(b))
             kit.add("straw", [(x + side[0], y + side[1], 0.02), (x - side[0], y - side[1], 0.02), (x + long * math.cos(b), y + long * math.sin(b), rng.uniform(0.12, 0.26))], [(0, 1, 2)], None, kit.shade(0.6, 1.2))
-    for _ in range(70):
-        a, q = rng.uniform(0, 6.283), 18 * math.sqrt(rng.random())
-        kit.ball("fieldstone", rng.uniform(0.06, 0.15), Move((q * math.cos(a), q * math.sin(a), 0.02)), (1.2, 1, 0.6), 0.1, a, 5, 8, kit.shade())
+    for _ in range(300):
+        x, y = rng.uniform(-42, 29), rng.uniform(-47, 47)
+        if on_map(x, y):
+            kit.ball("fieldstone", rng.uniform(0.06, 0.15), Move((x, y, 0.02)), (1.2, 1, 0.6), 0.1, x, 5, 8, kit.shade())
     # Fallen needles and berries under the yew, ash round the brazier, chips by the logs.
-    for cx, cy, r, count, paint, big in ((-9.4, 9.6, 2.0, 260, "yew", 0.07), (0.4, -7.4, 0.8, 70, "coal", 0.06), (4.6, -3.9, 1.3, 60, "log", 0.06), (9.6, -3.0, 1.2, 60, "log", 0.06)):
+    for cx, cy, r, count, paint, big in ((-16.4, -20.0, 2.0, 260, "yew", 0.07), (-2.8, -25.6, 0.8, 70, "coal", 0.06), (5.0, -24.4, 1.3, 60, "log", 0.06), (22.4, -13.8, 1.2, 60, "log", 0.06)):
         for _ in range(count):
             a, q = rng.uniform(0, 6.283), r * math.sqrt(rng.random())
             kit.box("berry" if paint == "yew" and rng.random() < 0.1 else paint, (big * rng.uniform(0.6, 1.7), big * 0.7, 0.02), K.spot(cx + q * math.cos(a), cy + q * math.sin(a), rng.uniform(0, 180), 0.05), kit.shade(0.6, 1.2))
@@ -941,7 +1061,7 @@ def hill(deg, r):
     a = math.radians(deg)
     x, y = r * math.sin(a), r * math.cos(a)
     ridge = lambda size, seed: 1 - 2 * abs(noise.fractal(Vector((x / size, y / size, seed)), 1.0, 2.1, 4))
-    shelf = -0.5 - 9 * min(1, max(0, (r - 34) / 110))
+    shelf = -0.5 - 9 * min(1, max(0, (r - 62) / 90))
     near = min(62, max(0, (r - 150) / 210) ** 1.3 * (30 + 12 * ridge(170, 2)))
     peaks = 0.0
     if r > 420:
@@ -1009,7 +1129,7 @@ def far():
             tree(deg + rng.gauss(0, wide / 2), r + rng.uniform(-deep, deep), tall * rng.uniform(0.7, 1.2))
     for deg, count in ((-34, 6), (31, 5), (58, 3), (104, 5), (131, 4), (168, 6), (203, 4), (226, 6), (279, 4), (311, 5)):
         for _ in range(count):
-            tree(deg + rng.gauss(0, 4), rng.uniform(46, 84), rng.uniform(5.5, 9))
+            tree(deg + rng.gauss(0, 4), rng.uniform(84, 135), rng.uniform(8, 13))
 
     # The tarn lies in the gap to the east.
     n = 60
@@ -1046,17 +1166,34 @@ HOURS = [
     dict(name="last", hero=(200, 150, 140), morning=(0.05, 0.07, 0.14), evening=(0.62, 0.15, 0.05), sky=(0.12, 0.09, 0.20), lamps=1.0, air=(0x150A22, 0x5A1626, 0xE0502A)),
 ]
 
-LAMPS = [(2.9, -1.0), (-2.0, -5.9), (-7.7, -3.5), (8.3, 3.7), (8.2, -6.9), (-4.0, -12.4), (1.9, -12.7), (-7.3, 3.2)]
-FOLD = [(-10.6, -0.6), (-13.76, -0.1), (-16.0, 2.2), (-14.9, 5.22), (-11.9, 6.36), (-8.8, 5.6)]
-FIRS = [(6.9, 14.6), (3.6, 16.2, 0.85), (-3.4, 15.4, 1.05), (-6.3, 13.4, 0.8), (-6.6, 16.0), (13.0, 9.9, 1.1), (14.9, 7.2, 0.8), (-13.4, 10.6, 1.05), (-14.6, 7.8, 0.8), (16.6, -2.4, 0.95), (15.6, -5.6, 0.8), (-11.3, -13.4, 1.05), (-16.2, -8.0, 0.85), (5.2, -15.9)]
+LAMPS = [(1.8, -43.0), (-1.6, -36.4), (3.2, -30.8), (-4.0, -22.6), (6.6, -18.2), (-11.6, -26.4), (14.4, -28.6), (1.4, -13.4), (13.0, -14.6), (20.4, -6.6), (-1.4, -4.6), (-12.8, -6.0), (-18.6, -0.8), (1.6, 6.0), (-1.8, 16.4), (15.4, 6.4), (-28.6, 2.0)]
+FOLD = [(-22.6, -1.6), (-25.76, -1.1), (-28.0, 1.2), (-26.9, 4.22), (-23.9, 5.36), (-20.8, 4.6)]
+FIRS = [
+    (7.4, 36.6), (3.6, 39.2, 0.85), (-3.4, 38.0, 1.05), (-7.3, 36.4, 0.8), (-6.6, 41.0), (12.4, 33.0, 1.1), (14.9, 29.2, 0.8), (-11.4, 33.6, 1.05), (-12.6, 29.0, 0.8), (17.6, 36.0, 0.95), (10.4, 42.0), (0.6, 43.6, 1.1), (-13.0, 41.8, 0.9), (22.6, 29.6, 1.05), (24.6, 38.0, 0.9),
+    (5.4, 8.6, 0.9), (6.8, 12.2, 1.05), (4.6, 15.4, 0.8), (-5.4, 7.4, 1.05), (-7.6, 10.6, 0.85), (-4.8, 14.4, 0.95), (-9.4, 6.4), (9.0, 6.4, 0.8), (-27.4, 13.6), (-27.0, 19.6, 0.85), (-19.4, 27.0, 0.9), (-26.6, 33.0, 1.05), (-18.6, 36.6),
+    (28.0, 4.6, 0.9), (27.6, -1.4), (28.0, -15.6, 1.05), (26.4, -20.8, 0.85), (24.4, -26.8), (26.4, -36.0, 0.95), (20.4, -42.6), (12.6, -45.0, 0.9), (-4.6, -45.6, 0.85), (-13.0, -44.6), (-19.6, -40.6, 0.9), (-26.4, -36.6, 1.05), (-27.6, -20.0, 0.9), (-25.0, -13.0), (-28.0, -7.4, 0.8), (-38.6, -4.6), (-40.4, 1.0, 0.9), (-37.6, 7.6, 1.05),
+]
+COTTAGES = [(-8.6, -38.6, 140), (8.2, -41.4, 200), (13.6, -21.4, -70), (-9.0, -14.6, 40), (-33.0, 4.0, 75)]
+CRAGS = [(-9.6, 25.4, 0.8), (-22.0, 30.6), (-16.6, 20.6, 0.7), (8.8, 38.8, 0.9), (27.4, 24.0, 1.05), (12.0, 1.2, 0.7), (-24.6, 41.6, 1.1), (20.6, 43.0), (-13.8, 3.4, 0.65)]
+
+
+def rim():
+    """Snowbanks along the edge of what can be walked."""
+    along = [(x, -47.0) for x in range(-25, 29, 7) if abs(x) > 3.6] + [(x, 47.0) for x in range(-25, 29, 7)]
+    along += [(28.6, y) for y in (-44, -31, -11, 10, 18, 33, 42)] + [(-28.8, y) for y in (-43, -30, -25, -14, 27, 38, 44)] + [(-43.4, -7.0), (-43.6, 5.4), (-37.0, -8.6), (-34.0, 9.0)]
+    return [(x, y, 0.8 + 0.07 * ((k * 5) % 6)) for k, (x, y) in enumerate(along)]
 
 
 def world():
-    nan, vicarage = Nan(11.7, 2.04, -78.3), Vicarage(11.0, -10.4, -133.4)
-    cottages = [Cottage(-6.2, -13.6, 155.4), Cottage(0.3, -15.4, 180)]
+    nan, vicarage = Nan(26.0, -8.0, -78.3), Vicarage(17.0, -33.5, -120)
+    cottages = [Cottage(*spot) for spot in COTTAGES]
     walls = [DryWall(a, b, (("west",) if k == 0 else ("east",) if k == 4 else ())) for k, (a, b) in enumerate(zip(FOLD[:-1], FOLD[1:]))]
-    walls += [DryWall((8.4, 13.2), (11.2, 11.6), ("west", "east")), DryWall((14.9, -3.6), (13.4, -6.45), ("west", "east"))]
-    pieces = [Tower(-11.3, -5.0, 70), Nave(-14.55, -3.82, 70), nan, vicarage, *cottages, *walls, Logs(9.9, -3.2, 38)]
+    # The wall between the village and the fell, with a gap for the lane.
+    long = 3.24
+    walls += [DryWall((s * (1.9 + long * k), 3.4 + 0.5 * math.sin(k)), (s * (1.9 + long * (k + 1)), 3.4 + 0.5 * math.sin(k + 1)), (("west" if s > 0 else "east",) if k == 0 else ())) for s in (-1, 1) for k in range(3)]
+    walls += [DryWall((-1.9, -47.0), (-1.7, -43.8), ("east",)), DryWall((2.6, -47.0), (2.9, -43.8), ("east",)), DryWall((-12.4, -33.4), (-15.4, -32.2), ("west", "east")), DryWall((-15.4, -32.2), (-18.6, -31.6), ("east",)), DryWall((21.4, -4.8), (24.0, -3.0), ("west", "east")), DryWall((12.6, -37.2), (15.0, -39.4), ("west", "east"))]
+    tower, nave = Tower(*CHURCH, 70), Nave(CHURCH[0] - 3.25, CHURCH[1] + 1.18, 70)
+    pieces = [tower, nave, nan, vicarage, *cottages, *walls, Logs(22.4, -14.0, -20), Logs(-30.2, 7.4, 10)]
 
     def stack(house, y):
         x, y, _ = T.turned(house.x, house.y, house.turn)((0, y, 0))
@@ -1068,36 +1205,50 @@ def world():
         T.Sprite("tall", 1.6, 2.8, tall_stone, stones["tall"], 44, 0.65, solid=(0.55, 2.5)),
         T.Sprite("broad", 1.9, 2.1, broad_stone, stones["broad"], 44, 0.8, solid=(0.7, 1.8)),
         T.Sprite("leaning", 1.7, 2.4, leaning_stone, stones["leaning"], 44, 0.65, solid=(0.55, 2.1)),
-        T.Sprite("tenth", 1.5, 2.9, tenth_stone, [(0, 11.6)], 44, 0.5, solid=(0.55, 2.5), glow=(1.5, 2.2), hours=(3, 4)),
-        T.Sprite("spire", 3.2, 3.95, spire, [(-11.3, -5.0, 1, 5.35)], 34),
-        T.Sprite("chimney", 1.0, 1.6, chimney, [stack(nan, 1.3), stack(cottages[0], 1.3), stack(cottages[1], 1.3), stack(vicarage, 1.5), stack(vicarage, -1.5)], 40),
-        T.Sprite("yew", 5.4, 4.8, yew, [(-9.4, 9.6)], 32, 0.75, solid=(0.7, 4.2)),
+        T.Sprite("tenth", 1.5, 2.9, tenth_stone, [(0, 33.6)], 44, 0.5, solid=(0.55, 2.5), glow=(1.5, 2.2), hours=(3, 4)),
+        T.Sprite("spire", 3.2, 3.95, spire, [(*CHURCH, 1, 5.35)], 34),
+        T.Sprite("chimney", 1.0, 1.6, chimney, [stack(nan, 1.3), *[stack(c, 1.3) for c in cottages], stack(vicarage, 1.5), stack(vicarage, -1.5)], 40),
+        T.Sprite("yew", 5.4, 4.8, yew, [(-16.4, -20.0)], 32, 0.75, solid=(0.7, 4.2)),
         T.Sprite("fir", 3.2, 4.3, fir, FIRS, 32, 0.6, solid=(0.5, 3.6)),
-        T.Sprite("snowman", 2.0, 2.65, snowman, [(4.6, -11.4)], 44, 0.65, solid=(0.45, 2.2)),
-        T.Sprite("brazier", 1.1, 1.35, brazier, [(0.4, -7.4)], 44, 0.45, solid=(0.4, 1.1), glow=(1.05, 1.9)),
+        T.Sprite("snowman", 2.0, 2.65, snowman, [(10.0, -28.0)], 44, 0.65, solid=(0.45, 2.2)),
+        T.Sprite("brazier", 1.1, 1.35, brazier, [(-2.8, -25.6)], 44, 0.45, solid=(0.4, 1.1), glow=(1.05, 1.9)),
         T.Sprite("lantern", 0.8, 2.65, lantern, LAMPS, 44, 0.32, solid=(0.2, 2.3), glow=(2.12, 1.5)),
-        T.Sprite("pyre", 2.7, 2.6, pyre, [(4.6, -3.9)], 36, 1.1, solid=(1.0, 1.4), hours=(2, 3, 4)),
-        T.Sprite("rick", 2.5, 2.8, rick, [(-13.6, 3.0), (12.0, 6.6, 0.85)], 36, 0.95, solid=(1.0, 2.2)),
-        T.Sprite("grave", 1.0, 1.4, grave, [(-8.8, -9.2), (-10.6, -9.0, 0.9), (-10.0, -11.2), (-12.2, -10.0, 1.1), (-7.4, -10.6, 0.85)], 40, 0.3, 24, solid=(0.35, 1.1)),
+        T.Sprite("pyre", 2.7, 2.6, pyre, [(5.0, -24.4)], 36, 1.1, solid=(1.0, 1.4), hours=(2, 3, 4)),
+        T.Sprite("rick", 2.5, 2.8, rick, [(-25.6, 2.0), (-35.0, -0.6, 0.85), (-31.0, -3.6)], 36, 0.95, solid=(1.0, 2.2)),
+        T.Sprite("grave", 1.0, 1.4, grave, [(-13.4, -30.6), (-15.6, -30.2, 0.9), (-17.8, -29.8), (-13.2, -23.6, 1.1), (-19.4, -21.6, 0.85), (-21.6, -30.4, 0.9)], 40, 0.3, 24, solid=(0.35, 1.1)),
+        T.Sprite("signpost", 2.4, 2.45, signpost, [(2.2, -39.4)], 44, 0.35, 40, solid=(0.2, 2.0)),
+        T.Sprite("cairn", 2.3, 2.0, cairn, [(-24.0, 28.6)], 42, 0.9, 60, solid=(0.95, 1.6)),
+        T.Sprite("crag", 5.4, 2.5, crag, CRAGS, 28, 1.0, 70, solid=(1.3, 1.6)),
+        T.Sprite("rowboat", 2.9, 1.0, rowboat, [(12.4, 9.0)], 40, 0.6, 40, solid=(0.8, 0.7)),
+        T.Sprite("snowbank", 7.2, 1.5, snowbank, rim(), 24, 1.3, 70),
+        T.Sprite("farnan", 6.0, 5.4, far_nan, [], 30, 2.4),
+        T.Sprite("farcottage", 5.4, 5.4, far_cottage, [], 30, 2.2),
+        T.Sprite("farvicarage", 6.9, 7.2, far_vicarage, [], 26, 2.4),
     ]
+    groups = [T.Group(nan.x, nan.y, 22, ("nan", "chimney"), 2.4, "farnan"), T.Group(vicarage.x, vicarage.y, 24, ("vicarage", "chimney"), 2.6, "farvicarage"), *[T.Group(c.x, c.y, 22, ("cottage", "chimney"), 2.4, "farcottage") for c in cottages]]
     lamps = [(x, y, 2.12, 120, 0xFFB45A, 0.15) for x, y in LAMPS]
-    lamps += [(0.4, -7.4, 1.5, 190, 0xFF8A3A, 0.25), (0, 10.4, 1.0, 22, 0x7FE8FF, 0.4)]
-    for house, x, out, z, watts in ((nan, 0, 0.9, 1.7, 90), (nan, 1.62, 0.7, 1.2, 40), (nan, -1.62, 0.7, 1.2, 40), (cottages[0], 0, 0.8, 1.5, 80), (cottages[1], 0, 0.8, 1.5, 80), (vicarage, 0, 1.1, 1.8, 100), (pieces[0], 1.1, 0.9, 1.7, 90), (pieces[0], -0.9, 1.2, 4.2, 50)):
+    lamps += [(-2.8, -25.6, 1.5, 190, 0xFF8A3A, 0.25), (0, 32.4, 1.0, 22, 0x7FE8FF, 0.4)]
+    for house, x, out, z, watts in ((nan, 0, 0.9, 1.7, 90), (nan, 1.62, 0.7, 1.2, 40), (nan, -1.62, 0.7, 1.2, 40), *[(c, 0, 0.8, 1.5, 80) for c in cottages], (vicarage, 0, 1.1, 1.8, 100), (pieces[0], 1.1, 0.9, 1.7, 90), (pieces[0], -0.9, 1.2, 4.2, 50)):
         w, d, _ = house.size
         lamps.append((*T.turned(house.x, house.y, house.turn)((x, -d / 2 - out, 0))[:2], z, watts, 0xFFA94E, 0.15))
     for house in (nan, vicarage, *cottages, pieces[1]):
         for s in (-1, 1):
             lamps.append((*T.turned(house.x, house.y, house.turn)((s * (house.size[0] / 2 + 0.8), 0, 0))[:2], 1.4, 60, 0xFFA94E, 0.15))
+    lamps += [(T.STUDIO + 40 * k, -4.0, 2.2, 90, 0xFFA94E, 0.2) for k, sprite in enumerate(sprites) if not sprite.at]
     return T.World(
         "fell", pieces, sprites, HOURS, ground, far, lamps,
         paints=dict(
-            snow=(0xD8E2EE, 0.05, 2.4, 1), farsnow=(0xD8E2EE, 0.02, 0.05, 1), cloud=(0xDCE2EC, 0.0, 1, 1), ice=(0x8FCBD8, 0.08, 1.6, 1),
+            snow=(0xD8E2EE, 0.05, 2.4, 1), farsnow=(0xD8E2EE, 0.02, 0.05, 1), cloud=(0xDCE2EC, 0.0, 1, 1), ice=(0x8FCBD8, 0.08, 1.6, 1), deepice=(0x5AA6C0, 0.1, 0.8, 1),
             limewash=(0xF0D9A8, 0.12, 1.8, 1), fieldstone=(0x8C93A4, 0.18, 5, 1), ashlar=(0xCDBFA4, 0.14, 4, 1), redstone=(0xBE6E58, 0.17, 5, 1), menhir=(0x8390A6, 0.2, 3.2, 1),
             slate=(0x4A6890, 0.16, 5, 1), thatch=(0xC99648, 0.2, 9, 6), hay=(0xE0B24E, 0.16, 7, 3), straw=(0xC7AC6A, 0.12, 5, 1), madder=(0xC23B34, 0.12, 5, 1), woad=(0x3E6FB4, 0.13, 5, 1), teal=(0x2B8C8A, 0.12, 5, 1),
             carving=(0xDCE8F4, 0.02, 4, 1), lichen=(0xC9B54A, 0.14, 6, 1), moss=(0x6C9A5A, 0.16, 6, 1), holly=(0x2C7350, 0.14, 5, 1), berry=(0xE23A3A, 0.04, 5, 1), sage=(0x7FA06A, 0.12, 6, 1),
             yew=(0x2F6B50, 0.18, 5, 1), yewbark=(0x8A5240, 0.2, 7, 5), fir=(0x2B6660, 0.16, 5, 1), log=(0xDDA868, 0.12, 6, 1), faggot=(0x9A6A44, 0.18, 7, 4), clay=(0xC9693F, 0.12, 5, 1), carrot=(0xF08A2C, 0.05, 5, 1), felt=(0x2B2A3A, 0.08, 6, 1), coal=(0x2A2630, 0.12, 6, 1), flag=(0xC4B8A2, 0.14, 4, 1),
             moonstone=(0xA9C6EE, 0.12, 3, 1), moonmark=(0xCFFFF2, 0.0, 3, 1), rubyglass=(0xE2544A, 0.0, 3, 1), skyglass=(0x5C94F0, 0.0, 3, 1),
         ),
-        grounds=[(0, 0, 10.5), (0, 6.5, 7.5), (-5, -4, 5.5), (5, -6, 6.5), (0, -9.5, 4), (-8, 3, 4.5), (6, 7, 5)],
+        grounds=[
+            (0, -42, 4), (0, -35, 5), (0, -26, 8), (-9, -28, 5), (-14, -26, 5), (9, -30, 5), (7, -19, 5), (15, -13, 5), (20, -9, 4), (0, -16, 5), (0, -8, 5), (-9, -7, 4), (-17, -2, 5), (-24, -3, 4), (-29, 3, 3), (0, 1, 4), (0, 10, 4), (0, 18, 4), (0, 28, 8.5), (-14, 12, 5), (-22, 22, 5), (18, 0, 4), (17, 6, 4), (20, 15, 8), (9, 21, 4)],
+        fine=[(0, -26, 6), (0, -38, 3), (-14, -27.5, 4), (10.4, -29.6, 3.5), (20.6, -9.4, 4), (-21.5, -0.5, 4), (0, 28, 7.5), (0, 33, 3), (0, -10, 2.5), (0, 3, 2.5), (0, 19, 2.5), (19, 12, 5)],
+        outside=lambda x, y: not on_map(x, y),
+        edge=(-22.0, -45.0), half=HALF, away=150.0, landmarks=("tower", "spire"), groups=groups,
         suns=dict(morning=(0.42, -0.88, 0.50), evening=(-0.96, 0.03, 0.42)),
     )

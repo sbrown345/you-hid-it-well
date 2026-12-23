@@ -235,10 +235,15 @@ def main():
         cut = np.s_[:, i * part:(i + 1) * part]
         paint(f"far{i}", far[cut], clear[cut])
 
-    corner = f"floor{lands[0][0]}x{lands[0][1]}"
-    page, x, y, *_ = places[corner]
-    border = done[corner][0][spare:spare + 120, spare:spare + 120].mean((0, 1))
-    grounds = [word(sheet[page, y + 4:y + 24, x + 4:x + 24].mean((0, 1)) / 255 * border) for sheet in sheets]
+    # What lies beyond the map has the colour of the sunniest three metres by the edge, for a shadow there would lie on all of it.
+    i, j = world.chunk(*world.edge) if world.edge else lands[0]
+    page, left, top, *_ = places[f"floor{i}x{j}"]
+    across = round(T.FLOOR_FINE * 3)
+    lit = round(3 * T.FLOOR_FINE / FLOOR_LIGHT_STEP)
+    spots = [(left + 2 + lit * a, top + 2 + lit * b, spare + across * a, spare + across * b) for a in range(6) for b in range(6)]
+    x, y, a, b = max(spots, key=lambda s: sum(sheets[hour][page, s[1]:s[1] + lit, s[0]:s[0] + lit].mean() for hour in (0, 1)))
+    border = done[f"floor{i}x{j}"][0][b:b + across, a:a + across].mean((0, 1))
+    grounds = [word(sheet[page, y:y + lit, x:x + lit].mean((0, 1)) / 255 * border) for sheet in sheets]
     r = lambda v, n=3: [round(float(c), n) for c in v]
     for t in things:
         chunk = always if home[t["name"]] is None else chunks[home[t["name"]]]
