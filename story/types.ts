@@ -124,6 +124,15 @@ export interface Inside {
   ways: Ways;
 }
 
+export interface Goal {
+  needs: string[];
+  text: string;
+  /** Who or what it means. None for the last hour, and in the Place Between, where the cat has said to remember. */
+  at?: string;
+  /** When there is something to be had there, if not at every hour that it is there. */
+  hours?: Hour[];
+}
+
 export interface Life {
   id: string;
   number: string;
@@ -135,8 +144,8 @@ export interface Life {
   people: Person[];
   places: Place[];
   beats: Beat[];
-  /** What the player is after, by the facts that are known. The last that fits is shown. */
-  goals: { needs: string[]; text: string }[];
+  /** What the player is after, by the facts that are known. The last that fits is shown, and the cat leads to it. */
+  goals: Goal[];
   /** How it ends. The Place Between has no last hour. */
   last?: {
     /** Where the count stops, by index, and what is said there, if the player gave away the cure. */

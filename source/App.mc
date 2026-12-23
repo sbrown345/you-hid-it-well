@@ -224,7 +224,11 @@ class GameView extends WatchUi.View {
                 return;
             }
             plates = null;
-            if (p == null) { nextStage(); }
+            if (p == null) {
+                nextStage();
+            } else {
+                p.unseen = false;
+            }
             return;
         }
         if (p == null) { return; }
@@ -286,7 +290,10 @@ class GameView extends WatchUi.View {
             checkRoom();
             play = new Play(mWidth, mHeight, story, index, life, mFrame["song"] as Song, $.names(), sound);
             // Only for whoever comes to a life, not for whoever comes back to it.
-            if (story.place == null && story.hour != LAST_HOUR) { show([life["feet"]] as Array<Dictionary>, id); }
+            if (story.place == null && story.hour != LAST_HOUR) {
+                (play as Play).unseen = true;
+                show([life["feet"]] as Array<Dictionary>, id);
+            }
         }
     }
 
@@ -303,8 +310,12 @@ class GameView extends WatchUi.View {
     private function nextStage() as Void {
         var stage = story.stage;
         if (stage == STAGE_KEEP) {
-            // It all happens again, as far as the two ways home.
+            // It is still morning there, and the cat asks again.
             story.enter(STAGE_LIVES + 2 * BETWEEN);
+            story.hour = LAST_HOUR;
+            var at = mFrame["again"] as Array<Numeric>;
+            story.place = [at[0].toFloat(), at[1].toFloat(), at[2].toFloat()] as Array<Float>;
+            story.save();
         } else if (stage == STAGE_GIVE) {
             story.finished = true;
             story.restart();
@@ -350,6 +361,11 @@ class Title {
         mWhere = new Label(width * 3 / 4, Graphics.FONT_XTINY, 0xA8B0D8);
         mPlace = story.begun() ? $.chapterNames()[story.stage] : story.finished ? "Hold UP to pick a part" : "";
         mItems = story.begun() ? ["CARRY ON", "START AGAIN"] : ["PRESS START"];
+    }
+
+    // The key that is held for the menu has already moved this on.
+    function unpick() as Void {
+        mPicked = 0;
     }
 
     function press(key as Number, story as Story) as Boolean {
@@ -436,7 +452,11 @@ class GameInput extends WatchUi.BehaviorDelegate {
     }
 
     function onMenu() as Boolean {
-        if (mView.title != null) { $.showChapters(mView); }
+        var title = mView.title;
+        if (title != null) {
+            title.unpick();
+            $.showChapters(mView);
+        }
         return true;
     }
 

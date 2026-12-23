@@ -1,10 +1,21 @@
-import type { Goes, Life } from "./types";
+import type { Goes, Life, Line } from "./types";
 
 const OUT: Goes = { to: [-41.0, 8.0, 90], as: "BACK UP" };
 const FIRST: Goes = { to: [-50, -27.2, 180, "inside"], as: "THE FIRST FLOOR" };
 const FIRST_BY_STAIRS: Goes = { to: [-50, -53.0, 0, "inside"], as: "THE FIRST FLOOR" };
 const THIRD: Goes = { to: [50, -30.6, 180, "inside"], as: "THE THIRD FLOOR" };
 const NINTH: Goes = { to: [0, 26.6, 0, "inside"], as: "THE NINTH FLOOR" };
+
+const FOUND_IT: Line[] = [
+  ["", "Behind the lamp oil, on a folded towel, like something he was ashamed of. A shell, the size of a fist."],
+  ["", "It has three holes in it, and you hold it to your ear, because anybody would."],
+];
+const SANG_IT: Line[] = [
+  ["", "NOTHING IS LOST."],
+  ["teague", "...Sing that again?"],
+  ["wren", "That's it. That's what I hum."],
+  ["teague", "Yes. I thought it might be."],
+];
 
 export const school: Life = {
   id: "school",
@@ -91,15 +102,15 @@ export const school: Life = {
     { id: "hand", label: "SCRATCHES", x: 16.0, y: 40, reach: 2.2, inside: true },
   ],
   goals: [
-    { needs: [], text: "FIND MOTHER OAN" },
-    { needs: ["named"], text: "WHO CARRIED THE SONG?" },
-    { needs: ["ammu"], text: "TRY THE VAULT" },
-    { needs: ["listened"], text: "ASK THE LEDGER" },
-    { needs: ["read"], text: "NINTH FLOOR, THE PLINTH" },
-    { needs: ["gone"], text: "WHO HAS MOVED IT?" },
-    { needs: ["wet"], text: "THIRD FLOOR, LAMP OIL" },
-    { needs: ["line"], text: "THE WARDEN, AT DUSK" },
-    { needs: ["line", "burns"], text: "TELL MOTHER OAN" },
+    { needs: [], text: "FIND MOTHER OAN", at: "oan" },
+    { needs: ["named"], text: "WHO CARRIED THE SONG?", at: "carving", hours: ["gold"] },
+    { needs: ["ammu"], text: "TRY THE VAULT", at: "door" },
+    { needs: ["listened"], text: "ASK THE LEDGER", at: "ledger" },
+    { needs: ["read"], text: "NINTH FLOOR, THE PLINTH", at: "plinth" },
+    { needs: ["gone"], text: "WHO HAS MOVED IT?", at: "dovic", hours: ["night"] },
+    { needs: ["wet"], text: "THIRD FLOOR, LAMP OIL", at: "oil" },
+    { needs: ["line"], text: "THE WARDEN, AT DUSK", at: "athren", hours: ["dusk"] },
+    { needs: ["line", "burns"], text: "TELL MOTHER OAN", at: "oan" },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
   ],
   beats: [
@@ -205,6 +216,7 @@ export const school: Life = {
         ["", "He rubs his left wrist. There's an old burn, all the way round."],
       ],
     },
+    { at: "athren", hours: ["dusk"], without: ["line"], say: [["athren", "You've gone quiet, Sael. People do, when I say it out loud."]] },
     { at: "athren", hours: ["dusk"], say: [["athren", "Don't tell me where you put it. Please. I'd have to do something about it."]] },
     { at: "athren", hours: ["night"], say: [["athren", "Go and stand with Mother Oan. It's a good night to stand near somebody."]] },
     { at: "athren", say: [["athren", "Ten. Nine. Eight. ...You've made me lose my place."], ["", "He starts again. From ten."]] },
@@ -245,7 +257,7 @@ export const school: Life = {
         ["", "'THE FIRST LINE OF THE SONG. Ninth floor, on the plinth. Do not write this down.'"],
       ],
     },
-    { at: "ledger", needs: ["wet"], say: [["", "You could write 'third floor'. You decide that somebody has written down enough."]] },
+    { at: "ledger", needs: ["wet"], without: ["line"], say: [["", "You could write 'third floor'. You decide that somebody has written down enough."]] },
     { at: "ledger", say: [["", "'The first line of the Song. Ninth floor.' After it, in smaller writing: 'Please don't.'"]] },
     { at: "keeper", say: [["", "The First Keeper, in stone, with one finger on their lips. Nobody knows their name. That was a secret."], ["", "Somebody has hung a wet towel on the arm."]] },
     { at: "hole", say: [["", "You lean over the rail. A long way down there's a green light, and it's going up and down."], ["teague", "Up and down?"], ["wren", "Like a chest."]] },
@@ -287,20 +299,12 @@ export const school: Life = {
     { at: "plinth", needs: ["gone"], say: [["", "A ring in the dust, the size of a fist. And one boot, size enormous."]] },
     { at: "plinth", say: [["", "A plinth, with nothing on it. You'd need to know what ought to be there."]] },
     {
-      at: "oil", needs: ["wet"], without: ["line"], gives: ["line"],
-      say: [
-        ["", "Behind the lamp oil, on a folded towel, like something he was ashamed of. A shell, the size of a fist."],
-        ["", "It has three holes in it, and you hold it to your ear, because anybody would."],
-      ],
-      learn: {
-        then: [
-          ["", "NOTHING IS LOST."],
-          ["teague", "...Sing that again?"],
-          ["wren", "That's it. That's what I hum."],
-          ["teague", "Yes. I thought it might be."],
-          ["sael", "Mother says something's coming. The Warden might know what. He counts the boats in, at dusk."],
-        ],
-      },
+      at: "oil", needs: ["wet", "burns"], without: ["line"], gives: ["line"], say: FOUND_IT,
+      learn: { then: [...SANG_IT, ["sael", "And tonight the Warden's going to burn the boats. Mother has to know."]] },
+    },
+    {
+      at: "oil", needs: ["wet"], without: ["line"], gives: ["line"], say: FOUND_IT,
+      learn: { then: [...SANG_IT, ["sael", "Mother says something's coming. The Warden might know what. He counts the boats in, at dusk."]] },
     },
     { at: "oil", needs: ["line"], say: [["", "A folded towel, with a dent in it."]] },
     { at: "oil", say: [["", "The very back, behind the last of the jars. If you'd something to hide from Mother Oan, you'd put it here."]] },

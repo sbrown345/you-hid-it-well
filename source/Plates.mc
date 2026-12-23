@@ -197,6 +197,11 @@ class Plates {
             mCount--;
             if (mCount > 0) { mSound.play(SOUND_TICK); }
             if (mCount <= 0) {
+                if (mAt + 1 < mPages.size()) {
+                    mCount = -1;
+                    page();
+                    return;
+                }
                 mCount = 0;
                 mOver = true;
             }

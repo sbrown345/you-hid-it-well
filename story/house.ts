@@ -55,13 +55,13 @@ export const house: Life = {
     { id: "spare", label: "KHAY'S YARD", x: 23.6, y: 19.6, reach: 2.8 },
   ],
   goals: [
-    { needs: [], text: "FIND IPUT" },
-    { needs: ["khay"], text: "WHEN DOES IT POINT?" },
-    { needs: ["khay", "geese"], text: "FOLLOW THE SHADOW" },
-    { needs: ["whistle"], text: "WHO CAN UNSTOP IT?" },
-    { needs: ["line"], text: "THE QUAY, AT DUSK" },
-    { needs: ["line", "met"], text: "THE LIBRARY, AT NIGHT" },
-    { needs: ["line", "burns"], text: "TELL IPUT" },
+    { needs: [], text: "FIND IPUT", at: "iput" },
+    { needs: ["khay"], text: "WHEN DOES IT POINT?", at: "meret" },
+    { needs: ["khay", "geese"], text: "FOLLOW THE SHADOW", at: "tip", hours: ["gold"] },
+    { needs: ["whistle"], text: "WHO CAN UNSTOP IT?", at: "hori" },
+    { needs: ["line"], text: "THE QUAY, AT DUSK", at: "setna" },
+    { needs: ["line", "met"], text: "THE LIBRARY, AT NIGHT", at: "setna", hours: ["night"] },
+    { needs: ["line", "burns"], text: "TELL IPUT", at: "iput" },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
   ],
   beats: [
@@ -147,6 +147,7 @@ export const house: Life = {
       ],
     },
     { at: "tip", needs: ["whistle"], say: [["", "A hole. You fill it in, out of professional courtesy."]] },
+    { at: "tip", hours: ["gold"], needs: ["khay"], say: [["", "The tip of a very long shadow lies exactly here. It points once a day, Khay said. You'd want to be sure when."]] },
     { at: "tip", hours: ["gold"], say: [["", "The tip of a very long shadow lies exactly here. You feel you're supposed to know why."]] },
     { at: "tip", say: [["", "Sand. Egypt has been generous with it."]] },
     { at: "wrong", hours: ["day"], needs: ["khay"], say: [["", "You dig at the end of the shadow, and find a sandal."], ["", "It's yours. You lost it last year, doing this."]] },
@@ -173,7 +174,7 @@ export const house: Life = {
       },
     },
     {
-      at: "hori", without: ["copies"], gives: ["copies"], aside: true,
+      at: "hori", without: ["copies", "line"], gives: ["copies"], aside: true,
       say: [
         ["hori", "Need a copy? I'll do you a copy. I did the whole east wall for a man in Byblos."],
         ["hori", "He thinks he's got the original. They all do."],
@@ -202,6 +203,7 @@ export const house: Life = {
     { at: "setna", hours: ["dusk"], without: ["met"], gives: ["met"], aside: true, say: [["setna", "Good evening. I'm only counting jars. Find me in the library when it's dark, and I'll tell you what's in them."]] },
     { at: "setna", hours: ["dusk"], say: [["setna", "The library. When it's dark. I'll save you a seat."]] },
 
+    { at: "obelisk", hours: ["gold"], needs: ["geese"], without: ["whistle"], say: [["", "Its shadow goes on, and on, across the court, and it's pointing. You could walk along it."]] },
     { at: "obelisk", hours: ["gold"], say: [["", "Its shadow goes on, and on, across the court, and stops at nothing in particular."]] },
     { at: "obelisk", hours: ["day"], say: [["", "The shadow is short, and points at the north-west. It looks like an accident."]] },
     { at: "obelisk", hours: ["night"], say: [["", "No sun, no shadow. It just points up, like everyone else."]] },

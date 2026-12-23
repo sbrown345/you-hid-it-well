@@ -37,9 +37,9 @@ const looks: Beat[] = SPOTS.flatMap((s): Beat[] => {
       at, needs: ["asked", `${s.life}:hid:${s.hide}`], without: [thing], gives: [thing],
       say: [...FOUND[`${s.life}:${s.hide}`]!, ["", "There's a luggage tag on it, in your handwriting: YOU HID IT WELL."]],
     },
-    { at, needs: [thing], say: [["", "You've been here. You're nearly sure you've been here before that, too."]] },
+    { at, needs: [thing, `${s.life}:hid:${s.hide}`], say: [["", "You've been here. You're nearly sure you've been here before that, too."]] },
     { at, needs: ["asked"], say: [["", s.cold]] },
-    { at, say: [["", s.cold]] },
+    { at, say: [["", `${s.cold.split(".")[0]}. It looks at you as if you ought to remember something.`], ["cat", "Over here first, please."]] },
   ];
 });
 

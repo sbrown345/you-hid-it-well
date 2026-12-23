@@ -60,15 +60,14 @@ function hidden(life: Life): string[] {
   return life.last ? [] : ["school:hid:bell", "house:hid:pond", "fell:hid:yew"];
 }
 
-/** Every set of facts that a player can come to know, from which the end of a life can no longer be reached. */
-export function traps(life: Life, before: string[] = hidden(life)): string[][] {
+const name = (known: ReadonlySet<string>) => [...known].sort().join();
+
+/** Every set of facts that a player can come to know before the last hour, and by name which ones lead to each. */
+function explore(life: Life, before: string[]) {
   const from = new Map<string, string[]>();
   const states = [new Set(before)];
-  const name = (known: ReadonlySet<string>) => [...known].sort().join();
-  const safe: string[] = [];
   const met = new Set([name(states[0]!)]);
   for (const known of states) {
-    if (known.has(goal(life))) safe.push(name(known));
     for (const [at, hour] of visits(life)) {
       const beat = happens(life, at, hour, known);
       if (!beat) continue;
@@ -81,7 +80,15 @@ export function traps(life: Life, before: string[] = hidden(life)): string[][] {
       }
     }
   }
-  const good = new Set(safe);
+  return { states, from };
+}
+
+export const states = (life: Life, before: string[] = hidden(life)): ReadonlySet<string>[] => explore(life, before).states;
+
+/** Those from which the end of a life can no longer be reached. */
+export function traps(life: Life, before: string[] = hidden(life)): string[][] {
+  const { states, from } = explore(life, before);
+  const good = new Set(states.filter((known) => known.has(goal(life))).map(name));
   for (const one of good) for (const earlier of from.get(one) ?? []) good.add(earlier);
   return states.filter((known) => !good.has(name(known))).map((known) => [...known]);
 }

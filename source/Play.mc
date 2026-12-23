@@ -61,6 +61,8 @@ class Person {
 // One life: a world, the people in it, and what is found out there.
 class Play {
     var world as World;
+    // The pictures before a life still cover it. Whoever leaves now has to see them again.
+    var unseen as Boolean = false;
     var walk as Walk?;
     // How the life went: 0 while it goes on.
     var ending as Number = 0;
@@ -93,7 +95,7 @@ class Play {
     private var mWidth as Number;
     private var mGoal as Rim;
     // What there is to do, until something new is known.
-    private var mAim as String?;
+    private var mAim as Dictionary?;
     private var mToast as Words;
     private var mToastMs as Number = 0;
     private var mPanel as Panel?;
@@ -234,7 +236,7 @@ class Play {
     // Saves all that is needed to go on from here.
     function keep() as Void {
         var w = walk;
-        if (w == null || moving) { return; }
+        if (w == null || moving || unseen) { return; }
         mKeptMs = 0;
         var hour = world.shop.hour;
         if (mIndex == BETWEEN) {
@@ -346,23 +348,16 @@ class Play {
         } else {
             guide.idle(start[0].toFloat() + 1.4, start[1].toFloat() + 2.6);
         }
-        var way = mLife["way"] as Array<Array>;
-        for (var i = 0; i < way.size(); i++) {
-            var fact = way[i][2] as String;
-            if (mStory.knows(mId, fact)) { continue; }
-            if (mIndex == BETWEEN) {
-                var tucked = i > 0 && i < 4;
-                if (!tucked || mMisses < MISSES) { return; }
-                var beats = mLife["beats"] as Array<Dictionary>;
-                for (var b = 0; b < beats.size(); b++) {
-                    if ((beats[b]["gives"] as Array<String>).indexOf(fact) >= 0 && fits(beats[b])) { beside(beats[b]["at"] as Number); }
-                }
-                return;
+        if (mIndex == BETWEEN) {
+            if (mMisses < MISSES || !mStory.knows(mId, "asked")) { return; }
+            var beats = mLife["beats"] as Array<Dictionary>;
+            for (var b = 0; b < beats.size(); b++) {
+                if ((beats[b]["at"] as Number) >= mPeople.size() && (beats[b]["gives"] as Array<String>).size() > 0 && fits(beats[b])) { beside(beats[b]["at"] as Number); }
             }
-            if (((way[i][1] as Number) & (1 << world.shop.hour)) == 0) { return; }
-            beside(way[i][0] as Number);
             return;
         }
+        var aim = aim();
+        if ((aim["at"] as Number) >= 0 && ((aim["hours"] as Number) & (1 << world.shop.hour)) != 0) { beside(aim["at"] as Number); }
     }
 
     // The level of the inner world that a place is on.
@@ -408,11 +403,15 @@ class Play {
     }
 
     private function goal() as String {
+        return aim()["text"] as String;
+    }
+
+    private function aim() as Dictionary {
         var kept = mAim;
         if (kept != null) { return kept; }
         var goals = mLife["goals"] as Array<Dictionary>;
-        var out = "";
-        for (var i = 0; i < goals.size(); i++) { if (knowsAll(goals[i]["needs"] as Array<String>)) { out = goals[i]["text"] as String; } }
+        var out = goals[0];
+        for (var i = 1; i < goals.size(); i++) { if (knowsAll(goals[i]["needs"] as Array<String>)) { out = goals[i]; } }
         mAim = out;
         return out;
     }
@@ -713,7 +712,7 @@ class Play {
         if (w.carried) { return; }
         mClock += ms;
         mLeaving -= mLeaving > ms ? ms : mLeaving;
-        mToastMs -= mToastMs > ms ? ms : mToastMs;
+        if (mShut == 0) { mToastMs -= mToastMs > ms ? ms : mToastMs; }
         mFx.advance(ms);
         world.floor.advance(ms);
         w.advance(ms);
@@ -732,7 +731,8 @@ class Play {
             toast(EDGE_SAYS, INK);
         }
         var count = mCount;
-        if (count != null) {
+        // Nobody hides anything with their eyes shut.
+        if (count != null && mShut == 0) {
             count.advance(ms, w);
             world.floor.flood = mId.equals("school") ? count.gone() : 0.0;
             var said = count.said();

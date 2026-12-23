@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { give, keep, LIVES, opening } from "../story/index";
 import { heights } from "../story/stand";
 import { type Echo, type Hide, HOURS, type Place, type Stand, type Ways } from "../story/types";
-import { happens, traps, visits, way } from "../story/solve";
+import { happens, states, traps, visits, way } from "../story/solve";
 
 for (const life of LIVES) {
   test(`${life.id} can be finished`, () => {
@@ -18,6 +18,24 @@ for (const life of LIVES) {
     for (const beat of [undefined, ...way(life)]) {
       for (const f of [...(beat?.gives ?? []), ...(beat?.choose ?? []).flatMap((c) => c.gives ?? [])]) facts.add(f);
       for (const [at, hour] of visits(life)) expect(happens(life, at, hour, facts), `${at} at ${hour} knowing ${[...facts]}`).toBeDefined();
+    }
+  });
+
+  if (life.last) test(`${life.id} always asks for something that can be had`, () => {
+    for (const known of states(life)) {
+      const goal = life.goals.findLast((g) => g.needs.every((f) => known.has(f)))!;
+      if (!goal.at) {
+        expect(known).toContain(life.last!.ready);
+        continue;
+      }
+      const person = life.people.find((p) => p.id === goal.at);
+      const when = (goal.hours ?? HOURS).filter((h) => h !== "last" && (!person || person.at[h]));
+      expect(when.length).toBeGreaterThan(0);
+      for (const hour of when) {
+        const beat = happens(life, goal.at, hour, known);
+        const gives = [...(beat?.gives ?? []), ...(beat?.choose ?? []).flatMap((c) => c.gives ?? [])];
+        expect(gives.some((f) => !known.has(f)), `${goal.text} at ${hour} knowing ${[...known]}`).toBe(true);
+      }
     }
   });
 

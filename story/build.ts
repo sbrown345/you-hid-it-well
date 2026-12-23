@@ -1,18 +1,17 @@
 /**
- * Turns the script into what the watch loads, and works out the shortest way through each life for the cat to hint at.
+ * Turns the script into what the watch loads.
  *
  *     bun story/build.ts
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { give, keep, LIVES, opening } from "./index";
 import { chapters } from "./jumps";
-import { way } from "./solve";
 import { ways } from "./ways";
-import { type Beat, type Goes, HOURS, type Life, type Plate, SONG, type Stand } from "./types";
+import { type Beat, type Goes, type Hour, HOURS, type Life, type Plate, SONG, type Stand } from "./types";
 
 const page = (p: Plate) => ({ picture: p.picture, say: p.say, when: p.when ?? "", hum: p.hum ?? [], count: p.count ?? false });
 
-const hours = (b: Beat): number => HOURS.filter((h) => (b.hours ?? HOURS).includes(h)).map((h) => 1 << HOURS.indexOf(h)).reduce((a, bit) => a + bit, 0);
+const hours = (b: { hours?: Hour[] }): number => HOURS.filter((h) => (b.hours ?? HOURS).includes(h)).map((h) => 1 << HOURS.indexOf(h)).reduce((a, bit) => a + bit, 0);
 
 const stand = ([x, y, looks, where]: Stand) => [x, y, looks, where ? 1 : 0];
 const goes = (g?: Goes) => (g ? { goes: [...stand(g.to), g.as] } : {});
@@ -36,8 +35,7 @@ function life(l: Life) {
     people: l.people.map((p) => ({ model: p.model, face: p.face, name: p.name, at: HOURS.map((h) => (p.at[h] ? stand(p.at[h]) : null)) })),
     places: l.places.map((p) => [p.label, p.x, p.y, p.reach, p.inside ? 1 : 0, ...(p.shows ? [p.shows.model, p.shows.z, p.shows.after, p.shows.until] : [])]),
     beats: l.beats.map(beat),
-    goals: l.goals,
-    way: way(l).map((b) => [spot(b.at), hours(b), b.gives?.[0] ?? b.choose!.flatMap((c) => c.gives ?? [])[0]]),
+    goals: l.goals.map((g) => ({ needs: g.needs, text: g.text, at: g.at ? spot(g.at) : -1, hours: hours(g) })),
     echoes: l.echoes.map((e) => [e.x, e.y, e.z, e.say, e.inside ? 1 : 0]),
     after: l.after.map(page),
     animals: l.animals ?? [],
@@ -61,6 +59,7 @@ mkdirSync(folder, { recursive: true });
 const books: Record<string, unknown> = {
   frame: {
     opening: opening.map(page), keep: keep.map(page), give: give.map(page),
+    again: LIVES.at(-1)!.start.slice(0, 3),
     song: SONG.map((s) => ({ words: s.words, notes: s.notes.map((n) => n[1]), parts: s.notes.map((n) => n[0]) })),
   },
 };

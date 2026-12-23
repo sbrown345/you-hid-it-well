@@ -49,17 +49,19 @@ export const fell: Life = {
     { id: "graves", label: "GRAVES", x: -15.6, y: -30.2, reach: 1.8 },
   ],
   goals: [
-    { needs: [], text: "COUNT THE STONES" },
-    { needs: ["nine"], text: "WHO COUNTS THEM BEST?" },
-    { needs: ["nine", "da"], text: "THE STONES, AT MOONRISE" },
-    { needs: ["ten"], text: "FIND THE TENTH STONE" },
-    { needs: ["line"], text: "THE MAN BY THE BONFIRE" },
-    { needs: ["line", "ellen"], text: "FIND WAT AT MOONRISE" },
+    { needs: [], text: "COUNT THE STONES", at: "stones" },
+    { needs: ["nine"], text: "WHO COUNTS THEM BEST?", at: "wat" },
+    { needs: ["nine", "da"], text: "THE STONES, AT MOONRISE", at: "tamsin", hours: ["night"] },
+    { needs: ["ten"], text: "FIND THE TENTH STONE", at: "tenth", hours: ["night"] },
+    { needs: ["heard"], text: "IT WANTS A WORD", at: "tenth", hours: ["night"] },
+    { needs: ["spoke"], text: "LOOK IN THE STONE", at: "tenth", hours: ["night"] },
+    { needs: ["line"], text: "THE MAN BY THE BONFIRE", at: "crale" },
+    { needs: ["line", "ellen"], text: "FIND WAT AT MOONRISE", at: "wat", hours: ["night"] },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
   ],
   beats: [
     {
-      at: "stones", without: ["nine"], gives: ["nine"],
+      at: "stones", without: ["nine", "ten"], gives: ["nine"],
       say: [
         ["", "They call them the Countless Stones. Nobody gets the same number twice."],
         ["nan", "Nine."],
@@ -106,7 +108,7 @@ export const fell: Life = {
       at: "wat", without: ["up"], gives: ["up"], aside: true,
       say: [
         ["wat", "Yan. Tan. Tethera. Methera. Pimp."],
-        ["nan", "Morning, Wat. All there?"],
+        ["nan", "Now then, Wat. All there?"],
         ["wat", "Aye. Sethera, lethera, hovera, dovera, dick. That's ten, and I'm out of sheep."],
         ["nan", "Do you never count down?"],
         ["wat", "Why'd you count down? You'd run out."],
