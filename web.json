@@ -5,8 +5,8 @@
     "up": "Walk",
     "down": "Step back",
     "start": "Talk or leap",
-    "back": "Leave",
-    "touch": "Drag on the ground to walk and turn. Tap Walk to keep walking. Tap the sky to change the hour"
+    "back": "Leave (press twice)",
+    "touch": "Rest a finger on the ground to walk and turn. Tap Walk to keep walking. Tap the sky to change the hour"
   },
   "devtools": "devtools.js",
   "background": "#120a3a",

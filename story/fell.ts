@@ -209,7 +209,7 @@ export const fell: Life = {
         {
           text: "TELL HIM THE CURE", gives: ["cure"],
           say: [
-            ["nan", "Willow bark. Boil it. Put honey in, or she'll not take it."],
+            ["nan", "Willow bark."],
             ["crale", "And what else?"],
             ["nan", "That's all it is. That's all it ever was."],
             ["", "He rubs his wrist, where the burn is."],

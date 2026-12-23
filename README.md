@@ -60,7 +60,7 @@ The songs are played on START, UP and DOWN, or by tapping the three rings. The r
 
 ## Build and run it
 
-You need the Connect IQ SDK and [monkeyjump](https://github.com/sbrown345/monkeyjump), which builds it and plays it without a watch.
+You need the Connect IQ SDK and [monkeyjump](https://github.com/sbrown345/monkeyjump), which builds it and plays it without a watch. The `bun` commands need [Bun](https://bun.sh), and `tools/film.ts` needs [ffmpeg](https://ffmpeg.org) too.
 
 ```sh
 mj build .                                       # debug build, bin/Hid.prg
@@ -127,7 +127,7 @@ The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared i
 
 [docs/STORY.md](docs/STORY.md) is the whole story. It gives away everything.
 
-To change the art, edit a world in `art/worlds/`, render it with `art/render.py` and pack it with `art/bake.py`. Each script's first lines say how to run it. `art/maps.py` makes the maps above. Portraits and story pictures were made with OpenAI's Codex from the brief in `art/images/BRIEF.md`.
+To change the art, edit a world in `art/worlds/`, render it with `art/render.py` and pack it with `art/bake.py`. Each script's first lines say how to run it. `art/maps.py` makes the maps above. Portraits and story pictures were made with OpenAI's Codex from the brief in `art/images/BRIEF.md`. Every sound, the lullaby included, is synthesised by [`art/sound.py`](art/sound.py).
 
 ## Where it comes from
 
