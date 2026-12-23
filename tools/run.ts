@@ -3,8 +3,10 @@
  * the children, tells Crale the cure, and knows where to go. Says how long each part took on the watch.
  *
  *     bun tools/run.ts                       # needs `mj build .` first
- *     bun tools/run.ts --film out/run.mp4    # and films it
- *     bun tools/run.ts --life fell           # one life by itself
+ *     bun tools/run.ts --life fell           # one life with what is said after it; the first has the opening too
+ *     bun tools/run.ts --life fell --film out/fell.mp4
+ *
+ * A film of the whole game in one piece would take mj more memory than most machines have, so only a life can be filmed.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { LIVES } from "../story/index";
@@ -15,6 +17,7 @@ import { type Beat, type Goes, HOURS, type Hour, type Life } from "../story/type
 const args = process.argv.slice(2);
 const flag = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 const film = flag("--film"), only = flag("--life");
+if (film && !only) throw new Error("--film needs --life");
 const out = "out/run";
 mkdirSync(out, { recursive: true });
 
@@ -193,6 +196,7 @@ function live(life: Life, before: string[]): { steps: string[]; known: string[] 
     walk(outside(at, [x, y], who(false)));
     steps.push("wait 400ms", "press enter", "until view.play == null 120s");
     known.add(`hid:${hide.id}`);
+    steps.push(`until view.story.stage == ${3 + 2 * LIVES.indexOf(life)} 600s`);
   } else {
     see({ at: "cat", hour: "day", choice: GIVE_IT_AWAY });
     steps.push("until view.play == null 120s", "until view.title != null 400s", "wait 3s");
@@ -208,7 +212,7 @@ for (const [i, life] of LIVES.entries()) {
   if (!only || only === life.id) steps.push(...lived.steps);
   if (only === life.id) {
     writeFileSync(`${out}/${only}.json`, JSON.stringify({ story: { stage: 1 + 2 * i, hour: 0, finished: false, facts: known } }));
-    stage = 1;
+    stage = i;
   }
   known = lived.known;
 }

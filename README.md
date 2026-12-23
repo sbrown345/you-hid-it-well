@@ -10,6 +10,8 @@ A 3D story about three past lives, one lullaby and a cat, for the Garmin fēnix 
 
 Wren Calder runs a lost property office. One Tuesday a box is handed in, and the four-thousand-year-old tag inside says **YOU HID IT WELL**, in Wren's own handwriting. So Wren lies down on a hypnotist's sofa and goes back to find out what it was, who it was hidden from, and whether it should have been hidden at all.
 
+It takes at least 35 minutes, for somebody who reads everything once and always knows where to go next. The game saves itself as you play.
+
 ## Five places
 
 | | |
@@ -63,7 +65,7 @@ mj web . out/you-hid-it-well.html --release      # one web page that plays the g
 bun install && bun run check                     # types, and that nothing you do can lock you out
 mj test .                                        # every line of the story fits its page
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
-bun tools/run.ts                                 # plays the whole game in one go, walking and reading; --film x.mp4 films it
+bun tools/run.ts                                 # plays the whole game in one go, walking and reading
 bun tools/saves.ts                               # leaves in every way, comes back, and jumps to every step
 bun tools/film.ts                                # films the picture at the top of this page
 ```
