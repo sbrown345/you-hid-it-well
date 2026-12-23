@@ -118,6 +118,17 @@ class Story {
         Application.Storage.deleteValue(ASIDE_KEY);
     }
 
+    // The story has been told to its end. A game that was jumped into gives way to the player's own.
+    function finish() as Void {
+        if (mJumped && jumped()) {
+            jumpBack();
+        } else {
+            restart();
+        }
+        finished = true;
+        save();
+    }
+
     function begun() as Boolean {
         return stage > STAGE_OPENING || page > 0;
     }

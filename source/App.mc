@@ -149,10 +149,7 @@ class GameView extends WatchUi.View {
         try {
             frame(dc, ms);
         } catch (e instanceof Graphics.OutOfGraphicsMemoryException) {
-            System.println("#E no memory");
-            dropLife();
-            plates = null;
-            mRetryAt = now + RETRY_MS;
+            noRoom();
         }
         if (mSound != null) { (mSound as Sound).tick(ms); }
         if (DIAGNOSTICS) {
@@ -167,6 +164,31 @@ class GameView extends WatchUi.View {
             setLayout(walking ? mZones : [] as Array<WatchUi.Drawable>);
         }
         WatchUi.requestUpdate();
+    }
+
+    // Back to the title, with the game that is saved. One that was only just started again isn't.
+    private function noRoom() as Void {
+        System.println("#E no memory");
+        dropLife();
+        plates = null;
+        mOpening = false;
+        story = new Story();
+        mRetryAt = System.getTimer() + RETRY_MS;
+    }
+
+    // A press in a life, by a key or, with -1, by a finger. What it opens needs room for its pictures.
+    function press(key as Number, x as Number, y as Number) as Void {
+        var p = play;
+        if (p == null) { return; }
+        try {
+            if (key < 0) {
+                p.tap(x, y);
+            } else {
+                p.key(key);
+            }
+        } catch (e instanceof Graphics.OutOfGraphicsMemoryException) {
+            noRoom();
+        }
     }
 
     // Opens what the story's stage says at the next frame, where running out of memory is survived and nothing holds on
@@ -317,9 +339,7 @@ class GameView extends WatchUi.View {
             story.place = [at[0].toFloat(), at[1].toFloat(), at[2].toFloat()] as Array<Float>;
             story.save();
         } else if (stage == STAGE_GIVE) {
-            story.finished = true;
-            story.restart();
-            story.save();
+            story.finish();
             return;
         } else {
             story.enter(stage + 1);
@@ -428,8 +448,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
         var key = event.getKey();
         if (key != WatchUi.KEY_ENTER && key != WatchUi.KEY_UP && key != WatchUi.KEY_DOWN) { return false; }
         if (turned(key)) { return true; }
-        var play = mView.play;
-        if (play != null) { play.key(key); }
+        mView.press(key, 0, 0);
         return true;
     }
 
@@ -472,7 +491,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
         var play = mView.play;
         if (play == null || !play.covered()) { return true; }
         var at = event.getCoordinates();
-        play.tap(at[0], at[1]);
+        mView.press(-1, at[0], at[1]);
         return true;
     }
 
@@ -494,7 +513,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
                 steer(w, zone.locX + zone.width / 2, zone.locY + zone.height / 2);
             }
         } else {
-            if (mOnHero && "hero".equals(zone.identifier)) { (mView.play as Play).act(); }
+            if (mOnHero && "hero".equals(zone.identifier)) { mView.press(WatchUi.KEY_ENTER, 0, 0); }
             if (mOnSky && "sky".equals(zone.identifier)) { (mView.play as Play).sky(); }
             mOnHero = false;
             mOnSky = false;

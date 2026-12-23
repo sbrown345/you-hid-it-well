@@ -84,7 +84,7 @@ bun tools/film.ts                                # films the picture at the top 
 | The Countless Stones | 7.5 to 9 |
 | The Place Between | 8, and 5 or 6 for the ten seconds or so of the sunrise |
 
-It uses at most about 555 of the 764 KB an app gets, and its pictures 6.3 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 52 MB, so pushing it over USB takes a while.
+It uses at most about 600 of the 764 KB an app gets, and its pictures 6.4 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 52 MB, so pushing it over USB takes a while.
 
 ## How it works
 

@@ -6,7 +6,7 @@ import Toybox.WatchUi;
 const VIEWS = 8;
 const PALETTE = 256;
 // Bytes of painted figures to keep. The one that was drawn longest ago goes first.
-const CAST_BYTES = 420000;
+const CAST_BYTES = 320000;
 // The distance at which a figure's picture is drawn at its own size.
 const FIGURE_AWAY = 3.7;
 const SMOKE_AWAY = 13;

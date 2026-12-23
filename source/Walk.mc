@@ -40,6 +40,7 @@ const GRAVITY = -15.0;
 const GLIDE_GRAVITY = -5.0;
 const GLIDE_FALL = -1.5;
 const CEILING = 9.8;
+const FALL_STEP = 0.03;
 
 const HERO_AWAY = 3.7;
 const EYE_CLOSEST = 1.35;
@@ -395,9 +396,14 @@ class Walk {
             hero.z += (floor - hero.z) * (t < 0.08 ? t / 0.08 : 1.0);
             return;
         }
-        mRise += (flying && mRise < 1 ? GLIDE_GRAVITY : GRAVITY) * t;
-        if (flying && mRise < GLIDE_FALL) { mRise = GLIDE_FALL; }
-        hero.z += mRise * t;
+        // In short steps, or a long frame would take back all that a flap gives.
+        var steps = (t / FALL_STEP).toNumber() + 1;
+        var part = t / steps;
+        for (var i = 0; i < steps; i++) {
+            mRise += (flying && mRise < 1 ? GLIDE_GRAVITY : GRAVITY) * part;
+            if (flying && mRise < GLIDE_FALL) { mRise = GLIDE_FALL; }
+            hero.z += mRise * part;
+        }
         if (hero.z > ceiling) {
             hero.z = ceiling;
             if (mRise > 0) { mRise = 0.0; }

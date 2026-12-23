@@ -7,7 +7,7 @@ const CLOSEST = 0.3;
 const LARGE_REACH = 9.0;
 // Full-size pictures wait until everything in view has a small one.
 const LARGE_AFTER = 100.0;
-const LARGE_BYTES = 600000;
+const LARGE_BYTES = 400000;
 // A bitmap of more pixels than this takes ten times as long to set up for a draw (Dc.bitmapSource).
 const SMALL_PIXELS = 4096;
 // Things with a smaller radius than this are left out while the camera is in them.
@@ -41,7 +41,7 @@ const PLACE_HALF = 64.0;
 // Beyond this somebody is too small to make out.
 const ACTOR_REACH = 45.0;
 // How much of the pictures at half size is kept. The rest goes, what was seen longest ago first.
-const SMALL_BYTES = 1200000;
+const SMALL_BYTES = 650000;
 // What an entry of the draw list is. An actor is its own number.
 const WALL = -2;
 const SLOPE = -3;

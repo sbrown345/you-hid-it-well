@@ -34,6 +34,9 @@ const parts: Part[] = [
     steps: [...carryOn, "tap 233 20", "wait 700ms", "press enter", "wait 300ms", "until view.play.mCount != null 20s", "until view.play.mShut == 0 20s", "wait 6s", "relaunch", "wait 1s", "press enter", "wait 500ms", "set view.pilot true", ...inPlay, "until view.plates == null 60s", "wait 1500ms", "expect view.play.mCount != null", shot("last-hour"), ...at(school.start[0], school.start[1])],
   },
   { name: "aside", story: life, steps: ["wait 1s", "hold up 1s", "wait 500ms", shot("menu"), "select Kept", "wait 1500ms", "expect view.story.stage == 8", "relaunch", "wait 1s", "hold up 1s", "wait 500ms", shot("menu-aside"), "select Back to my game", "wait 500ms", ...inPlay, "expect view.story.stage == 1", ...at(5, -4), "expect no storage /aside/"] },
+  // A look at the ending through the chapters must not cost the player their own game (found with a TLA+ model of the saves).
+  { name: "jumped-to-the-end", story: life, steps: ["wait 1s", "hold up 1s", "wait 500ms", "select Given away", "wait 1s", "expect view.story.stage == 9", ...Array(45).fill(page).flat().slice(0, 90), "until view.story.stage == 1 5s", "expect no storage /aside/", "relaunch", ...carryOn, ...at(5, -4)] },
+  { name: "no-room-after-start-again", story: life, steps: ["wait 1s", "press down", "wait 200ms", "press enter", "wait 1s", "expect view.story.stage == 0", "call view.noRoom", "wait 1500ms", "expect view.story.stage == 1", "hold up 1s", "wait 500ms", "select Kept", "wait 1s", "expect storage /aside=.*stage=>1/"] },
   { name: "sunrise-left", story: { stage: 7, hour: 0, finished: false, facts: ["between:asked", "between:sung"], place: [0, -12.98, 3.14] }, steps: [...carryOn, "press enter", "set view.pilot true", "until view.play.world.shop.hour == 2 60s", "relaunch", ...carryOn, "expect view.play.world.shop.hour == 0", ...at(0, -12.98)] },
 ];
 for (const [i, chapter] of chapters().entries()) {
@@ -59,7 +62,7 @@ async function play(part: Part) {
   const run = Bun.spawn([...mj, "run", ".", part.steps.join("; "), "--seed", seed], { stdout: "pipe", stderr: "pipe" });
   const text = (await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text()])).join("");
   writeFileSync(`${out}/${part.name}.log`, text);
-  const wrong = text.split("\n").filter((l) => /matched":false|Error|failed|no memory/.test(l));
+  const wrong = text.split("\n").filter((l) => /matched":false|Error|failed|no memory/.test(l) && !(part.name.startsWith("no-room") && l.includes("#E no memory")));
   if ((await run.exited) !== 0 || wrong.length) failed.push(`${part.name}: ${wrong.join(" | ").slice(0, 400) || text.slice(-400)}`);
 }
 const queue = [...todo];
