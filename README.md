@@ -2,7 +2,7 @@
 
 # You Hid It Well
 
-<img src="assets/play.webp" width="330" alt="A barefoot girl walks through a stone gate to a white temple by the sea, a scribe walks to a painted Egyptian library, the girl crosses a causeway to a bell tower as the sea comes up, a healer stands among snowy stones under an aurora, and a sunrise comes up as two people count.">
+<img src="assets/play.webp" width="330" alt="A barefoot girl walks up a lane of blue domes and goes down into a lamplit vault that is filling with water, an old scribe walks between painted sphinxes and out along a quay on the Nile at dusk, a healer crosses a snowy village and climbs to a ring of stones under an aurora, and the sun rises while two people count.">
 
 A 3D story about three past lives, one lullaby and a cat, for the Garmin fēnix 9 Pro.
 
@@ -10,13 +10,14 @@ A 3D story about three past lives, one lullaby and a cat, for the Garmin fēnix 
 
 Wren Calder runs a lost property office. One Tuesday a box is handed in, and the four-thousand-year-old tag inside says **YOU HID IT WELL**, in Wren's own handwriting. So Wren lies down on a hypnotist's sofa and goes back to find out what it was, who it was hidden from, and whether it should have been hidden at all.
 
-## Four places
+## Five places
 
 | | |
 | --- | --- |
-| <img src="assets/school.webp" width="150" alt="A round vault door with a gold handle"> | **The Drowning School.** An island school with a song in its cellar, about 107 metres from end to end: a harbour, a lane of blue domes, an orchard, a quarry, and a bell tower at the end of a causeway. The door opens for a name that somebody plastered over. |
-| <img src="assets/house.webp" width="150" alt="A scribe talks to a librarian in front of shelves of jars"> | **The House of Life.** Ten thousand jars and one copy of everything. |
-| <img src="assets/fell.webp" width="150" alt="Standing stones in the snow under an aurora"> | **The Countless Stones.** Nine by day. Count them again by moonlight. |
+| <img src="assets/school.webp" width="150" alt="A round vault door with a gold handle"> | **The Drowning School.** An island school with a song in its cellar: a harbour, a lane of blue domes, an orchard, a quarry, and a bell tower at the end of a causeway. |
+| <img src="assets/vault.webp" width="150" alt="A flooded stone hall with lamps and a round well"> | **The Vault.** The cellar. Its door opens for a name that somebody plastered over. Take the stairs down past the sealed secrets and the lamp oil to the ninth floor, where the water comes in. |
+| <img src="assets/house.webp" width="150" alt="A scribe walks out on a stone quay as the sun sets behind a pyramid"> | **The House of Life.** Ten thousand jars and one copy of everything, at the end of a way of sphinxes. There's a village, a market, barley, and a quay on the Nile. |
+| <img src="assets/fell.webp" width="150" alt="Standing stones in the snow under an aurora"> | **The Countless Stones.** Nine by day. Count them again by moonlight. Below them are a village, a church and a frozen tarn. |
 | <img src="assets/between.webp" width="150" alt="Two people on a rug at sunrise, among lamps"> | **The Place Between.** Where the counting stops. |
 
 Each life is its last day, and you can go to any hour of it. You can't carry things from one hour to another, only what you know. The cat knows the way. It walks ahead of you to whoever you need next, if this is their hour, and waits when you fall behind. When it's out of sight, a small cat's head at the edge of the screen shows where it is.
@@ -24,6 +25,16 @@ Each life is its last day, and you can go to any hour of it. You can't carry thi
 When you know enough, the last hour opens and somebody counts down from ten. Hide the thing before nought, and remember where.
 
 There are two endings. What you teach, tell and hide changes what people say at the end.
+
+## Maps
+
+The three places in the open air are each about 100 metres across.
+
+| The Drowning School | The Vault |
+| --- | --- |
+| <img src="assets/map-school.webp" width="420" alt="The island from above: harbour to the south, the school round its well in the middle, the Vault and quarry to the west, an orchard to the east and the bell tower on its own islet"> | <img src="assets/map-vault.webp" width="420" alt="Three of the Vault's floors from above: one of shelves round a well, one of rows of oil jars, and one that is mostly water"> |
+| **The House of Life** | **The Countless Stones** |
+| <img src="assets/map-house.webp" width="420" alt="The House from above: the way of sphinxes leads north to the towers and the library, with the Nile and barley to the west and the village and market to the east"> | <img src="assets/map-fell.webp" width="420" alt="The snowy valley from above: a village to the south, a tarn to the east, and a path up to the ring of stones in the north"> |
 
 ## Controls
 
@@ -52,6 +63,7 @@ mj web . out/you-hid-it-well.html --release      # one web page that plays the g
 bun install && bun run check                     # types, and that nothing you do can lock you out
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
 bun tools/saves.ts                               # leaves in every way, comes back, and jumps to every step
+bun tools/film.ts                                # films the picture at the top of this page
 ```
 
 `mj` needs a version from 23 December 2026 or later. Earlier ones crash while the game opens, and their web pages crash when it saves.
@@ -60,19 +72,32 @@ bun tools/saves.ts                               # leaves in every way, comes ba
 
 | | Frames a second |
 | --- | --- |
-| The Drowning School | 8.7 to 10.4 |
-| The House of Life | 12 |
-| The Countless Stones | 18 |
-| The Place Between | 9, and 5 or 6 for the ten seconds or so of the sunrise |
+| The Drowning School | 8 |
+| The Vault | 11 on the first floor, 15 on the third, 6.5 on the flooded ninth |
+| The House of Life | 6.5 on the way of the sphinxes, 7 to 9.5 elsewhere |
+| The Countless Stones | 7.5 to 9 |
+| The Place Between | 8, and 5 or 6 for the ten seconds or so of the sunrise |
 
-The School uses about 505 of the 764 KB an app gets, and its pictures 6.3 of the 8 MB the watch has for graphics. It takes 5 to 6 seconds to open. The app is about 32 MB, so pushing it over USB takes a while.
+It uses at most about 555 of the 764 KB an app gets, and its pictures 6.3 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 52 MB, so pushing it over USB takes a while.
 
 ## How it works
 
-The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared into place. The floor is drawn in strips, and people and trees are pictures that face you.
+Everything you walk past is modelled in Blender by Python code, in [`art/worlds/`](art/worlds), and rendered into flat pictures with their light. These are Blender's own renders:
+
+| | |
+| --- | --- |
+| <img src="assets/blender-school.webp" width="420" alt="The island school in Blender, seen from over the harbour"> | <img src="assets/blender-vault.webp" width="420" alt="Rows of oil jars under hanging lamps in Blender"> |
+| <img src="assets/blender-house.webp" width="420" alt="The House of Life in Blender, with its court, obelisk, towers and library"> | <img src="assets/blender-fell.webp" width="420" alt="The snowy village in Blender, with the stones on the hill behind it"> |
+
+The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared into place. The floor is drawn in strips, and people and trees are pictures that face you. Here is the way of the sphinxes in Blender, and as the watch draws it:
+
+| Blender | The watch, in `mj` |
+| --- | --- |
+| <img src="assets/blender-avenue.webp" width="480" alt="A paved way between painted sphinxes in Blender"> | <img src="assets/watch-avenue.webp" width="317" alt="The same way in the game, with the scribe walking up it"> |
 
 - **Streaming.** A world is cut into 20 metre squares. The watch holds the squares within 40 metres of you and fetches the next ones a small step each frame, so a world can be any size. Light comes and goes in pages the same way. The floor is kept at three sizes: sharp underfoot, coarser out to about 17 metres, and one small map of everything beyond.
 - **Far buildings.** A temple 27 metres away is one picture. The real one takes its place once all of it is painted.
+- **Going inside.** The Vault is a world of its own. Its door closes your eyes, lets go of the island and opens the cellar, and the stairs move you between its floors.
 - **Light.** Blender renders each world once for its paint and once for each of five hours of light. The watch multiplies a small sheet of light into the paint, so a whole afternoon costs one extra small picture.
 - **The last hours.** The sea comes up over the island, jars burn, and snow falls through torchlight. Fires, lamps, rays, bolts and the aurora are added to the picture as light.
 - **Sunrise.** While Wren counts up, the sky, floor and walls are relit three times as you watch.
@@ -81,7 +106,7 @@ The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared i
 
 [docs/STORY.md](docs/STORY.md) is the whole story. It gives away everything.
 
-To change the art, edit a world in `art/worlds/`, render it with `art/render.py` and pack it with `art/bake.py`. Each script's first lines say how to run it. Portraits and story pictures were made with OpenAI's Codex from the brief in `art/images/BRIEF.md`.
+To change the art, edit a world in `art/worlds/`, render it with `art/render.py` and pack it with `art/bake.py`. Each script's first lines say how to run it. `art/maps.py` makes the maps above. Portraits and story pictures were made with OpenAI's Codex from the brief in `art/images/BRIEF.md`.
 
 ## Where it comes from
 
