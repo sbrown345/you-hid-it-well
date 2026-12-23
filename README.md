@@ -50,6 +50,8 @@ The three places in the open air are each about 100 metres across.
 | BACK twice | Leave. Once is enough on the title and the pictures. While you pick an hour, BACK stays at the one it is |
 | Hold UP on the title, or hold a finger there | Jump to any step of the story |
 
+The touch screen has to be on: no button turns you round or changes the hour. Everything can be done by touch, but starting again and leaving take the buttons.
+
 **It saves by itself**, whenever you learn something, change the hour or stand still for a moment. CARRY ON takes you back to where you stood. The last hour starts again from its beginning. A jump puts your own game aside, and **Back to my game** in the same menu brings it back.
 
 The songs are played on START, UP and DOWN, or by tapping the three rings.

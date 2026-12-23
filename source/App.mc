@@ -399,8 +399,9 @@ class GameInput extends WatchUi.BehaviorDelegate {
     private var mWide as Number;
     private var mTall as Number;
     private var mSteering as Boolean = false;
-    // A finger is on the hero, and hasn't slid. It counts when it lifts, so that a drag from there still steers.
+    // A finger is on the hero or the sky, and hasn't slid. It counts when it lifts, so that a drag from there still steers.
     private var mOnHero as Boolean = false;
+    private var mOnSky as Boolean = false;
 
     function initialize(view as GameView) {
         BehaviorDelegate.initialize();
@@ -460,9 +461,9 @@ class GameInput extends WatchUi.BehaviorDelegate {
         return true;
     }
 
-    // For whoever has no buttons to hold.
+    // On the title it's for whoever has no buttons to hold. Anywhere else it's a slow tap.
     function onHold(event as WatchUi.ClickEvent) as Boolean {
-        return onMenu();
+        return mView.title != null ? onMenu() : onTap(event);
     }
 
     // Zones say when a finger lands and lifts, and taps say exactly where: walking needs the first, panels the second.
@@ -486,7 +487,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
         var zone = event.getInstance() as WatchUi.Selectable;
         if (zone.getState() == :stateHighlighted) {
             if ("sky".equals(zone.identifier)) {
-                (mView.play as Play).sky();
+                mOnSky = true;
             } else if ("hero".equals(zone.identifier)) {
                 mOnHero = true;
             } else {
@@ -494,7 +495,9 @@ class GameInput extends WatchUi.BehaviorDelegate {
             }
         } else {
             if (mOnHero && "hero".equals(zone.identifier)) { (mView.play as Play).act(); }
+            if (mOnSky && "sky".equals(zone.identifier)) { (mView.play as Play).sky(); }
             mOnHero = false;
+            mOnSky = false;
             mSteering = false;
             w.letGo();
         }
@@ -506,6 +509,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
         var w = walk();
         if (w == null) { return true; }
         mOnHero = false;
+        mOnSky = false;
         if (event.getType() == WatchUi.DRAG_TYPE_STOP) {
             mSteering = false;
             w.letGo();

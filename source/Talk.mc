@@ -8,8 +8,10 @@ const FACE_TOP = 0.375;
 const NARRATOR = 0xD8E4FF;
 const PANEL = 0xC40C1020;
 const PRESS_LEAST_MS = 180;
-// Whoever presses on through what is said shouldn't press on through a choice.
-const CHOOSE_LEAST_MS = 600;
+// Whoever presses on through what is said shouldn't press on through a choice, which waits for a pause this long.
+const CHOOSE_LEAST_MS = 800;
+// By then they have seen it.
+const CHOOSE_MOST_MS = 2500;
 
 // Something over the picture that takes every press until it is done.
 class Panel {
@@ -120,6 +122,7 @@ function drawNext(dc as Graphics.Dc, width as Number, clock as Number) as Void {
 class Choose extends Panel {
     var picked as Number = 0;
     private var mTexts as Array<String>;
+    private var mPauseMs as Number = 0;
     private var mWidth as Number;
     private var mRow as Number;
     private var mTop as Number;
@@ -134,11 +137,14 @@ class Choose extends Panel {
 
     function press(key as Number, x as Number, y as Number) as Boolean {
         var count = mTexts.size();
+        if (mPauseMs < CHOOSE_LEAST_MS && clock < CHOOSE_MOST_MS) {
+            mPauseMs = 0;
+            return false;
+        }
         if (key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN) {
             picked = (picked + (key == WatchUi.KEY_UP ? count - 1 : 1)) % count;
             return false;
         }
-        if (clock < CHOOSE_LEAST_MS) { return false; }
         if (key >= 0) { return true; }
         var row = (y - mTop) / mRow;
         if (y < mTop || row >= count) { return false; }
@@ -148,6 +154,7 @@ class Choose extends Panel {
 
     function draw(dc as Graphics.Dc, ms as Number) as Void {
         clock += ms;
+        mPauseMs += ms;
         drawPanel(dc, mTop - 14);
         for (var i = 0; i < mTexts.size(); i++) {
             var y = mTop + i * mRow;

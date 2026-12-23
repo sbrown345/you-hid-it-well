@@ -36,6 +36,8 @@ const CAT_REACH = 1.2;
 // Who has walked past the middle of a thing doesn't turn back to look at that.
 const PAST = 1.3;
 const EDGE_MS = 500;
+// One press too many at the end of a talk doesn't start it again.
+const CALM_MS = 500;
 const EDGE_SAYS = "\"Not that way, Wren. There's nothing out there to remember.\"";
 // Indoors nobody flies over the walls.
 const INDOORS = 3.0;
@@ -113,6 +115,7 @@ class Play {
     private var mClock as Number = 0;
     private var mHopped as Number = 0;
     private var mSpring as Float = BOUNCE;
+    private var mCalmMs as Number = 0;
     private var mMisses as Number = 0;
     // The spot the cat sits by to show it. Negative if it has nothing to show.
     private var mBeside as Number = -1;
@@ -496,7 +499,7 @@ class Play {
 
     function act() as Void {
         var w = walk as Walk;
-        if (w.held) { return; }
+        if (w.held || mCalmMs > 0) { return; }
         mSpring = BOUNCE;
         // Whoever presses on through what is asked of them hasn't chosen a place yet.
         if (mCount != null && mToastMs > 0) {
@@ -676,6 +679,7 @@ class Play {
         var w = walk as Walk;
         w.held = false;
         w.aside = 0.0;
+        mCalmMs = CALM_MS;
     }
 
     private function give(facts as Array<String>) as Void {
@@ -728,6 +732,7 @@ class Play {
         if (w.carried) { return; }
         mClock += ms;
         mLeaving -= mLeaving > ms ? ms : mLeaving;
+        mCalmMs -= mCalmMs > ms ? ms : mCalmMs;
         if (mShut == 0) { mToastMs -= mToastMs > ms ? ms : mToastMs; }
         mFx.advance(ms);
         world.floor.advance(ms);

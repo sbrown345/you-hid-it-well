@@ -26,7 +26,7 @@ class Pilot {
         var plates = view.plates;
         var play = view.play;
         var panel = play == null ? null : play.panel();
-        if (mRested < (view.reading ? patience(plates, panel) : PILOT_MS)) { return; }
+        if (mRested < (view.reading ? patience(plates, panel) : panel instanceof Choose ? CHOOSE_LEAST_MS + PILOT_MS : PILOT_MS)) { return; }
         mRested = 0;
         if (plates != null) {
             plates.press();
