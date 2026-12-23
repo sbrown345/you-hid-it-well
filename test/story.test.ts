@@ -1,10 +1,14 @@
 import { expect, test } from "bun:test";
 import { give, keep, LIVES, opening } from "../story/index";
-import { happens, visits, way } from "../story/solve";
+import { happens, traps, visits, way } from "../story/solve";
 
 for (const life of LIVES) {
   test(`${life.id} can be finished`, () => {
     expect(way(life).length).toBeGreaterThan(2);
+  });
+
+  test(`${life.id} can be finished from anywhere in it`, () => {
+    expect(traps(life)).toEqual([]);
   });
 
   test(`${life.id} always has something to say`, () => {

@@ -59,3 +59,29 @@ export function route(life: Life, before: string[] = hidden(life)): Step[] {
 function hidden(life: Life): string[] {
   return life.last ? [] : ["school:hid:bell", "house:hid:pond", "fell:hid:yew"];
 }
+
+/** Every set of facts that a player can come to know, from which the end of a life can no longer be reached. */
+export function traps(life: Life, before: string[] = hidden(life)): string[][] {
+  const from = new Map<string, string[]>();
+  const states = [new Set(before)];
+  const name = (known: ReadonlySet<string>) => [...known].sort().join();
+  const safe: string[] = [];
+  const met = new Set([name(states[0]!)]);
+  for (const known of states) {
+    if (known.has(goal(life))) safe.push(name(known));
+    for (const [at, hour] of visits(life)) {
+      const beat = happens(life, at, hour, known);
+      if (!beat) continue;
+      for (const choice of beat.choose ?? [undefined]) {
+        const more = new Set([...known, ...(beat.gives ?? []), ...(choice?.gives ?? [])]);
+        from.set(name(more), [...(from.get(name(more)) ?? []), name(known)]);
+        if (met.has(name(more))) continue;
+        met.add(name(more));
+        states.push(more);
+      }
+    }
+  }
+  const good = new Set(safe);
+  for (const one of good) for (const earlier of from.get(one) ?? []) good.add(earlier);
+  return states.filter((known) => !good.has(name(known))).map((known) => [...known]);
+}

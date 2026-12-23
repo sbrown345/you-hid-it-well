@@ -44,7 +44,7 @@ You need the Connect IQ SDK and [monkeyjump](https://github.com/sbrown345/monkey
 mj build .                                       # debug build, bin/Hid.prg
 mj build . --release                             # release build, bin/release/Hid.prg
 mj web . out/you-hid-it-well.html --release      # one web page that plays the game
-bun install && bun run check                     # types, and that the story can be finished in every way
+bun install && bun run check                     # types, and that nothing you do can lock you out
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
 ```
 
@@ -60,7 +60,7 @@ The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared i
 - **The last hours.** The sea comes up over the island, jars burn, and snow falls through torchlight. Fires, lamps, rays, bolts and the aurora are added to the picture as light.
 - **Sunrise.** While Wren counts up, the sky, floor and walls are relit three times as you watch.
 - **People.** Each one is modelled in Blender, rendered from every side, and coloured by a palette that changes with the hour.
-- **The story** is typed data in [`story/`](story). A solver plays it to the end in every way, so no choice can lock you out.
+- **The story** is typed data in [`story/`](story). A test walks through everything a player could come to know in each life, and checks that the end can still be reached.
 
 [docs/STORY.md](docs/STORY.md) is the whole story. It gives away everything.
 
