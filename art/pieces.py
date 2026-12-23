@@ -42,11 +42,14 @@ class Arch(T.Piece):
     width, height, paint, cap = 4.2, 3.3, "stone", "stone"
     rise = 1.05
     crest = 0.55
+    # Which of its feet are its own, left and right.
+    feet = (-1, 1)
 
     def things(self):
         out = []
         w, h = self.width, self.height
-        for s, part in ((-1, "left"), (1, "right")):
+        for s in self.feet:
+            part = "left" if s < 0 else "right"
             t = self.thing(part, s * (w / 2 + 0.55), 0, "span")
             out.append(t.box(1.1, 1.2, h + 1.0, reach=(0.3, 0.3), until=T.SIMPLE))
         t = self.thing("span", head="span")
@@ -62,14 +65,14 @@ class Arch(T.Piece):
 
     def solids(self):
         out = []
-        for s in (-1, 1):
+        for s in self.feet:
             at = T.turned(self.x, self.y, self.turn)((s * (self.width / 2 + 0.55), 0, 0))
             out.append((at[0], at[1], self.turn, 1.1, 1.2, self.height + 1.4))
         return out
 
     def model(self, kit):
         w, h = self.width, self.height
-        for s in (-1, 1):
+        for s in self.feet:
             base = Move((s * (w / 2 + 0.55), 0, 0))
             for wide, deep, way in ((1.0, 1.1, 0), (1.1, 1.0, 90), (1.0, 1.1, 180), (1.1, 1.0, 270)):
                 kit.masonry(wide, h + 0.8, base @ spin(way) @ Move((-wide / 2, -deep / 2, 0)), block=0.5, course=0.36, paint=self.paint)

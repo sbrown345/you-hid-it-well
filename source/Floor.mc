@@ -6,6 +6,8 @@ const PATCH_TILES = 5;
 const PATCH_AHEAD = 4.0;
 // Above this the camera sees more floor than the fine patch covers.
 const PATCH_HIGHEST = 2.5;
+// From a tile's middle to its corner.
+const TILE_REACH = 1.8;
 const NOTHING = -1;
 // The middle map is this many pieces across, and lies a little ahead of the camera.
 const WINDOW = 7;
@@ -47,8 +49,8 @@ class Floor {
     private var mWest as Number = NOTHING;
     private var mNorth as Number = NOTHING;
     private var mSharp as Boolean = false;
-    // Nothing shows through the patch.
-    private var mTight as Boolean = false;
+    // The middles of the patch's tiles that something shows through.
+    private var mOpen as Array<Array<Float>> = [] as Array<Array<Float>>;
 
     private var mPlan as Picture;
     private var mPlanDc as Graphics.Dc;
@@ -141,10 +143,12 @@ class Floor {
         if (mPieceStamps[slot] == 0) { mBehind--; }
         mPieceStamps[slot] = mShop.stamp;
         if (chunk == null) { return; }
-        i %= PIECES_ACROSS;
-        j %= PIECES_ACROSS;
-        var which = chunk.floor[j * PIECES_ACROSS + i];
-        if (which >= 0) { tile(mMapDc, slot % WINDOW * PIECE_PIXELS, slot / WINDOW * PIECE_PIXELS, PIECE_PIXELS, chunk.light, i, j, PIECES_ACROSS, which); }
+        var a = i % PIECES_ACROSS;
+        var b = j % PIECES_ACROSS;
+        var which = chunk.floor[b * PIECES_ACROSS + a];
+        if (which < 0) { return; }
+        tile(mMapDc, slot % WINDOW * PIECE_PIXELS, slot / WINDOW * PIECE_PIXELS, PIECE_PIXELS, chunk.light, a, b, PIECES_ACROSS, which);
+        enlargeAll(i, j);
     }
 
     // Moves the middle map along with the camera. What comes in is clear until it is painted, and the coarse map shows there.
@@ -215,10 +219,10 @@ class Floor {
         var wide = part.toNumber() + 3;
         dc.setClip(x, y, side, side);
         if (mShop.holes) {
-            mShop.paintHoled(dc, x, y, side, which, [light[0], fromX, fromY, wide, wide] as Array<Number>, (fromX - left) * scale, (fromY - top) * scale, scale);
+            mShop.paintHoled(dc, x, y, side, i % SHEET_ACROSS * side, j % SHEET_ACROSS * side, which, [light[0], fromX, fromY, wide, wide] as Array<Number>, (fromX - left) * scale, (fromY - top) * scale, scale);
         } else {
             mShop.light(dc, light[0], fromX, fromY, wide, wide, x - (left - fromX) * scale, y - (top - fromY) * scale, scale, scale);
-            mShop.paint(dc, x, y, which);
+            mShop.paint(dc, x - i % SHEET_ACROSS * side, y - j % SHEET_ACROSS * side, which);
         }
         dc.clearClip();
     }
@@ -240,13 +244,10 @@ class Floor {
         var right = mWest == NOTHING ? PATCH_TILES : west - mWest;
         var down = mWest == NOTHING ? PATCH_TILES : north - mNorth;
         if (right.abs() < PATCH_TILES && down.abs() < PATCH_TILES) { shift(right * TILE_PIXELS, down * TILE_PIXELS); }
-        var dc = mPatchDc;
         mWest = west;
         mNorth = north;
         mSharp = false;
-        mTight = true;
-        var scale = FLOOR_FINE / FLOOR_COARSE;
-        var side = (TILE_METRES * FLOOR_COARSE).toNumber();
+        var open = [] as Array<Array<Float>>;
         var held = new Array<Number>[PATCH_TILES * PATCH_TILES];
         var stamps = new Array<Number>[PATCH_TILES * PATCH_TILES];
         for (var j = 0; j < PATCH_TILES; j++) {
@@ -255,7 +256,9 @@ class Floor {
                 var key = (north + j) * all + west + i;
                 held[slot] = key;
                 var chunk = chunkOf(west + i, north + j);
-                if (chunk == null || chunk.solid[(north + j) % TILES_ACROSS * TILES_ACROSS + (west + i) % TILES_ACROSS] == 0) { mTight = false; }
+                if (chunk == null || chunk.solid[(north + j) % TILES_ACROSS * TILES_ACROSS + (west + i) % TILES_ACROSS] == 0) {
+                    open.add([(west + i + 0.5) * TILE_METRES - mHalf, mHalf - (north + j + 0.5) * TILE_METRES] as Array<Float>);
+                }
                 var i0 = i + right;
                 var j0 = j + down;
                 if (i0 >= 0 && i0 < PATCH_TILES && j0 >= 0 && j0 < PATCH_TILES) {
@@ -263,23 +266,69 @@ class Floor {
                     continue;
                 }
                 stamps[slot] = 0;
-                var fromX = (west + i) * side % (WINDOW * PIECE_PIXELS);
-                var fromY = (north + j) * side % (WINDOW * PIECE_PIXELS);
-                mMatrix.setMatrix([scale, 0.0, i * TILE_PIXELS - fromX * scale, 0.0, scale, j * TILE_PIXELS - fromY * scale]);
-                mSlice[:bitmapX] = fromX;
-                mSlice[:bitmapY] = fromY;
-                mSlice[:bitmapWidth] = side;
-                mSlice[:bitmapHeight] = side;
-                if (mShop.holes) {
-                    dc.setClip(i * TILE_PIXELS, j * TILE_PIXELS, TILE_PIXELS, TILE_PIXELS);
-                    clean(dc);
-                    dc.clearClip();
-                }
-                dc.drawBitmap2(0, 0, mMap, mSlice);
+                enlarge(i, j);
             }
         }
         mHeld = held;
         mHeldStamps = stamps;
+        mOpen = open;
+    }
+
+    // Whether anything can be seen through the patch from here.
+    private function gaps(eye as Eye) as Boolean {
+        if (eye.z >= PATCH_HIGHEST) { return true; }
+        var s = eye.sin;
+        var c = eye.cos;
+        var last = PLAN_MIDDLE * eye.z + TILE_REACH;
+        var side = PLAN_WIDE / 2 / NEAR_SCALE[0] * eye.z + TILE_REACH;
+        for (var i = 0; i < mOpen.size(); i++) {
+            var dx = mOpen[i][0] - eye.x;
+            var dy = mOpen[i][1] - eye.y;
+            var ahead = dx * s + dy * c;
+            if (ahead > last || ahead < -TILE_REACH) { continue; }
+            var aside = dx * c - dy * s;
+            if (aside < side && aside > -side) { return true; }
+        }
+        return false;
+    }
+
+    // Puts the middle map's picture of a tile on the patch, until the tile is painted, or for good if it has no paint.
+    // While there is nothing on that map either, the coarse one has to do.
+    private function enlarge(i as Number, j as Number) as Void {
+        var dc = mPatchDc;
+        var each = TILES_ACROSS / PIECES_ACROSS;
+        var bare = mPieceStamps[(mNorth + j) / each % WINDOW * WINDOW + (mWest + i) / each % WINDOW] == 0;
+        var fine = bare ? FLOOR_WHOLE : FLOOR_COARSE;
+        var scale = FLOOR_FINE / fine;
+        var side = (TILE_METRES * fine).toNumber();
+        var fromX = (mWest + i) * side;
+        var fromY = (mNorth + j) * side;
+        if (!bare) {
+            fromX %= WINDOW * PIECE_PIXELS;
+            fromY %= WINDOW * PIECE_PIXELS;
+        }
+        mMatrix.setMatrix([scale, 0.0, i * TILE_PIXELS - fromX * scale, 0.0, scale, j * TILE_PIXELS - fromY * scale]);
+        mSlice[:bitmapX] = fromX;
+        mSlice[:bitmapY] = fromY;
+        mSlice[:bitmapWidth] = side;
+        mSlice[:bitmapHeight] = side;
+        if (mShop.holes) {
+            dc.setClip(i * TILE_PIXELS, j * TILE_PIXELS, TILE_PIXELS, TILE_PIXELS);
+            clean(dc);
+            dc.clearClip();
+        }
+        dc.drawBitmap2(0, 0, bare ? mWhole : mMap, mSlice);
+    }
+
+    // The same again for the tiles in a piece of the middle map that was painted just now.
+    private function enlargeAll(i as Number, j as Number) as Void {
+        if (mWest == NOTHING) { return; }
+        var each = TILES_ACROSS / PIECES_ACROSS;
+        for (var b = j * each - mNorth; b < (j + 1) * each - mNorth; b++) {
+            for (var a = i * each - mWest; a < (i + 1) * each - mWest; a++) {
+                if (a >= 0 && b >= 0 && a < PATCH_TILES && b < PATCH_TILES && mHeldStamps[b * PATCH_TILES + a] == 0) { enlarge(a, b); }
+            }
+        }
     }
 
     // Moves what is on the patch to the left and up. It goes by way of the plan, which is drawn anew after this, because
@@ -375,7 +424,7 @@ class Floor {
             plan.setColor(mShop.border, mShop.border);
             plan.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         } else {
-            if (!mTight || eye.z >= PATCH_HIGHEST) {
+            if (gaps(eye)) {
                 plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
                 under.draw(plan, eye, mShop.hour, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE);
             }
@@ -389,15 +438,15 @@ class Floor {
             if (flood > 0 && under != null) { under.wash(plan, eye, mShop.hour, flood); }
         } else {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
-            maps(plan, eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1]);
+            maps(plan, eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST);
         }
         plan.setClip(0, NEAR_ROWS, PLAN_WIDE, FAR_ROWS);
-        maps(plan, eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1]);
+        maps(plan, eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], PLAN_MIDDLE);
         plan.clearClip();
     }
 
     // The coarse map, and the middle one over it in the four parts that its wrapping round cuts it into.
-    private function maps(plan as Graphics.Dc, eye as Eye, scale as Array<Float>, zero as Float) as Void {
+    private function maps(plan as Graphics.Dc, eye as Eye, scale as Array<Float>, zero as Float, nearest as Float) as Void {
         place(eye, scale, zero, FLOOR_WHOLE, -mHalf, mHalf);
         plan.drawBitmap2(0, 0, mWhole, mLook);
         var round = WINDOW * PIECE_METRES;
@@ -409,7 +458,13 @@ class Floor {
             var wide = right == 0 ? WINDOW - cutX : cutX;
             var high = low == 0 ? WINDOW - cutY : cutY;
             if (wide == 0 || high == 0) { continue; }
-            place(eye, scale, zero, FLOOR_COARSE, (mPieceWest / WINDOW + right) * round - mHalf, mHalf - (mPieceNorth / WINDOW + low) * round);
+            var west = (mPieceWest / WINDOW + right) * round - mHalf;
+            var north = mHalf - (mPieceNorth / WINDOW + low) * round;
+            // Its corner that is farthest ahead.
+            var x = west + ((right == 0 ? cutX : 0) + (eye.sin > 0 ? wide : 0)) * PIECE_METRES;
+            var y = north - ((low == 0 ? cutY : 0) + (eye.cos > 0 ? 0 : high)) * PIECE_METRES;
+            if ((x - eye.x) * eye.sin + (y - eye.y) * eye.cos < nearest * eye.z) { continue; }
+            place(eye, scale, zero, FLOOR_COARSE, west, north);
             mSlice[:bitmapX] = (right == 0 ? cutX : 0) * PIECE_PIXELS;
             mSlice[:bitmapY] = (low == 0 ? cutY : 0) * PIECE_PIXELS;
             mSlice[:bitmapWidth] = wide * PIECE_PIXELS;

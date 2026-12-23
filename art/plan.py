@@ -40,6 +40,9 @@ FAR_AWAY = 70.0
 PLAN_WIDE, NEAR_ROWS, FAR_ROWS = 448, 240, 208
 PLAN_NEAREST, PLAN_MIDDLE, PLAN_FARTHEST = 0.9, 3.0, 17.0
 
+# Where what stands in for others is pictured, in metres east.
+STUDIO = 400.0
+
 LIGHTS = ("morning", "evening", "sky", "lamps")
 
 
@@ -125,6 +128,23 @@ class Sprite:
 
 
 @dataclass
+class Group:
+    """Things near one spot that give way to a single picture of them all, beyond so many metres from there."""
+
+    x: float
+    y: float
+    until: float
+    # The kinds of pieces and sprites in it, and how far from the spot they can be.
+    kinds: tuple
+    radius: float
+    # The sprite that takes their place. It has nowhere of its own to stand.
+    stand_in: str
+
+    def has(self, kind, x, y):
+        return kind in self.kinds and math.dist((x, y), (self.x, self.y)) < self.radius
+
+
+@dataclass
 class World:
     name: str
     pieces: list
@@ -138,6 +158,8 @@ class World:
     paints: dict = field(default_factory=dict)
     # Where the camera can be, as circles: x, y, radius.
     grounds: list = field(default_factory=list)
+    # The same where the floor is also kept at its finest, if that isn't everywhere the camera can be.
+    fine: list = field(default_factory=list)
     # The suns of morning and evening, as directions to them.
     suns: dict = field(default_factory=lambda: dict(morning=(0.62, -0.68, 0.95), evening=(-0.92, -0.22, 0.42)))
     # True where nothing can be stood on, for floors with a sea or a sky under them.
@@ -148,6 +170,15 @@ class World:
     away: float = FAR_AWAY
     # Kinds of pieces that are seen from everywhere, so the watch always holds them.
     landmarks: tuple = ()
+    groups: list = field(default_factory=list)
+
+    def stands(self, sprite):
+        """Where a sprite's models go. One that only takes the place of others is pictured well away from the world."""
+        return sprite.at or [(STUDIO + 40 * self.sprites.index(sprite), 0)]
+
+    def group(self, kind, x, y):
+        """Which group something is in, counted from 1, or 0."""
+        return next((n + 1 for n, g in enumerate(self.groups) if g.has(kind, x, y)), 0)
 
     def name_all(self):
         seen = {}

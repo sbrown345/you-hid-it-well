@@ -20,19 +20,7 @@ function betweenPaints() as Array<ResourceId> {
     Rez.Drawables.Between112, Rez.Drawables.Between113, Rez.Drawables.Between114, Rez.Drawables.Between115, Rez.Drawables.Between116, Rez.Drawables.Between117, Rez.Drawables.Between118, Rez.Drawables.Between119,
     Rez.Drawables.Between120, Rez.Drawables.Between121, Rez.Drawables.Between122, Rez.Drawables.Between123, Rez.Drawables.Between124, Rez.Drawables.Between125, Rez.Drawables.Between126, Rez.Drawables.Between127,
     Rez.Drawables.Between128, Rez.Drawables.Between129, Rez.Drawables.Between130, Rez.Drawables.Between131, Rez.Drawables.Between132, Rez.Drawables.Between133, Rez.Drawables.Between134, Rez.Drawables.Between135,
-    Rez.Drawables.Between136, Rez.Drawables.Between137, Rez.Drawables.Between138, Rez.Drawables.Between139, Rez.Drawables.Between140, Rez.Drawables.Between141, Rez.Drawables.Between142, Rez.Drawables.Between143,
-    Rez.Drawables.Between144, Rez.Drawables.Between145, Rez.Drawables.Between146, Rez.Drawables.Between147, Rez.Drawables.Between148, Rez.Drawables.Between149, Rez.Drawables.Between150, Rez.Drawables.Between151,
-    Rez.Drawables.Between152, Rez.Drawables.Between153, Rez.Drawables.Between154, Rez.Drawables.Between155, Rez.Drawables.Between156, Rez.Drawables.Between157, Rez.Drawables.Between158, Rez.Drawables.Between159,
-    Rez.Drawables.Between160, Rez.Drawables.Between161, Rez.Drawables.Between162, Rez.Drawables.Between163, Rez.Drawables.Between164, Rez.Drawables.Between165, Rez.Drawables.Between166, Rez.Drawables.Between167,
-    Rez.Drawables.Between168, Rez.Drawables.Between169, Rez.Drawables.Between170, Rez.Drawables.Between171, Rez.Drawables.Between172, Rez.Drawables.Between173, Rez.Drawables.Between174, Rez.Drawables.Between175,
-    Rez.Drawables.Between176, Rez.Drawables.Between177, Rez.Drawables.Between178, Rez.Drawables.Between179, Rez.Drawables.Between180, Rez.Drawables.Between181, Rez.Drawables.Between182, Rez.Drawables.Between183,
-    Rez.Drawables.Between184, Rez.Drawables.Between185, Rez.Drawables.Between186, Rez.Drawables.Between187, Rez.Drawables.Between188, Rez.Drawables.Between189, Rez.Drawables.Between190, Rez.Drawables.Between191,
-    Rez.Drawables.Between192, Rez.Drawables.Between193, Rez.Drawables.Between194, Rez.Drawables.Between195, Rez.Drawables.Between196, Rez.Drawables.Between197, Rez.Drawables.Between198, Rez.Drawables.Between199,
-    Rez.Drawables.Between200, Rez.Drawables.Between201, Rez.Drawables.Between202, Rez.Drawables.Between203, Rez.Drawables.Between204, Rez.Drawables.Between205, Rez.Drawables.Between206, Rez.Drawables.Between207,
-    Rez.Drawables.Between208, Rez.Drawables.Between209, Rez.Drawables.Between210, Rez.Drawables.Between211, Rez.Drawables.Between212, Rez.Drawables.Between213, Rez.Drawables.Between214, Rez.Drawables.Between215,
-    Rez.Drawables.Between216, Rez.Drawables.Between217, Rez.Drawables.Between218, Rez.Drawables.Between219, Rez.Drawables.Between220, Rez.Drawables.Between221, Rez.Drawables.Between222, Rez.Drawables.Between223,
-    Rez.Drawables.Between224, Rez.Drawables.Between225, Rez.Drawables.Between226, Rez.Drawables.Between227, Rez.Drawables.Between228, Rez.Drawables.Between229, Rez.Drawables.Between230, Rez.Drawables.Between231,
-    Rez.Drawables.Between232, Rez.Drawables.Between233, Rez.Drawables.Between234
+    Rez.Drawables.Between136
     ] as Array<ResourceId>;
 }
 

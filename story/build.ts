@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { give, keep, LIVES, opening } from "./index";
 import { chapters } from "./jumps";
 import { way } from "./solve";
+import { ways } from "./ways";
 import { type Beat, HOURS, type Life, type Plate, SONG } from "./types";
 
 const page = (p: Plate) => ({ picture: p.picture, say: p.say, when: p.when ?? "", hum: p.hum ?? [], count: p.count ?? false });
@@ -36,6 +37,7 @@ function life(l: Life) {
     echoes: l.echoes.map((e) => [e.x, e.y, e.z, e.say]),
     after: l.after.map(page),
     animals: l.animals ?? [],
+    ways: ways(l),
     ...(l.last
       ? { last: { ...l.last, hides: l.last.hides.map((h) => [h.id, h.label, h.x, h.y, h.z, h.say]) } }
       : {}),

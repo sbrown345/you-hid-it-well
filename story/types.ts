@@ -121,6 +121,8 @@ export interface Life {
   /** Something to land on: its model, and where. */
   animals?: [model: "sheep" | "goose", x: number, y: number][];
   start: Stand;
+  /** How the cat gets about in a world that is too big or too broken up to cross in a straight line. The first is where one starts. */
+  ways?: { places: Record<string, [x: number, y: number]>; joins: [string, string][] };
   after: Plate[];
 }
 

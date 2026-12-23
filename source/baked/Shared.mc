@@ -21,6 +21,7 @@ const PIECE_METRES = 5.0;
 const PIECE_PIXELS = 100;
 const PIECES_ACROSS = 4;
 const WHOLE_PIXELS = 64;
+const SHEET_ACROSS = 2;
 const PLAN_WIDE = 448;
 const NEAR_ROWS = 240;
 const FAR_ROWS = 208;

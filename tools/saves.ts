@@ -5,6 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chapters } from "../story/jumps";
+import { school } from "../story/school";
 
 const out = "out/saves";
 mkdirSync(out, { recursive: true });
@@ -28,7 +29,7 @@ const parts: Part[] = [
   { name: "start-again", story: old.story, steps: ["wait 1s", "press down", "wait 200ms", shot("start-again"), "press enter", "wait 1s", "press enter", "wait 1s", "relaunch", "expect view.story.stage == 5"] },
   {
     name: "last-hour", story: { stage: 1, hour: 3, finished: false, facts: ["school:ready", "school:line"], place: [5, -4, 0] },
-    steps: [...carryOn, "tap 233 20", "wait 700ms", "press enter", "wait 300ms", "until view.play.mCount != null 20s", "until view.play.mShut == 0 20s", "wait 6s", "relaunch", "wait 1s", "press enter", "wait 500ms", "set view.pilot true", ...inPlay, "until view.plates == null 60s", "wait 1500ms", "expect view.play.mCount != null", shot("last-hour"), ...at(0, -9.5)],
+    steps: [...carryOn, "tap 233 20", "wait 700ms", "press enter", "wait 300ms", "until view.play.mCount != null 20s", "until view.play.mShut == 0 20s", "wait 6s", "relaunch", "wait 1s", "press enter", "wait 500ms", "set view.pilot true", ...inPlay, "until view.plates == null 60s", "wait 1500ms", "expect view.play.mCount != null", shot("last-hour"), ...at(school.start[0], school.start[1])],
   },
   { name: "aside", story: life, steps: ["wait 1s", "hold up 1s", "wait 500ms", shot("menu"), "select Kept", "wait 1500ms", "expect view.story.stage == 8", "relaunch", "wait 1s", "hold up 1s", "wait 500ms", shot("menu-aside"), "select Back to my game", "wait 500ms", ...inPlay, "expect view.story.stage == 1", ...at(5, -4), "expect no storage /aside/"] },
   { name: "sunrise-left", story: { stage: 7, hour: 0, finished: false, facts: ["between:asked", "between:sung"], place: [0, -12.98, 3.14] }, steps: [...carryOn, "press enter", "set view.pilot true", "until view.play.world.shop.hour == 2 60s", "relaunch", ...carryOn, "expect view.play.world.shop.hour == 0", ...at(0, -12.98)] },

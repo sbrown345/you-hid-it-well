@@ -12,6 +12,8 @@ const LARGE_BYTES = 600000;
 const SMALL_PIXELS = 4096;
 // Things with a smaller radius than this are left out while the camera is in them.
 const IN_THE_WAY = 2.8;
+// A post or a stone. Anything wider that is built stays, however near the camera is.
+const POST_RADIUS = 1.8;
 // Faces narrower than this are left out nearer than that.
 const NARROW = 2.0;
 const BRUSH = 1.0;
@@ -45,6 +47,14 @@ const SHAPE_KIND = 0;
 const WALL_SIZE = 10;
 const ALL_HOURS = 31;
 const GLOW_FROM = 0.3;
+// A group that is near stays so for this many metres more.
+const GROUP_SLACK = 1.5;
+// This much farther off its things are painted already, so that all of it is there when it changes.
+const GROUP_AHEAD = 7.0;
+const GROUP_FAR = 0;
+const GROUP_COMING = 1;
+const GROUP_NEAR = 2;
+const STAND_IN_PIXELS = 9216;
 
 // Metres to the right of the camera, ahead of it and below it.
 typedef Corner as [Float, Float, Float];
@@ -95,11 +105,21 @@ class Face {
         until = limit;
         smallWide = columns * cell / 2;
         smallHigh = high / 2;
-        if (smallWide * smallHigh > SMALL_PIXELS) {
-            var less = Math.sqrt(SMALL_PIXELS.toFloat() / (smallWide * smallHigh));
-            smallWide = (smallWide * less).toNumber();
-            smallHigh = (smallHigh * less).toNumber();
-        }
+        shrink(SMALL_PIXELS);
+    }
+
+    private function shrink(most as Number) as Void {
+        if (smallWide * smallHigh <= most) { return; }
+        var less = Math.sqrt(most.toFloat() / (smallWide * smallHigh));
+        smallWide = (smallWide * less).toNumber();
+        smallHigh = (smallHigh * less).toNumber();
+    }
+
+    // What takes the place of a group is always far off, and its picture may have more pixels.
+    function standIn() as Void {
+        smallWide = cell;
+        smallHigh = high;
+        shrink(STAND_IN_PIXELS);
     }
 
     function bytes() as Number {
@@ -133,6 +153,11 @@ class Town {
     private var mStale as Array<Number> = [0, 0, 0] as Array<Number>;
     // What is seen but not painted under this light, farthest first.
     private var mDull as Array<Face> = [] as Array<Face>;
+    // Where each group is and how far it shows, and how near it is.
+    private var mGroups as Array<Array<Numeric>>;
+    private var mNear as Array<Number> = [] as Array<Number>;
+    // Something of it isn't painted yet.
+    private var mUnready as Array<Boolean> = [] as Array<Boolean>;
     private var mWantedFar as Float = NOT_SEEN;
     private var mWidth as Number;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
@@ -142,6 +167,11 @@ class Town {
         mWidth = width;
         mShop = shop;
         mLook = {:transform => mMatrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
+        mGroups = book["groups"] as Array<Array<Numeric>>;
+        for (var i = 0; i < mGroups.size(); i++) {
+            mNear.add(GROUP_FAR);
+            mUnready.add(false);
+        }
         var sprites = book["sprites"] as Array<Array<Number>>;
         for (var i = 0; i < sprites.size(); i++) {
             var p = sprites[i];
@@ -152,6 +182,7 @@ class Town {
             shape.glowHigh = p[12].toFloat();
             shape.glowWide = p[13].toFloat();
             shape.hours = p[14];
+            if (p[15] == 1) { shape.standIn(); }
             shapes.add(shape);
         }
     }
@@ -179,6 +210,19 @@ class Town {
                 if (wanted == face) { wanted = null; }
             }
         }
+    }
+
+    // How many people, shapes, walls and slopes were on the last list.
+    function seen() as String {
+        var many = [0, 0, 0, 0] as Array<Number>;
+        var i = 0;
+        while (i < mList.size()) {
+            var kind = mList[i] as Number;
+            var which = kind >= 0 ? 0 : kind == SHAPE ? 1 : kind == WALL ? 2 : 3;
+            many[which] += 1;
+            i += kind >= 0 ? 1 : 5;
+        }
+        return many[0] + "/" + many[1] + "/" + many[2] + "/" + many[3];
     }
 
     // How many faces there are to paint.
@@ -349,6 +393,20 @@ class Town {
         var y = eye.y;
         var z = eye.z;
         var chunks = mChunks;
+        for (var i = 0; i < mGroups.size(); i++) {
+            var group = mGroups[i];
+            var dx = group[0] - x;
+            var dy = group[1] - y;
+            var far = Math.sqrt(dx * dx + dy * dy) - group[2];
+            if (far > (mNear[i] == GROUP_NEAR ? GROUP_SLACK : 0)) {
+                mNear[i] = far < GROUP_AHEAD ? GROUP_COMING : GROUP_FAR;
+            } else if (mNear[i] == GROUP_COMING && !mUnready[i]) {
+                mNear[i] = GROUP_NEAR;
+            } else if (mNear[i] == GROUP_FAR) {
+                mNear[i] = GROUP_COMING;
+            }
+            mUnready[i] = false;
+        }
         mDull = [] as Array<Face>;
         var hour = 1 << mShop.hour;
         var order = mOrder;
@@ -362,12 +420,18 @@ class Town {
                 continue;
             }
             var chunk = chunks[which];
+            var group = chunk.groups[i];
+            if (group < 0 && mNear[-group - 1] == GROUP_NEAR) { continue; }
+            if (group > 0 && mNear[group - 1] != GROUP_NEAR) {
+                if (mNear[group - 1] == GROUP_COMING && i < chunk.things.size() && !ready(chunk.things[i], far)) { mUnready[group - 1] = true; }
+                continue;
+            }
             var places = chunk.places;
             var things = chunk.things.size();
             if (far < IN_THE_WAY) {
                 var radius = (places[i] >> 22) / PLACE_UNIT;
                 // The camera is inside it, or brushes past it.
-                if (radius < IN_THE_WAY && far < (i < things ? radius : radius * 0.6) + CLOSEST) { continue; }
+                if (radius < (i < things ? POST_RADIUS : IN_THE_WAY) && far < (i < things ? radius : radius * 0.6) + CLOSEST) { continue; }
             }
             if (i < things) {
                 var own = chunk.things[i];
@@ -414,6 +478,20 @@ class Town {
             }
         }
         mList = out;
+    }
+
+    // Whether all of a thing's faces have a picture. Asks for those that haven't.
+    private function ready(faces as Array<Face>, far as Float) as Boolean {
+        var all = true;
+        for (var i = 0; i < faces.size(); i++) {
+            faces[i].seen = mFrame;
+            if (faces[i].small.size() == 0) {
+                want(faces[i], false, far);
+                mDull.add(faces[i]);
+                all = false;
+            }
+        }
+        return all;
     }
 
     private function show(out as Array<Array<Float> or Array<Picture> or Number>, kind as Number, numbers as Array<Float>, pieces as Array<Picture>) as Void {

@@ -303,7 +303,7 @@ class GameView extends WatchUi.View {
         if (now - mFrom < LOG_MS) { return; }
         var p = play;
         var w = p == null ? null : p.walk;
-        System.println("#F fps=" + mFrames * 1000 / (now - mFrom) + (w == null ? "" : " at=" + w.hero.x.format("%.1f") + "," + w.hero.y.format("%.1f") + "," + w.hero.z.format("%.1f") + " hour=" + w.world.shop.hour)
+        System.println("#F fps=" + mFrames * 1000 / (now - mFrom) + (w == null ? "" : " at=" + w.hero.x.format("%.1f") + "," + w.hero.y.format("%.1f") + "," + w.hero.z.format("%.1f") + " hour=" + w.world.shop.hour + " seen=" + w.world.town.seen())
             + " stage=" + story.stage + " free=" + System.getSystemStats().freeMemory);
         mFrames = 0;
         mFrom = now;

@@ -16,24 +16,7 @@ function fellPaints() as Array<ResourceId> {
     Rez.Drawables.Fell080, Rez.Drawables.Fell081, Rez.Drawables.Fell082, Rez.Drawables.Fell083, Rez.Drawables.Fell084, Rez.Drawables.Fell085, Rez.Drawables.Fell086, Rez.Drawables.Fell087,
     Rez.Drawables.Fell088, Rez.Drawables.Fell089, Rez.Drawables.Fell090, Rez.Drawables.Fell091, Rez.Drawables.Fell092, Rez.Drawables.Fell093, Rez.Drawables.Fell094, Rez.Drawables.Fell095,
     Rez.Drawables.Fell096, Rez.Drawables.Fell097, Rez.Drawables.Fell098, Rez.Drawables.Fell099, Rez.Drawables.Fell100, Rez.Drawables.Fell101, Rez.Drawables.Fell102, Rez.Drawables.Fell103,
-    Rez.Drawables.Fell104, Rez.Drawables.Fell105, Rez.Drawables.Fell106, Rez.Drawables.Fell107, Rez.Drawables.Fell108, Rez.Drawables.Fell109, Rez.Drawables.Fell110, Rez.Drawables.Fell111,
-    Rez.Drawables.Fell112, Rez.Drawables.Fell113, Rez.Drawables.Fell114, Rez.Drawables.Fell115, Rez.Drawables.Fell116, Rez.Drawables.Fell117, Rez.Drawables.Fell118, Rez.Drawables.Fell119,
-    Rez.Drawables.Fell120, Rez.Drawables.Fell121, Rez.Drawables.Fell122, Rez.Drawables.Fell123, Rez.Drawables.Fell124, Rez.Drawables.Fell125, Rez.Drawables.Fell126, Rez.Drawables.Fell127,
-    Rez.Drawables.Fell128, Rez.Drawables.Fell129, Rez.Drawables.Fell130, Rez.Drawables.Fell131, Rez.Drawables.Fell132, Rez.Drawables.Fell133, Rez.Drawables.Fell134, Rez.Drawables.Fell135,
-    Rez.Drawables.Fell136, Rez.Drawables.Fell137, Rez.Drawables.Fell138, Rez.Drawables.Fell139, Rez.Drawables.Fell140, Rez.Drawables.Fell141, Rez.Drawables.Fell142, Rez.Drawables.Fell143,
-    Rez.Drawables.Fell144, Rez.Drawables.Fell145, Rez.Drawables.Fell146, Rez.Drawables.Fell147, Rez.Drawables.Fell148, Rez.Drawables.Fell149, Rez.Drawables.Fell150, Rez.Drawables.Fell151,
-    Rez.Drawables.Fell152, Rez.Drawables.Fell153, Rez.Drawables.Fell154, Rez.Drawables.Fell155, Rez.Drawables.Fell156, Rez.Drawables.Fell157, Rez.Drawables.Fell158, Rez.Drawables.Fell159,
-    Rez.Drawables.Fell160, Rez.Drawables.Fell161, Rez.Drawables.Fell162, Rez.Drawables.Fell163, Rez.Drawables.Fell164, Rez.Drawables.Fell165, Rez.Drawables.Fell166, Rez.Drawables.Fell167,
-    Rez.Drawables.Fell168, Rez.Drawables.Fell169, Rez.Drawables.Fell170, Rez.Drawables.Fell171, Rez.Drawables.Fell172, Rez.Drawables.Fell173, Rez.Drawables.Fell174, Rez.Drawables.Fell175,
-    Rez.Drawables.Fell176, Rez.Drawables.Fell177, Rez.Drawables.Fell178, Rez.Drawables.Fell179, Rez.Drawables.Fell180, Rez.Drawables.Fell181, Rez.Drawables.Fell182, Rez.Drawables.Fell183,
-    Rez.Drawables.Fell184, Rez.Drawables.Fell185, Rez.Drawables.Fell186, Rez.Drawables.Fell187, Rez.Drawables.Fell188, Rez.Drawables.Fell189, Rez.Drawables.Fell190, Rez.Drawables.Fell191,
-    Rez.Drawables.Fell192, Rez.Drawables.Fell193, Rez.Drawables.Fell194, Rez.Drawables.Fell195, Rez.Drawables.Fell196, Rez.Drawables.Fell197, Rez.Drawables.Fell198, Rez.Drawables.Fell199,
-    Rez.Drawables.Fell200, Rez.Drawables.Fell201, Rez.Drawables.Fell202, Rez.Drawables.Fell203, Rez.Drawables.Fell204, Rez.Drawables.Fell205, Rez.Drawables.Fell206, Rez.Drawables.Fell207,
-    Rez.Drawables.Fell208, Rez.Drawables.Fell209, Rez.Drawables.Fell210, Rez.Drawables.Fell211, Rez.Drawables.Fell212, Rez.Drawables.Fell213, Rez.Drawables.Fell214, Rez.Drawables.Fell215,
-    Rez.Drawables.Fell216, Rez.Drawables.Fell217, Rez.Drawables.Fell218, Rez.Drawables.Fell219, Rez.Drawables.Fell220, Rez.Drawables.Fell221, Rez.Drawables.Fell222, Rez.Drawables.Fell223,
-    Rez.Drawables.Fell224, Rez.Drawables.Fell225, Rez.Drawables.Fell226, Rez.Drawables.Fell227, Rez.Drawables.Fell228, Rez.Drawables.Fell229, Rez.Drawables.Fell230, Rez.Drawables.Fell231,
-    Rez.Drawables.Fell232, Rez.Drawables.Fell233, Rez.Drawables.Fell234, Rez.Drawables.Fell235, Rez.Drawables.Fell236, Rez.Drawables.Fell237, Rez.Drawables.Fell238, Rez.Drawables.Fell239,
-    Rez.Drawables.Fell240, Rez.Drawables.Fell241, Rez.Drawables.Fell242
+    Rez.Drawables.Fell104, Rez.Drawables.Fell105
     ] as Array<ResourceId>;
 }
 

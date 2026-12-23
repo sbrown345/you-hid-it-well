@@ -3,6 +3,7 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
+const FLOORS_HELD = 2;
 const TEMP_SIDE = 200;
 // The part of a seam, at each end, over which its two triangles come to overlap in full.
 const SEAM_END = 0.04;
@@ -46,6 +47,10 @@ class Shop {
     private var mTurn as Boolean = false;
     // The next piece of the floor's map to lay again under a light that changes while everybody watches.
     private var mRelay as Number = 99999;
+
+    private var mFloorHeld as Array<Number> = [-1, -1] as Array<Number>;
+    private var mFloors as Array<WatchUi.BitmapResource?> = new Array<WatchUi.BitmapResource?>[FLOORS_HELD];
+    private var mFloorTurn as Number = 0;
 
     private var mFace as Face?;
     private var mLarge as Boolean = false;
@@ -139,26 +144,39 @@ class Shop {
         dc.drawBitmap2(0, 0, mSheet, mSlice);
     }
 
+    // The last pictures of floor stay held, because the next square is mostly in the same one.
+    private function floorPaint(which as Number) as WatchUi.BitmapResource {
+        for (var i = 0; i < FLOORS_HELD; i++) { if (mFloorHeld[i] == which) { return mFloors[i] as WatchUi.BitmapResource; } }
+        mFloorTurn = (mFloorTurn + 1) % FLOORS_HELD;
+        var out = WatchUi.loadResource(paints[which]) as WatchUi.BitmapResource;
+        mFloorHeld[mFloorTurn] = which;
+        mFloors[mFloorTurn] = out;
+        return out;
+    }
+
+    // A square of floor, on a dc clipped to it. x and y are where its picture's corner goes.
     function paint(dc as Graphics.Dc, x as Number, y as Number, which as Number) as Void {
         dc.setBlendMode(Graphics.BLEND_MODE_MULTIPLY);
-        dc.drawBitmap(x, y, WatchUi.loadResource(paints[which]) as WatchUi.BitmapResource);
+        dc.drawBitmap(x, y, floorPaint(which));
         dc.setBlendMode(Graphics.BLEND_MODE_DEFAULT);
     }
 
     // Paints something with holes in it, under the light laid on mLit. The holes stay clear because the watch multiplies
     // alpha too. Garmin's simulator fills them with the light (WATCH-PERF.md, blend modes).
-    private function paintCut(dc as Graphics.Dc, x as Number, y as Number, which as Number) as Void {
+    private function paintCut(dc as Graphics.Dc, x as Number, y as Number, picture as WatchUi.BitmapResource) as Void {
         clean(dc);
-        dc.drawBitmap(x, y, WatchUi.loadResource(paints[which]) as WatchUi.BitmapResource);
+        dc.drawBitmap(x, y, picture);
         dc.setBlendMode(Graphics.BLEND_MODE_MULTIPLY);
-        dc.drawBitmap(x, y, mLit);
+        dc.drawBitmap(0, 0, mLit);
         dc.setBlendMode(Graphics.BLEND_MODE_DEFAULT);
     }
 
-    // A square of floor with holes in it, on a dc clipped to that square.
-    function paintHoled(dc as Graphics.Dc, x as Number, y as Number, side as Number, which as Number, sheet as Array<Number>, left as Float, top as Float, scale as Float) as Void {
+    // A square of floor with holes in it, on a dc clipped to that square. It lies this far into its picture.
+    function paintHoled(dc as Graphics.Dc, x as Number, y as Number, side as Number, inX as Number, inY as Number, which as Number, sheet as Array<Number>, left as Float, top as Float, scale as Float) as Void {
         light(mLitDc, sheet[0], sheet[1], sheet[2], sheet[3], sheet[4], left, top, scale, scale);
-        paintCut(mTempDc, 0, 0, which);
+        mTempDc.setClip(0, 0, side, side);
+        paintCut(mTempDc, -inX, -inY, floorPaint(which));
+        mTempDc.clearClip();
         clean(dc);
         dc.drawBitmap(x, y, mTemp);
     }
@@ -169,7 +187,7 @@ class Shop {
         var l = mFarLight[piece];
         var scale = (FAR_WIDE / FAR_PIECES).toFloat() / (l[3] - 2);
         light(mLitDc, l[0], l[1], l[2], l[3], l[4], -scale, 0.0, scale, FAR_HIGH.toFloat() / l[4]);
-        paintCut(mTempDc, 0, 0, mFarFirst + piece);
+        paintCut(mTempDc, 0, 0, WatchUi.loadResource(paints[mFarFirst + piece]) as WatchUi.BitmapResource);
         light(dc, mSkyAt[0], mSkyAt[1], mSkyAt[2], 4, SKY_ROWS, 0.0, 0.0, FAR_WIDE / 4.0, (FAR_ABOVE + 2.0) / (SKY_ROWS - 1));
         dc.drawBitmap(x, 0, mTemp);
     }
@@ -203,9 +221,11 @@ class Shop {
             mTurn = !mTurn;
             if (mTurn && (mSky as Sky).rehang()) { continue; }
             if (mTurn && (floor.sharpen() || floor.relay())) { continue; }
-            var face = town.wanted;
+            var face = town.dull();
             if (face != null) {
-                begin(face, town.wantedLarge);
+                begin(face, false);
+            } else if (town.wanted != null) {
+                begin(town.wanted as Face, town.wantedLarge);
                 town.wanted = null;
             } else if (!floor.sharpen() && !floor.relay()) {
                 face = town.stale();
@@ -223,9 +243,14 @@ class Shop {
         var wide = face.columns * face.cell;
         var l = face.light;
         light(mLitDc, l[0], l[1], l[2], l[3], l[4], 0.0, 0.0, wide.toFloat() / l[3], face.high.toFloat() / l[4]);
-        paintCut(mTempDc, 0, 0, face.paint);
+        mTempDc.setClip(0, 0, wide, face.high);
+        paintCut(mTempDc, 0, 0, WatchUi.loadResource(paints[face.paint]) as WatchUi.BitmapResource);
+        mTempDc.clearClip();
         if (!large) {
+            // A texture repeats past its end, so what lies there has to be clear too.
+            mPlainDc.setClip(0, 0, face.smallWide + 2, face.smallHigh + 2);
             clean(mPlainDc);
+            mPlainDc.clearClip();
             mMatrix.setMatrix([face.smallWide.toFloat() / wide, 0.0, 0.0, 0.0, face.smallHigh.toFloat() / face.high, 0.0]);
             mPlainDc.drawBitmap2(0, 0, mTemp, mWhole);
         }

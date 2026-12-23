@@ -52,10 +52,15 @@ function checkRoom() as Void {
 const OUTSIDE = 15.0;
 
 // Chunks nearer than this many metres are wanted, and those beyond the second are let go of.
-const LOAD_REACH = 32.0;
-const KEEP_REACH = 38.0;
+const LOAD_REACH = 40.0;
+const KEEP_REACH = 46.0;
+const SCAN_CHUNKS = 3;
+// Once all that is wanted is held, nothing changes until the hero has gone this far.
+const SCAN_METRES = 1.5;
 // What is wanted at once after a jump to another place.
 const ARRIVE_REACH = 9.0;
+// What is wanted before the eyes open. The rest comes while one looks round.
+const OPEN_REACH = 26.0;
 const GROUNDS_HELD = 6;
 const SCAN_EVERY = 6;
 const PART_OPENED = 0.15;
@@ -94,6 +99,9 @@ class World {
     private var mGrounds as Array<Heights> = [] as Array<Heights>;
     private var mScan as Number = 0;
     private var mLoaded as Number = 0;
+    // Where the hero was when there was nothing left to load.
+    private var mDoneX as Float = NOT_SEEN;
+    private var mDoneY as Float = NOT_SEEN;
     private var mEye as Eye = new Eye();
 
     function initialize(which as String, wide as Number, tall as Number, hour as Number) {
@@ -151,8 +159,8 @@ class World {
         var j0 = ((half - y) / CHUNK_METRES).toNumber();
         var best = -1;
         var least = reach;
-        for (var j = j0 - 2; j <= j0 + 2; j++) {
-            for (var i = i0 - 2; i <= i0 + 2; i++) {
+        for (var j = j0 - SCAN_CHUNKS; j <= j0 + SCAN_CHUNKS; j++) {
+            for (var i = i0 - SCAN_CHUNKS; i <= i0 + SCAN_CHUNKS; i++) {
                 if (!exists(i, j) || mChunks[j * across + i] != null) { continue; }
                 var far = farFrom(i, j, x, y);
                 if (far < least) {
@@ -190,7 +198,12 @@ class World {
     // Goes on loading while the hero walks.
     function stream(x as Float, y as Float) as Void {
         mScan++;
-        if (mGrowing != null || mScan % SCAN_EVERY == 0) { step(x, y, LOAD_REACH); }
+        if (mGrowing != null || (mScan % SCAN_EVERY == 0 && (x - mDoneX).abs() + (y - mDoneY).abs() > SCAN_METRES)) {
+            if (!step(x, y, LOAD_REACH)) {
+                mDoneX = x;
+                mDoneY = y;
+            }
+        }
         if (mScan % SCAN_EVERY != 3) { return; }
         // The heights of the next chunk too, before anybody needs them.
         for (var side = -1; side <= 1; side += 2) {
@@ -203,11 +216,11 @@ class World {
         while (step(x, y, ARRIVE_REACH)) {}
     }
 
-    // The same for all that is wanted here, for about this long. False when it is done.
+    // The same for what is wanted to begin with, for about this long. False when it is done.
     function gather(x as Float, y as Float, ms as Number) as Boolean {
         var until = System.getTimer() + ms;
         do {
-            if (!step(x, y, LOAD_REACH)) { return false; }
+            if (!step(x, y, OPEN_REACH)) { return false; }
         } while (System.getTimer() < until);
         return true;
     }

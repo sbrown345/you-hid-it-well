@@ -1,278 +1,483 @@
 <resources>
 <drawables>
     <bitmap id="School000" filename="step-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School001" filename="step-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School002" filename="step-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School003" filename="step-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School004" filename="schoolroof-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School005" filename="schoolroof-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School006" filename="schoolroof-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School007" filename="schoolroof-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School008" filename="schoolroof-under.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School009" filename="belltower-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School010" filename="belltower-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School011" filename="belltower-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School012" filename="belltower-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School013" filename="belltower-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School014" filename="vault-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School015" filename="vault-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School016" filename="vault-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School017" filename="vault-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School018" filename="seagate-left-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School019" filename="seagate-left-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School020" filename="seagate-left-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School021" filename="seagate-left-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School022" filename="seagate-right-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School023" filename="seagate-right-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School024" filename="seagate-right-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School025" filename="seagate-right-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School026" filename="seagate-span-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School027" filename="seagate-span-back.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School028" filename="seagate-span-under0.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School029" filename="seagate-span-under1.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School030" filename="seagate-span-under2.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School031" filename="seagate-span-whole.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School032" filename="hut-front.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School033" filename="hut-east.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School034" filename="hut-west.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School035" filename="hut-top.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School036" filename="sprite-column.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School037" filename="sprite-dome.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School038" filename="sprite-bell.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School039" filename="sprite-well.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School040" filename="sprite-crystal.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School041" filename="sprite-fig.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School042" filename="sprite-boat.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School043" filename="sprite-jar.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School044" filename="map0000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School045" filename="floor0002.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School046" filename="floor0003.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School047" filename="floor0010.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School048" filename="floor0011.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School049" filename="floor0012.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School050" filename="floor0013.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School051" filename="floor0020.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School052" filename="floor0021.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School053" filename="floor0022.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School054" filename="floor0023.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School055" filename="floor0030.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School056" filename="floor0031.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School057" filename="floor0032.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School058" filename="floor0033.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School059" filename="stone0035.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School060" filename="stone0043.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School061" filename="stone0044.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School062" filename="stone0045.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School063" filename="stone0046.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School064" filename="stone0047.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School065" filename="stone0052.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School066" filename="stone0053.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School067" filename="stone0054.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School068" filename="stone0055.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School069" filename="stone0056.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School070" filename="stone0057.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School071" filename="stone0062.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School072" filename="stone0063.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School073" filename="stone0064.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School074" filename="stone0065.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School075" filename="stone0066.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School076" filename="stone0067.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School077" filename="stone0071.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School078" filename="stone0074.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School079" filename="stone0075.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School080" filename="stone0076.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School081" filename="stone0077.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School082" filename="map1000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School083" filename="floor1000.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School084" filename="floor1001.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School085" filename="floor1010.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School086" filename="floor1011.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School087" filename="floor1012.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School088" filename="floor1020.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School089" filename="floor1021.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School090" filename="floor1022.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School091" filename="floor1023.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School092" filename="floor1030.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School093" filename="floor1031.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School094" filename="floor1032.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School095" filename="floor1033.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School096" filename="stone1010.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School097" filename="stone1022.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School098" filename="stone1023.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School099" filename="stone1032.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School100" filename="stone1033.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School101" filename="stone1034.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School102" filename="stone1040.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School103" filename="stone1041.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School104" filename="stone1042.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School105" filename="stone1043.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School106" filename="stone1050.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School107" filename="stone1051.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School108" filename="stone1052.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School109" filename="stone1053.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School110" filename="stone1054.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School111" filename="stone1060.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School112" filename="stone1061.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School113" filename="stone1062.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School114" filename="stone1063.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School115" filename="stone1064.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School116" filename="stone1065.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School117" filename="stone1070.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School118" filename="stone1071.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School119" filename="stone1072.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School120" filename="stone1073.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School121" filename="stone1074.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School122" filename="stone1075.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School123" filename="stone1076.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School124" filename="map0100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School125" filename="floor0100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School126" filename="floor0101.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School127" filename="floor0102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School128" filename="floor0103.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School129" filename="floor0110.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School130" filename="floor0111.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School131" filename="floor0112.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School132" filename="floor0113.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School133" filename="floor0121.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School134" filename="floor0122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School135" filename="floor0123.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School136" filename="floor0132.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School137" filename="floor0133.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School138" filename="stone0101.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School139" filename="stone0102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School140" filename="stone0103.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School141" filename="stone0104.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School142" filename="stone0105.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School143" filename="stone0106.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School144" filename="stone0107.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School145" filename="stone0112.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School146" filename="stone0113.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School147" filename="stone0114.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School148" filename="stone0115.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School149" filename="stone0116.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School150" filename="stone0117.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School151" filename="stone0122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School152" filename="stone0123.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School153" filename="stone0124.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School154" filename="stone0125.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School155" filename="stone0126.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School156" filename="stone0127.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School157" filename="stone0133.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School158" filename="stone0134.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School159" filename="stone0135.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School160" filename="stone0136.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School161" filename="stone0137.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School162" filename="stone0145.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School163" filename="stone0146.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School164" filename="stone0147.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School165" filename="stone0155.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School166" filename="stone0156.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School167" filename="stone0157.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School168" filename="stone0165.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School169" filename="stone0166.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School170" filename="stone0167.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School171" filename="stone0177.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School172" filename="map1100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School173" filename="floor1100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School174" filename="floor1101.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School175" filename="floor1102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School176" filename="floor1103.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School177" filename="floor1110.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School178" filename="floor1111.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School179" filename="floor1112.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School180" filename="floor1113.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School181" filename="floor1120.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School182" filename="floor1121.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School183" filename="floor1122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School184" filename="floor1130.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School185" filename="floor1131.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School186" filename="stone1100.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School187" filename="stone1101.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School188" filename="stone1102.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School189" filename="stone1103.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School190" filename="stone1104.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School191" filename="stone1105.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School192" filename="stone1106.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School193" filename="stone1110.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School194" filename="stone1111.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School195" filename="stone1112.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School196" filename="stone1113.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School197" filename="stone1114.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School198" filename="stone1115.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School199" filename="stone1116.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School200" filename="stone1120.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School201" filename="stone1121.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School202" filename="stone1122.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School203" filename="stone1123.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School204" filename="stone1124.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School205" filename="stone1125.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School206" filename="stone1126.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School207" filename="stone1130.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School208" filename="stone1131.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School209" filename="stone1132.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School210" filename="stone1133.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School211" filename="stone1134.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School212" filename="stone1135.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School213" filename="stone1140.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School214" filename="stone1141.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School215" filename="stone1142.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School216" filename="stone1143.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School217" filename="stone1144.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School218" filename="stone1150.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School219" filename="stone1151.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School220" filename="stone1152.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School221" filename="stone1153.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School222" filename="stone1160.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School223" filename="stone1161.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School224" filename="stone1162.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School225" filename="stone1170.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School226" filename="far0.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School227" filename="far1.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School228" filename="far2.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School229" filename="far3.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School230" filename="far4.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School231" filename="far5.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School232" filename="far6.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="School233" filename="far7.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School001" filename="step-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School002" filename="step-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School003" filename="step-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School004" filename="step-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School005" filename="schoolroof-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School006" filename="schoolroof-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School007" filename="schoolroof-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School008" filename="schoolroof-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School009" filename="schoolroof-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School010" filename="schoolroof-under.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School011" filename="belltower-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School012" filename="belltower-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School013" filename="belltower-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School014" filename="belltower-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School015" filename="vault-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School016" filename="vault-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School017" filename="vault-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School018" filename="vault-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School019" filename="seagate-left-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School020" filename="seagate-left-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School021" filename="seagate-left-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School022" filename="seagate-left-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School023" filename="seagate-right-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School024" filename="seagate-right-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School025" filename="seagate-right-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School026" filename="seagate-right-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School027" filename="seagate-span-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School028" filename="seagate-span-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School029" filename="seagate-span-under0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School030" filename="seagate-span-under1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School031" filename="seagate-span-under2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School032" filename="seagate-span-whole.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School033" filename="hut-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School034" filename="hut-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School035" filename="hut-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School036" filename="hut-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School037" filename="hut-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School038" filename="nethouse-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School039" filename="nethouse-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School040" filename="nethouse-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School041" filename="nethouse-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School042" filename="nethouse-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School043" filename="cistern-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School044" filename="cistern-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School045" filename="cistern-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School046" filename="cistern-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School047" filename="cistern-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School048" filename="waterway-left-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School049" filename="waterway-left-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School050" filename="waterway-left-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School051" filename="waterway-left-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School052" filename="waterway-span-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School053" filename="waterway-span-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School054" filename="waterway-span-under0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School055" filename="waterway-span-under1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School056" filename="waterway-span-under2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School057" filename="waterway-span-whole.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School058" filename="cut-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School059" filename="cut-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School060" filename="cut-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School061" filename="cut-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School062" filename="cut-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School063" filename="limewall-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School064" filename="sprite-column.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School065" filename="sprite-greatdome.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School066" filename="sprite-dome.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School067" filename="sprite-bell.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School068" filename="sprite-well.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School069" filename="sprite-crystal.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School070" filename="sprite-fig.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School071" filename="sprite-olive.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School072" filename="sprite-palm.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School073" filename="sprite-heap.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School074" filename="sprite-crane.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School075" filename="sprite-stack.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School076" filename="sprite-stall.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School077" filename="sprite-nets.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School078" filename="sprite-boat.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School079" filename="sprite-farhut.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School080" filename="sprite-fartemple.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School081" filename="sprite-farcloister.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School082" filename="sprite-jar.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School083" filename="map0100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School084" filename="floor0122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School085" filename="map1100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School086" filename="floor1120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School087" filename="floor2122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School088" filename="map3100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School089" filename="floor3120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School090" filename="map4100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School091" filename="floor4102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School092" filename="floor4120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School093" filename="floor4122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School094" filename="stone4124.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School095" filename="stone4126.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School096" filename="stone4144.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School097" filename="stone4146.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School098" filename="stone4164.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School099" filename="stone4166.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School100" filename="map5100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School101" filename="floor5100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School102" filename="floor5102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School103" filename="floor5120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School104" filename="floor5122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School105" filename="stone5120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School106" filename="stone5122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School107" filename="stone5140.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School108" filename="stone5142.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School109" filename="stone5160.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School110" filename="stone5162.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School111" filename="map0200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School112" filename="floor0200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School113" filename="floor0202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School114" filename="floor0220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School115" filename="floor0222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School116" filename="stone0224.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School117" filename="stone0226.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School118" filename="stone0244.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School119" filename="stone0246.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School120" filename="stone0264.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School121" filename="stone0266.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School122" filename="map1200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School123" filename="floor1200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School124" filename="floor1202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School125" filename="floor1220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School126" filename="floor1222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School127" filename="stone1220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School128" filename="stone1240.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School129" filename="stone1260.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School130" filename="map2200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School131" filename="floor2200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School132" filename="floor2202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School133" filename="floor2220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School134" filename="floor2222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School135" filename="stone2206.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School136" filename="stone2224.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School137" filename="stone2242.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School138" filename="stone2244.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School139" filename="stone2246.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School140" filename="stone2262.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School141" filename="stone2264.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School142" filename="stone2266.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School143" filename="map3200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School144" filename="floor3200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School145" filename="floor3202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School146" filename="floor3220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School147" filename="floor3222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School148" filename="stone3200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School149" filename="stone3222.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School150" filename="stone3240.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School151" filename="stone3242.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School152" filename="stone3244.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School153" filename="stone3260.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School154" filename="stone3262.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School155" filename="stone3264.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School156" filename="map4200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School157" filename="floor4200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School158" filename="floor4202.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School159" filename="floor4220.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School160" filename="floor5200.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School161" filename="map0300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School162" filename="floor0300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School163" filename="floor0302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School164" filename="map1300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School165" filename="floor1300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School166" filename="floor1302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School167" filename="floor1320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School168" filename="floor1322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School169" filename="map2300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School170" filename="floor2300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School171" filename="floor2302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School172" filename="floor2320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School173" filename="floor2322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School174" filename="stone2302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School175" filename="stone2304.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School176" filename="stone2306.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School177" filename="stone2322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School178" filename="stone2324.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School179" filename="stone2326.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School180" filename="stone2344.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School181" filename="stone2346.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School182" filename="stone2364.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School183" filename="stone2366.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School184" filename="map3300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School185" filename="floor3300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School186" filename="floor3302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School187" filename="floor3320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School188" filename="floor3322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School189" filename="stone3300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School190" filename="stone3302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School191" filename="stone3304.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School192" filename="stone3320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School193" filename="stone3322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School194" filename="stone3324.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School195" filename="stone3340.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School196" filename="stone3342.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School197" filename="stone3360.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School198" filename="map4300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School199" filename="floor4300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School200" filename="floor4302.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School201" filename="floor4320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School202" filename="floor4322.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School203" filename="stone4344.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School204" filename="stone4346.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School205" filename="stone4362.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School206" filename="stone4364.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School207" filename="stone4366.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School208" filename="map5300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School209" filename="floor5300.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School210" filename="floor5320.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School211" filename="stone5360.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School212" filename="map1400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School213" filename="floor1400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School214" filename="floor1402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School215" filename="floor1420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School216" filename="floor1422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School217" filename="map2400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School218" filename="floor2400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School219" filename="floor2402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School220" filename="floor2420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School221" filename="floor2422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School222" filename="stone2404.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School223" filename="stone2406.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School224" filename="stone2422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School225" filename="stone2424.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School226" filename="stone2426.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School227" filename="stone2442.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School228" filename="stone2444.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School229" filename="stone2446.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School230" filename="stone2462.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School231" filename="stone2464.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School232" filename="stone2466.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School233" filename="map3400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School234" filename="floor3400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School235" filename="floor3402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School236" filename="floor3420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School237" filename="floor3422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School238" filename="stone3400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School239" filename="stone3420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School240" filename="stone3440.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School241" filename="map4400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School242" filename="floor4400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School243" filename="floor4402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School244" filename="floor4420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School245" filename="stone4404.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School246" filename="stone4406.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School247" filename="map5400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School248" filename="floor5400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School249" filename="map1500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School250" filename="floor1502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School251" filename="map2500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School252" filename="floor2500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School253" filename="floor2502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School254" filename="map3500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School255" filename="floor3500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School256" filename="floor3502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School257" filename="far0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School258" filename="far1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School259" filename="far2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School260" filename="far3.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School261" filename="far4.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School262" filename="far5.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School263" filename="far6.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="School264" filename="far7.png" automaticPalette="true" dithering="none"/>
     <bitmap id="SchoolLight0x0" filename="light0x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight0x1" filename="light0x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight0x2" filename="light0x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight0x3" filename="light0x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight0x4" filename="light0x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight0x5" filename="light0x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x6" filename="light0x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x7" filename="light0x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x8" filename="light0x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x9" filename="light0x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x10" filename="light0x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x11" filename="light0x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x12" filename="light0x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x13" filename="light0x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x14" filename="light0x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x15" filename="light0x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x16" filename="light0x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x17" filename="light0x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x18" filename="light0x18.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x19" filename="light0x19.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x20" filename="light0x20.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x21" filename="light0x21.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x22" filename="light0x22.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x23" filename="light0x23.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x24" filename="light0x24.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x25" filename="light0x25.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x26" filename="light0x26.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x27" filename="light0x27.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x28" filename="light0x28.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x29" filename="light0x29.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x30" filename="light0x30.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x31" filename="light0x31.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight1x0" filename="light1x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight1x1" filename="light1x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight1x2" filename="light1x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight1x3" filename="light1x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight1x4" filename="light1x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight1x5" filename="light1x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x6" filename="light1x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x7" filename="light1x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x8" filename="light1x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x9" filename="light1x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x10" filename="light1x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x11" filename="light1x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x12" filename="light1x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x13" filename="light1x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x14" filename="light1x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x15" filename="light1x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x16" filename="light1x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x17" filename="light1x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x18" filename="light1x18.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x19" filename="light1x19.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x20" filename="light1x20.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x21" filename="light1x21.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x22" filename="light1x22.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x23" filename="light1x23.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x24" filename="light1x24.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x25" filename="light1x25.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x26" filename="light1x26.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x27" filename="light1x27.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x28" filename="light1x28.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x29" filename="light1x29.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x30" filename="light1x30.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x31" filename="light1x31.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight2x0" filename="light2x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight2x1" filename="light2x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight2x2" filename="light2x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight2x3" filename="light2x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight2x4" filename="light2x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight2x5" filename="light2x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x6" filename="light2x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x7" filename="light2x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x8" filename="light2x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x9" filename="light2x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x10" filename="light2x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x11" filename="light2x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x12" filename="light2x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x13" filename="light2x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x14" filename="light2x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x15" filename="light2x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x16" filename="light2x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x17" filename="light2x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x18" filename="light2x18.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x19" filename="light2x19.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x20" filename="light2x20.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x21" filename="light2x21.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x22" filename="light2x22.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x23" filename="light2x23.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x24" filename="light2x24.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x25" filename="light2x25.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x26" filename="light2x26.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x27" filename="light2x27.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x28" filename="light2x28.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x29" filename="light2x29.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x30" filename="light2x30.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x31" filename="light2x31.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight3x0" filename="light3x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight3x1" filename="light3x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight3x2" filename="light3x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight3x3" filename="light3x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight3x4" filename="light3x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight3x5" filename="light3x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x6" filename="light3x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x7" filename="light3x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x8" filename="light3x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x9" filename="light3x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x10" filename="light3x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x11" filename="light3x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x12" filename="light3x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x13" filename="light3x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x14" filename="light3x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x15" filename="light3x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x16" filename="light3x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x17" filename="light3x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x18" filename="light3x18.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x19" filename="light3x19.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x20" filename="light3x20.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x21" filename="light3x21.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x22" filename="light3x22.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x23" filename="light3x23.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x24" filename="light3x24.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x25" filename="light3x25.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x26" filename="light3x26.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x27" filename="light3x27.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x28" filename="light3x28.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x29" filename="light3x29.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x30" filename="light3x30.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x31" filename="light3x31.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight4x0" filename="light4x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight4x1" filename="light4x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight4x2" filename="light4x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight4x3" filename="light4x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight4x4" filename="light4x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
     <bitmap id="SchoolLight4x5" filename="light4x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x6" filename="light4x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x7" filename="light4x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x8" filename="light4x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x9" filename="light4x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x10" filename="light4x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x11" filename="light4x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x12" filename="light4x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x13" filename="light4x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x14" filename="light4x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x15" filename="light4x15.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x16" filename="light4x16.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x17" filename="light4x17.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x18" filename="light4x18.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x19" filename="light4x19.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x20" filename="light4x20.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x21" filename="light4x21.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x22" filename="light4x22.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x23" filename="light4x23.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x24" filename="light4x24.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x25" filename="light4x25.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x26" filename="light4x26.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x27" filename="light4x27.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x28" filename="light4x28.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x29" filename="light4x29.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x30" filename="light4x30.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x31" filename="light4x31.png" automaticPalette="false" dithering="none" packingFormat="png"/>
 </drawables>
     <jsonData id="School" filename="world.json"/>
     <jsonData id="SchoolChunks" filename="chunks.json"/>
-    <jsonData id="SchoolChunk0x0" filename="chunk0x0.json"/>
-    <jsonData id="SchoolGround0x0" filename="ground0x0.json"/>
-    <jsonData id="SchoolChunk1x0" filename="chunk1x0.json"/>
-    <jsonData id="SchoolGround1x0" filename="ground1x0.json"/>
     <jsonData id="SchoolChunk0x1" filename="chunk0x1.json"/>
     <jsonData id="SchoolGround0x1" filename="ground0x1.json"/>
     <jsonData id="SchoolChunk1x1" filename="chunk1x1.json"/>
     <jsonData id="SchoolGround1x1" filename="ground1x1.json"/>
+    <jsonData id="SchoolChunk2x1" filename="chunk2x1.json"/>
+    <jsonData id="SchoolGround2x1" filename="ground2x1.json"/>
+    <jsonData id="SchoolChunk3x1" filename="chunk3x1.json"/>
+    <jsonData id="SchoolGround3x1" filename="ground3x1.json"/>
+    <jsonData id="SchoolChunk4x1" filename="chunk4x1.json"/>
+    <jsonData id="SchoolGround4x1" filename="ground4x1.json"/>
+    <jsonData id="SchoolChunk5x1" filename="chunk5x1.json"/>
+    <jsonData id="SchoolGround5x1" filename="ground5x1.json"/>
+    <jsonData id="SchoolChunk0x2" filename="chunk0x2.json"/>
+    <jsonData id="SchoolGround0x2" filename="ground0x2.json"/>
+    <jsonData id="SchoolChunk1x2" filename="chunk1x2.json"/>
+    <jsonData id="SchoolGround1x2" filename="ground1x2.json"/>
+    <jsonData id="SchoolChunk2x2" filename="chunk2x2.json"/>
+    <jsonData id="SchoolGround2x2" filename="ground2x2.json"/>
+    <jsonData id="SchoolChunk3x2" filename="chunk3x2.json"/>
+    <jsonData id="SchoolGround3x2" filename="ground3x2.json"/>
+    <jsonData id="SchoolChunk4x2" filename="chunk4x2.json"/>
+    <jsonData id="SchoolGround4x2" filename="ground4x2.json"/>
+    <jsonData id="SchoolChunk5x2" filename="chunk5x2.json"/>
+    <jsonData id="SchoolGround5x2" filename="ground5x2.json"/>
+    <jsonData id="SchoolChunk0x3" filename="chunk0x3.json"/>
+    <jsonData id="SchoolGround0x3" filename="ground0x3.json"/>
+    <jsonData id="SchoolChunk1x3" filename="chunk1x3.json"/>
+    <jsonData id="SchoolGround1x3" filename="ground1x3.json"/>
+    <jsonData id="SchoolChunk2x3" filename="chunk2x3.json"/>
+    <jsonData id="SchoolGround2x3" filename="ground2x3.json"/>
+    <jsonData id="SchoolChunk3x3" filename="chunk3x3.json"/>
+    <jsonData id="SchoolGround3x3" filename="ground3x3.json"/>
+    <jsonData id="SchoolChunk4x3" filename="chunk4x3.json"/>
+    <jsonData id="SchoolGround4x3" filename="ground4x3.json"/>
+    <jsonData id="SchoolChunk5x3" filename="chunk5x3.json"/>
+    <jsonData id="SchoolGround5x3" filename="ground5x3.json"/>
+    <jsonData id="SchoolChunk1x4" filename="chunk1x4.json"/>
+    <jsonData id="SchoolGround1x4" filename="ground1x4.json"/>
+    <jsonData id="SchoolChunk2x4" filename="chunk2x4.json"/>
+    <jsonData id="SchoolGround2x4" filename="ground2x4.json"/>
+    <jsonData id="SchoolChunk3x4" filename="chunk3x4.json"/>
+    <jsonData id="SchoolGround3x4" filename="ground3x4.json"/>
+    <jsonData id="SchoolChunk4x4" filename="chunk4x4.json"/>
+    <jsonData id="SchoolGround4x4" filename="ground4x4.json"/>
+    <jsonData id="SchoolChunk5x4" filename="chunk5x4.json"/>
+    <jsonData id="SchoolGround5x4" filename="ground5x4.json"/>
+    <jsonData id="SchoolChunk1x5" filename="chunk1x5.json"/>
+    <jsonData id="SchoolGround1x5" filename="ground1x5.json"/>
+    <jsonData id="SchoolChunk2x5" filename="chunk2x5.json"/>
+    <jsonData id="SchoolGround2x5" filename="ground2x5.json"/>
+    <jsonData id="SchoolChunk3x5" filename="chunk3x5.json"/>
+    <jsonData id="SchoolGround3x5" filename="ground3x5.json"/>
 </resources>

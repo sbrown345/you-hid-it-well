@@ -25,9 +25,6 @@ const CALL_MS = 5200;
 const FIRE_HOT = 0.75;
 const BOUNCE = 7.4;
 const BOUNCE_MS = 1100;
-const CAT_SPEED = 3.2;
-const CAT_TROT = 2;
-const CAT_SKY = 4;
 const CAT_BESIDE = 1.15;
 // In the Place Between: how many wrong places to look in before the cat goes to sit by a right one.
 const MISSES = 3;
@@ -69,9 +66,7 @@ class Play {
     private var mCast as Cast;
     private var mPeople as Array<Person> = [] as Array<Person>;
     private var mPlaces as Array<Array>;
-    private var mCat as Figure?;
-    private var mCatTo as Array<Float> = [0.0, 0.0] as Array<Float>;
-    private var mCatPose as Number = 0;
+    private var mGuide as Guide?;
     private var mAnimals as Array<Figure> = [] as Array<Figure>;
     private var mEchoes as Array<Spinner?> = [] as Array<Spinner?>;
     private var mWidth as Number;
@@ -151,15 +146,18 @@ class Play {
         hero.facing = from[2];
         var actors = world.town.actors;
         actors.add(hero);
+        var cat = null as Figure?;
         var people = mLife["people"] as Array<Dictionary>;
         for (var i = 0; i < people.size(); i++) {
             var one = people[i];
             var person = new Person(i, new Figure(mCast, one["model"] as String, 0, 0, 0), one["at"] as Array<Array<Numeric>?>, one["name"] as String);
             mPeople.add(person);
             person.figure.breathes = true;
-            if ("cat".equals(one["model"] as String)) { mCat = person.figure; }
+            if ("cat".equals(one["model"] as String)) { cat = person.figure; }
         }
-        if (mCat == null) { mCat = new Figure(mCast, "cat", start[0], start[1], 0); }
+        if (cat == null) { cat = new Figure(mCast, "cat", start[0], start[1], 0); }
+        cat.shadow = 0.2;
+        mGuide = new Guide(cat, world, mLife["ways"] as Dictionary?);
         var animals = mLife["animals"] as Array<Array>;
         for (var i = 0; i < animals.size(); i++) {
             var a = animals[i];
@@ -187,7 +185,6 @@ class Play {
             }
         }
         walk = new Walk(world, hero, mFx);
-        (mCat as Figure).shadow = 0.2;
         gather();
         if (world.shop.hour == LAST_HOUR && mId.equals("between") == false) { begin(); }
     }
@@ -241,19 +238,11 @@ class Play {
             var one = mEchoes[i];
             if (one != null) { actors.add(one); }
         }
-        if (mIndex != BETWEEN) { actors.add(mCat as Figure); }
+        var guide = mGuide as Guide;
+        if (mIndex != BETWEEN) { actors.add(guide.cat); }
         world.town.actors = actors;
         hint();
-        var cat = mCat as Figure;
-        if (mIndex != BETWEEN) { seat(cat, mCatTo[0], mCatTo[1]); }
-    }
-
-    private function seat(cat as Figure, x as Float, y as Float) as Void {
-        cat.x = x;
-        cat.y = y;
-        cat.z = world.ground(x, y);
-        if (cat.z >= OUTSIDE) { cat.z = 0.0; }
-        cat.under = cat.z;
+        if (mIndex != BETWEEN) { guide.seat((walk as Walk).hero); }
     }
 
     // Where a spot is just now, and who or what it is. Null if nobody is there.
@@ -292,11 +281,11 @@ class Play {
     private function hint() as Void {
         mAim = null;
         var start = mLife["start"] as Array<Numeric>;
-        mCatTo = [start[0].toFloat() + 1.4, start[1].toFloat() + 2.6] as Array<Float>;
-        mCatPose = CAT_SKY;
+        var guide = mGuide as Guide;
         if (mIndex == BETWEEN) {
-            mCatTo = [0.0, -2.4] as Array<Float>;
-            mCatPose = 0;
+            guide.send(0.0, -2.4);
+        } else {
+            guide.idle(start[0].toFloat() + 1.4, start[1].toFloat() + 2.6);
         }
         var way = mLife["way"] as Array<Array>;
         for (var i = 0; i < way.size(); i++) {
@@ -311,7 +300,7 @@ class Play {
                 }
                 return;
             }
-            if ((way[i][1] as Number) & 1 << world.shop.hour == 0) { return; }
+            if (((way[i][1] as Number) & (1 << world.shop.hour)) == 0) { return; }
             beside(way[i][0] as Number);
             return;
         }
@@ -320,12 +309,10 @@ class Play {
     private function beside(spot as Number) as Void {
         var at = spotAt(spot);
         if (at == null) { return; }
-        // On the side towards the middle of the world, where one comes from.
-        var far = Math.sqrt(at[0] * at[0] + at[1] * at[1]) + 0.01;
-        var way = Math.atan2(-at[0], -at[1]) + 0.7;
-        var step = far < 2.5 ? 2.6 : CAT_BESIDE;
-        mCatTo = [(at[0] + Math.sin(way) * step).toFloat(), (at[1] + Math.cos(way) * step).toFloat()] as Array<Float>;
-        mCatPose = 0;
+        var guide = mGuide as Guide;
+        var way = guide.towards(at[0], at[1]) + 0.7;
+        var step = Math.sqrt(at[0] * at[0] + at[1] * at[1]) < 2.5 ? 2.6 : CAT_BESIDE;
+        guide.send((at[0] + Math.sin(way) * step).toFloat(), (at[1] + Math.cos(way) * step).toFloat());
     }
 
     private function goal() as String {
@@ -507,10 +494,10 @@ class Play {
 
     private function askCat() as Void {
         mSound.play(SOUND_CAT);
-        var cat = mCat as Figure;
+        var cat = (mGuide as Guide).cat;
         var w = walk as Walk;
         w.hero.lookAt(cat.x, cat.y);
-        mSteps = [[:say, [["cat", "Mrow."], ["", mCatPose == CAT_SKY ? "The cat is looking at the sky, as if it's the wrong time." : "The cat has sat down here on purpose, and looks at you until you notice."]]]] as Array<Array>;
+        mSteps = [[:say, [["cat", "Mrow."], ["", (mGuide as Guide).wonders() ? "The cat is looking at the sky, as if it's the wrong time." : "The cat has sat down here on purpose, and looks at you until you notice."]]]] as Array<Array>;
         start();
     }
 
@@ -625,7 +612,7 @@ class Play {
         world.floor.advance(ms);
         w.advance(ms);
         people(ms, w.hero);
-        cat(ms);
+        (mGuide as Guide).advance(ms, w.hero);
         for (var i = 0; i < mEchoes.size(); i++) {
             var one = mEchoes[i];
             if (one == null) { continue; }
@@ -663,7 +650,7 @@ class Play {
         var talking = mPanel instanceof Talk ? (mPanel as Talk).speaker() : "";
         for (var i = 0; i < mPeople.size(); i++) {
             var person = mPeople[i];
-            if (!person.here || person.figure == mCat) { continue; }
+            if (!person.here || person.figure == (mGuide as Guide).cat) { continue; }
             var f = person.figure;
             f.advance(ms);
             f.pose = f.model.name.equals(talking) ? (f.clock / 450 % 3 == 0 ? 1 : 2) : f.clock / 1300 % 4 == 0 ? 1 : 0;
@@ -677,31 +664,6 @@ class Play {
                 a.pose = 2;
             }
         }
-    }
-
-    // The cat trots to where it is going, over whatever is in the way.
-    private function cat(ms as Number) as Void {
-        var cat = mCat as Figure;
-        var hero = (walk as Walk).hero;
-        cat.advance(ms);
-        var dx = mCatTo[0] - cat.x;
-        var dy = mCatTo[1] - cat.y;
-        var far = Math.sqrt(dx * dx + dy * dy);
-        if (far < 0.12) {
-            cat.pose = mCatPose == CAT_SKY && cat.clock / 2600 % 3 != 0 ? CAT_SKY : cat.clock / 700 % 5 == 0 ? 1 : 0;
-            if (cat.near(hero.x, hero.y) < 4) { cat.lookAt(hero.x, hero.y); }
-            return;
-        }
-        var step = CAT_SPEED * ms / 1000;
-        if (step > far) { step = far; }
-        cat.facing = Math.atan2(dx, dy).toFloat();
-        cat.pose = CAT_TROT + cat.clock / 130 % 2;
-        cat.x = (cat.x + dx / far * step).toFloat();
-        cat.y = (cat.y + dy / far * step).toFloat();
-        var floor = world.ground(cat.x, cat.y);
-        if (floor >= OUTSIDE) { floor = 0.0; }
-        cat.z += ((floor - cat.z) * (ms < 90 ? ms / 90.0 : 1.0)).toFloat();
-        cat.under = floor;
     }
 
     private function remember(which as Number, one as Spinner) as Void {
@@ -765,7 +727,7 @@ class Play {
                 mNearLabel = i < mPeople.size() ? mPeople[i].name : mPlaces[i - mPeople.size()][0] as String;
             }
         }
-        var cat = mCat as Figure;
+        var cat = (mGuide as Guide).cat;
         if (mNear < 0 && mIndex != BETWEEN && cat.near(x, y) < 1.2) {
             mNear = spots;
             mNearLabel = "The cat";
@@ -821,6 +783,7 @@ class Play {
             if (inReach(w) && mLeaving == 0) { button(dc, mWidth - 66); }
             if (mLeaving == 0) { mGoal.draw(dc, inReach(w) ? mNearLabel : count == null ? goal() : mCall); }
         }
+        if (mIndex != BETWEEN && count == null && panel == null && dawn == null && mShut == 0) { (mGuide as Guide).mark(dc, w.eye, mWidth); }
         if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
         if (mLeaving > 0 && mShut == 0) { mGoal.draw(dc, "SAVED. AGAIN TO LEAVE"); }
     }

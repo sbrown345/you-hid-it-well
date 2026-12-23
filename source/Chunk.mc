@@ -19,6 +19,8 @@ class Chunk {
     var things as Array<Array<Face>> = [] as Array<Array<Face>>;
     // The thing whose distance says which of this one's faces are left out. The parts of an arch change to its simple picture together.
     var heads as Array<Number> = [] as Array<Number>;
+    // By place, as in places: the group it shows with while that is near, or if negative while it is far, or 0.
+    var groups as Array<Number> = [] as Array<Number>;
     // Which shape, where it stands, how wide and how tall, and how far its foot reaches forward from its middle.
     var standing as Array<Array<Float>> = [] as Array<Array<Float>>;
     private var mThings as Array<Array>;
@@ -52,6 +54,7 @@ class Chunk {
                 var wide = (shape.metresWide * at[3]).toFloat();
                 standing.add([at[0].toFloat(), at[1].toFloat(), at[2].toFloat(), wide, (shape.metresHigh * at[3]).toFloat(), shape.foot, at[4].toFloat()] as Array<Float>);
                 put(at[1], at[2], wide / 2);
+                groups.add(at[5] as Number);
             }
             mThings = [];
             mStanding = [];
@@ -69,6 +72,7 @@ class Chunk {
         }
         things.add(own);
         heads.add(thing[4] as Number);
+        groups.add(thing[5] as Number);
         return true;
     }
 

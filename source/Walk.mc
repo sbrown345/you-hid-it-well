@@ -5,6 +5,9 @@ import Toybox.Math;
 import Toybox.System;
 
 const RUN_SPEED = 3.3;
+// Who runs straight on for a while gets into a stride.
+const STRIDE_SPEED = 5.0;
+const STRIDE_MS = 2200;
 const FLY_SPEED = 4.6;
 const BACK_SPEED = 1.6;
 // Radians a second, and how long a turn takes to get to that.
@@ -86,6 +89,7 @@ class Walk {
     private var mGoing as Boolean = false;
     private var mSteer as Float = 0.0;
     private var mSpeed as Float = 0.0;
+    private var mRunMs as Number = 0;
     private var mRise as Float = 0.0;
     private var mBack as Float = HERO_AWAY;
     private var mRoom as Float = HERO_AWAY;
@@ -119,7 +123,8 @@ class Walk {
         stop();
         eye.turn(hero.facing);
         look(1000);
-        world.town.list(eye, 0.0);
+        // A group takes three lists to change from its picture to itself.
+        for (var i = 0; i < 3; i++) { world.town.list(eye, 0.0); }
         world.floor.look(eye);
         world.floor.follow(eye);
         world.floor.plan(eye);
@@ -215,7 +220,8 @@ class Walk {
         mSteer = (mSteer + ((held ? 0.0 : mStickTurn) - mSteer) * (ms < STEER_MS ? ms / STEER_MS : 1.0)).toFloat();
         hero.facing = within(hero.facing + mSteer * STEER_RATE * t);
         idleMs = push != 0 || mStickTurn != 0 || up ? 0 : idleMs + ms;
-        mSpeed += (push * (push < 0 ? BACK_SPEED : up ? FLY_SPEED : RUN_SPEED) - mSpeed) * (ms < EASE_MS ? ms / EASE_MS : 1.0);
+        mRunMs = push > 0.9 && mSteer.abs() < 0.5 ? mRunMs + ms : 0;
+        mSpeed += (push * (push < 0 ? BACK_SPEED : mRunMs > STRIDE_MS ? STRIDE_SPEED : up ? FLY_SPEED : RUN_SPEED) - mSpeed) * (ms < EASE_MS ? ms / EASE_MS : 1.0);
         mSpeed = mSpeed.toFloat();
         mBounce -= mBounce > ms ? ms : mBounce;
         go(hero.facing, mSpeed * t);

@@ -23,6 +23,8 @@ from develop_paint import save_paint
 LIGHT_STEP, SPRITE_LIGHT_STEP, FLOOR_LIGHT_STEP, FAR_LIGHT_STEP = 5, 7, 6.25, 6
 # Light comes in pages of this size. The watch holds as many as its slots, and takes others in as it paints.
 LIGHT_COLUMNS, LIGHT_ROWS, PAGE = 2, 4, (192, 132)
+# Squares of floor to a picture, across and down: an app can have 2047 pictures, and few large ones decode sooner.
+SHEET_ACROSS = 2
 # Pixels of light beyond each side of a chunk's floor.
 FLOOR_RIM = 2
 FAR_PIECES = 8
@@ -37,6 +39,8 @@ SHADE = 0.12
 OUTSIDE = 15.0
 # The most things and sprites that a chunk can have: what source/Town.mc sorts by.
 CHUNK_THINGS = 63
+# Metres from a chunk's middle that Town.mc can write down.
+PLACE_HALF = 64
 
 rgb = lambda c: np.array([((c >> s) & 255) / 255 for s in (16, 8, 0)])
 word = lambda c: int("%02X%02X%02X" % tuple(int(round(min(max(float(v), 0), 1) * 255)) for v in c), 16)
@@ -181,13 +185,21 @@ def main():
         def shrunk(a, to):
             return np.asarray(Image.fromarray((a * 255).round().astype(np.uint8)).resize((to, to), Image.Resampling.BOX)) / 255
 
-        def cuts(side, colour, alpha, name, wanted=lambda a, b: True):
+        def cuts(side, colour, alpha, name, wanted=lambda a, b: True, across=SHEET_ACROSS):
+            """The picture that each square is in: one for so many squares across and down. -1 for an empty square."""
             n = colour.shape[0] // side
-            found = []
-            for b in range(n):
-                for a in range(n):
-                    cut = np.s_[b * side:(b + 1) * side, a * side:(a + 1) * side]
-                    found.append(paint(f"{name}{i:x}{j:x}{b:x}{a:x}", colour[cut], alpha[cut]) if alpha[cut].max() > 0.5 and wanted(a, b) else -1)
+            found = [-1] * (n * n)
+            for top in range(0, n, across):
+                for left in range(0, n, across):
+                    spots = [(a, b) for b in range(top, top + across) for a in range(left, left + across)]
+                    square = lambda a, b, wide: np.s_[b * side:(b + wide) * side, a * side:(a + wide) * side]
+                    full = [(a, b) for a, b in spots if alpha[square(a, b, 1)].max() > 0.5]
+                    if not full or not any(wanted(*at) for at in spots):
+                        continue
+                    whole = square(left, top, across)
+                    which = paint(f"{name}{i:x}{j:x}{top:x}{left:x}", colour[whole], alpha[whole])
+                    for a, b in full:
+                        found[b * n + a] = which
             return found
 
         coarse = round(T.CHUNK * T.FLOOR_COARSE)
@@ -200,7 +212,7 @@ def main():
         page, lx, ly, *_ = places[f"floor{i}x{j}"]
         chunk = chunks[i, j]
         chunk["light"] = [page, lx + FLOOR_RIM, ly + FLOOR_RIM]
-        overview[j * world.across + i] = [cuts(whole, shrunk(floor, whole), inner, "map")[0], *chunk["light"]]
+        overview[j * world.across + i] = [cuts(whole, shrunk(floor, whole), inner, "map", across=1)[0], *chunk["light"]]
         chunk["floor"] = cuts(round(T.FLOOR_PIECE * T.FLOOR_COARSE), shrunk(floor, coarse), shrunk(solid, coarse), "floor")
         chunk["tiles"] = cuts(tile, floor, solid, "stone", near)
         chunk["solid"] = [int(solid[b * tile:(b + 1) * tile, a * tile:(a + 1) * tile].min() > 0.97) for b in range(round(T.CHUNK / T.FLOOR_TILE)) for a in range(round(T.CHUNK / T.FLOOR_TILE))]
@@ -226,26 +238,30 @@ def main():
         chunk["things"].append([round(t["x"], 3), round(t["y"], 3), round(reach, 3), faces, f"{t['name'].split('/')[0]}/{t['head']}" if t["head"] else "", t["name"]])
     for chunk in (always, *chunks.values()):
         order = [t[5] for t in chunk["things"]]
-        chunk["things"] = [[*t[:4], order.index(t[4]) if t[4] else -1] for t in chunk["things"]]
+        chunk["things"] = [[*t[:4], order.index(t[4]) if t[4] else -1, world.group(t[5].split("@")[0], t[0], t[1])] for t in chunk["things"]]
     kinds = []
     for k, s in enumerate(world.sprites):
         name = f"sprite-{s.kind}"
         hours = sum(1 << h for h in s.hours)
-        kinds.append([index[name], round(s.wide * s.px), round(s.tall * s.px), s.wide, s.tall, *places[name], s.foot, s.until, *s.glow, hours])
+        kinds.append([index[name], round(s.wide * s.px), round(s.tall * s.px), s.wide, s.tall, *places[name], s.foot, s.until, *s.glow, hours, int(not s.at)])
         for at in s.at:
             x, y, scale, z = (*at, *(1, 0)[len(at) - 2:])
             chunk = always if s.kind in world.landmarks else chunks[world.chunk(x, y)]
-            chunk["standing"].append([k, round(x, 3), round(y, 3), scale, z])
+            chunk["standing"].append([k, round(x, 3), round(y, 3), scale, z, world.group(s.kind, x, y)])
+    order = [s.kind for s in world.sprites]
+    # What stands in for a group is always held, so that far places show before their chunks are there.
+    always["standing"] += [[order.index(g.stand_in), g.x, g.y, 1, 0, -n - 1] for n, g in enumerate(world.groups)]
     for at, chunk in [(None, always), *chunks.items()]:
         many = len(chunk["things"]) + len(chunk["standing"])
         assert many <= CHUNK_THINGS, f"{many} things in chunk {at}"
         x, y = (0, 0) if at is None else (world.corner(*at)[0] + T.CHUNK / 2, world.corner(*at)[1] - T.CHUNK / 2)
         reaches = [math.dist((x, y), t[:2]) + t[2] for t in chunk["things"]] + [math.dist((x, y), t[1:3]) + kinds[t[0]][3] * t[3] for t in chunk["standing"]]
         chunk["at"] = [x, y, round(max(reaches, default=0), 2)]
-        assert max(reaches, default=0) < 64, f"chunk {at} reaches too far"
+        spots = [t[:2] for t in chunk["things"]] + [t[1:3] for t in chunk["standing"]]
+        assert all(abs(a - x) < PLACE_HALF and abs(b - y) < PLACE_HALF for a, b in spots), f"chunk {at} reaches too far"
         (folder / f"chunk{'s' if at is None else f'{at[0]}x{at[1]}'}.json").write_text(json.dumps(chunk, separators=(",", ":")))
     book = dict(
-        sprites=kinds, holes=holes, overview=overview, half=world.half, away=world.away, far=first_far, farLight=[places[f"far{i}"] for i in range(FAR_PIECES)], sky=places["sky"], border=grounds,
+        sprites=kinds, groups=[[g.x, g.y, g.until] for g in world.groups], holes=holes, overview=overview, half=world.half, away=world.away, far=first_far, farLight=[places[f"far{i}"] for i in range(FAR_PIECES)], sky=places["sky"], border=grounds,
         tint=[word(np.array(h["hero"]) / 255) for h in world.hours], lamps=[h["lamps"] for h in world.hours], air=[h["air"][2] for h in world.hours])
     (folder / "world.json").write_text(json.dumps(book, separators=(",", ":")))
     write_resources(world, names, lands, pages, folder)
@@ -257,7 +273,7 @@ def walked(world, ground, x, y):
     """Whether the camera can stand near enough to a tile to see it finely."""
     a, b = (x + world.half) / STEP, (world.half - y) / STEP
     cells = ground[max(int(b - 5), 0):int(b + 5), max(int(a - 5), 0):int(a + 5)]
-    return cells.min() < 0.3 and any(math.dist((x, y), (gx, gy)) < r + 3.5 for gx, gy, r in world.grounds)
+    return cells.min() < 0.3 and any(math.dist((x, y), (gx, gy)) < r + 3.5 for gx, gy, r in world.fine or world.grounds)
 
 
 def packed(ground):
@@ -365,6 +381,7 @@ const PIECE_METRES = {T.FLOOR_PIECE};
 const PIECE_PIXELS = {round(T.FLOOR_PIECE * T.FLOOR_COARSE)};
 const PIECES_ACROSS = {round(T.CHUNK / T.FLOOR_PIECE)};
 const WHOLE_PIXELS = {round(T.CHUNK * T.FLOOR_WHOLE)};
+const SHEET_ACROSS = {SHEET_ACROSS};
 const PLAN_WIDE = {T.PLAN_WIDE};
 const NEAR_ROWS = {T.NEAR_ROWS};
 const FAR_ROWS = {T.FAR_ROWS};

@@ -24,7 +24,7 @@ const beside = standing(id);
 const f = (n: number) => n.toFixed(3);
 const stand = (at: [number, number, number]) => [
   `set view.play.walk.hero.x ${f(at[0])}`, `set view.play.walk.hero.y ${f(at[1])}`, `set view.play.walk.hero.facing ${f(Math.atan2(Math.sin(at[2]), Math.cos(at[2])))}`,
-  "call view.play.walk.settle", "wait 900ms",
+  "call view.play.walk.settle", "call view.play.walk.repaint 4000", "wait 900ms",
 ];
 const quiet = ["until view.play.walk.held == false 60s"];
 const shut = ["until view.play.mShut == 0 20s", "wait 500ms"];
