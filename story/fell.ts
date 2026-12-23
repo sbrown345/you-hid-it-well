@@ -207,6 +207,7 @@ export const fell: Life = {
     burner: { model: "crale", face: "crale", from: [2.4, -9.0, 330], calls: ["Stand back, good people. TEN.", "NINE.", "EIGHT.", "SEVEN.", "SIX.", "FIVE.", "FOUR.", "THREE.", "TWO.", "ONE."] },
     fires: [[-2.6, -3.2, 1.2], [4.2, -1.8, 1.2], [-5.4, 0.6, 1.1], [6.4, -5.4, 1.1], [-3.8, -9.6, 1.2], [5.2, 8.6, 1.1], [-6.0, 7.0, 1.0]],
   },
+  animals: [["sheep", -12.6, 3.4], ["sheep", -11.8, -0.4], ["sheep", -8.4, 0.2], ["sheep", -13.4, 1.4], ["sheep", -7.6, 3.2]],
   echoes: [
     { x: 13.2, y: -4.0, z: 0.6, say: "The first cry. Every time. You never get used to the first cry." },
     { x: -13.4, y: -11.4, z: 0.6, say: "Your mother's hands, showing you how, and not telling you why." },

@@ -1,0 +1,144 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+
+const INK = 0xFFF4DC;
+const INK_SHADE = 0x14101E;
+const ROWS = 4;
+const ROW_MS = 260;
+const RIM = 18;
+
+// A few rows of text that fit the round screen, written once into a picture and then uncovered row by row. What doesn't
+// fit waits for the next page.
+class Words {
+    private var mPicture as Picture;
+    private var mDc as Graphics.Dc;
+    private var mWidth as Number;
+    private var mTop as Number;
+    private var mRow as Number;
+    private var mFont as Graphics.FontDefinition;
+    private var mRest as Array<String> = [] as Array<String>;
+    private var mShown as Number = 0;
+    private var mMs as Number = 0;
+    private var mColour as Number = INK;
+
+    // `top` is where its first row starts on the screen.
+    function initialize(width as Number, top as Number, font as Graphics.FontDefinition) {
+        mWidth = width;
+        mTop = top;
+        mFont = font;
+        mRow = Graphics.getFontHeight(font) * 9 / 10;
+        mPicture = newPicture(width, mRow * ROWS + 8);
+        mDc = mPicture.getDc();
+        clean(mDc);
+    }
+
+    function write(text as String, colour as Number) as Void {
+        mColour = colour;
+        mRest = split(text);
+        turn();
+    }
+
+    private function split(text as String) as Array<String> {
+        var out = [] as Array<String>;
+        var left = text;
+        while (left.length() > 0) {
+            var at = left.find(" ");
+            if (at == null) {
+                out.add(left);
+                break;
+            }
+            out.add(left.substring(0, at) as String);
+            left = left.substring(at + 1, left.length()) as String;
+        }
+        return out;
+    }
+
+    // Shows the next page. False when there is none.
+    function turn() as Boolean {
+        if (mRest.size() == 0) { return false; }
+        clean(mDc);
+        mMs = 0;
+        mShown = 0;
+        var k = 0;
+        var middle = mWidth / 2;
+        while (mShown < ROWS && k < mRest.size()) {
+            var off = mTop + (mShown + 1) * mRow - middle;
+            var room = 2 * Math.sqrt(middle * middle - off * off) - 2 * RIM;
+            var row = mRest[k];
+            k++;
+            while (k < mRest.size() && mDc.getTextWidthInPixels(row + " " + mRest[k], mFont) < room) {
+                row += " " + mRest[k];
+                k++;
+            }
+            var y = mShown * mRow;
+            mDc.setColor(INK_SHADE, Graphics.COLOR_TRANSPARENT);
+            mDc.drawText(middle + 2, y + 2, mFont, row, Graphics.TEXT_JUSTIFY_CENTER);
+            mDc.setColor(mColour, Graphics.COLOR_TRANSPARENT);
+            mDc.drawText(middle, y, mFont, row, Graphics.TEXT_JUSTIFY_CENTER);
+            mShown++;
+        }
+        mRest = mRest.slice(k, null);
+        return true;
+    }
+
+    // True when all of the page is there.
+    function whole() as Boolean {
+        return mMs >= mShown * ROW_MS;
+    }
+
+    function hurry() as Void {
+        mMs = mShown * ROW_MS;
+    }
+
+    function bottom() as Number {
+        return mTop + mShown * mRow;
+    }
+
+    function draw(dc as Graphics.Dc, ms as Number) as Void {
+        mMs += ms;
+        if (whole()) {
+            dc.drawBitmap(0, mTop, mPicture);
+            return;
+        }
+        var row = mMs / ROW_MS;
+        if (row > 0) {
+            dc.setClip(0, mTop, mWidth, row * mRow);
+            dc.drawBitmap(0, mTop, mPicture);
+        }
+        dc.setClip(0, mTop + row * mRow, mWidth * (mMs % ROW_MS) / ROW_MS, mRow + 6);
+        dc.drawBitmap(0, mTop, mPicture);
+        dc.clearClip();
+    }
+}
+
+// One short line that stays the same for many frames.
+class Label {
+    private var mText as String = "";
+    private var mPicture as Picture;
+    private var mDc as Graphics.Dc;
+    private var mWidth as Number;
+    private var mFont as Graphics.FontDefinition;
+    private var mColour as Number;
+
+    function initialize(width as Number, font as Graphics.FontDefinition, colour as Number) {
+        mWidth = width;
+        mFont = font;
+        mColour = colour;
+        mPicture = newPicture(width, Graphics.getFontHeight(font) + 2);
+        mDc = mPicture.getDc();
+        clean(mDc);
+    }
+
+    function draw(dc as Graphics.Dc, x as Number, y as Number, text as String) as Void {
+        if (!mText.equals(text)) {
+            mText = text;
+            clean(mDc);
+            mDc.setColor(INK_SHADE, Graphics.COLOR_TRANSPARENT);
+            mDc.drawText(mWidth / 2 + 2, 2, mFont, text, Graphics.TEXT_JUSTIFY_CENTER);
+            mDc.setColor(mColour, Graphics.COLOR_TRANSPARENT);
+            mDc.drawText(mWidth / 2, 0, mFont, text, Graphics.TEXT_JUSTIFY_CENTER);
+        }
+        dc.drawBitmap(x - mWidth / 2, y - mPicture.getHeight() / 2, mPicture);
+    }
+}

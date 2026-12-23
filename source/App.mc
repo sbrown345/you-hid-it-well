@@ -1,0 +1,430 @@
+import Toybox.Application;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.System;
+import Toybox.Timer;
+import Toybox.WatchUi;
+
+(:debug)
+const DIAGNOSTICS = true;
+(:release)
+const DIAGNOSTICS = false;
+
+const LOG_MS = 2000;
+const MAX_STEP_MS = 70;
+const LOAD_MS = 60;
+// A message covers the game for less than this, and then nothing has to load again.
+const COVERED_MS = 1500;
+const RETRY_MS = 500;
+// Parts of the screen's width and height where one touch zone ends and the next begins.
+const SKY_PART = 0.17;
+const TURN_TOP = 0.42;
+const HERO_TOP = 0.52;
+const HERO_LOW = 0.82;
+const SIDE_PART = 0.33;
+const STICK_PART = 0.68;
+
+class HidApp extends Application.AppBase {
+    private var mView as GameView?;
+
+    function initialize() {
+        AppBase.initialize();
+    }
+
+    function onStop(state as Dictionary?) as Void {
+        var view = mView;
+        if (view != null) { view.pack(); }
+    }
+
+    function getInitialView() as [WatchUi.Views] or [WatchUi.Views, WatchUi.InputDelegates] {
+        var view = new GameView();
+        mView = view;
+        return [view, new GameInput(view)];
+    }
+}
+
+// The title, then pictures, then a life, and so on: which of them is on is all in the story's stage.
+class GameView extends WatchUi.View {
+    var story as Story = new Story();
+    var play as Play?;
+    var plates as Plates?;
+    var title as Title?;
+    private var mSound as Sound?;
+    private var mFrame as Dictionary = {} as Dictionary;
+    private var mWidth as Number = 0;
+    private var mHeight as Number = 0;
+    private var mShown as Boolean = false;
+    private var mCovered as Timer.Timer = new Timer.Timer();
+    private var mRetryAt as Number = 0;
+    private var mLast as Number = 0;
+    private var mFrames as Number = 0;
+    private var mFrom as Number = 0;
+
+    function initialize() {
+        View.initialize();
+    }
+
+    function onLayout(dc as Graphics.Dc) as Void {
+        mWidth = dc.getWidth();
+        mHeight = dc.getHeight();
+        // Never drawn. They are the only thing that hears a finger land and lift.
+        setLayout(zones(mWidth, mHeight));
+    }
+
+    private function zones(width as Number, height as Number) as Array<WatchUi.Drawable> {
+        var sky = (height * SKY_PART).toNumber();
+        var turn = (height * TURN_TOP).toNumber();
+        var top = (height * HERO_TOP).toNumber();
+        var low = (height * HERO_LOW).toNumber();
+        var side = (width * SIDE_PART).toNumber();
+        return [
+            zone("sky", 0, 0, width, sky),
+            zone("stick", 0, sky, side, turn - sky),
+            zone("stick", width - side, sky, side, turn - sky),
+            zone("stick", 0, turn, side, height - turn),
+            zone("stick", width - side, turn, side, height - turn),
+            zone("stick", side, sky, width - 2 * side, top - sky),
+            zone("hero", side, top, width - 2 * side, low - top),
+            zone("stick", side, low, width - 2 * side, height - low)
+        ] as Array<WatchUi.Drawable>;
+    }
+
+    private function zone(name as String, x as Number, y as Number, wide as Number, high as Number) as WatchUi.Selectable {
+        return new WatchUi.Selectable({:identifier => name, :locX => x, :locY => y, :width => wide, :height => high});
+    }
+
+    function onShow() as Void {
+        mCovered.stop();
+        mLast = System.getTimer();
+        WatchUi.requestUpdate();
+    }
+
+    function onHide() as Void {
+        var p = play;
+        if (p != null && p.walk != null) { (p.walk as Walk).stop(); }
+        mCovered.start(method(:pack), COVERED_MS, false);
+    }
+
+    // Gives back the graphics memory, which an app under another one keeps otherwise (the watch never calls its onStop).
+    // What was found out is saved, so a life starts again at the hour it was left.
+    function pack() as Void {
+        mCovered.stop();
+        dropLife();
+        plates = null;
+        title = null;
+        var sound = mSound;
+        if (sound != null) { sound.stop(); }
+        mShown = false;
+    }
+
+    private function dropLife() as Void {
+        var p = play;
+        if (p != null) { p.world.shop.close(); }
+        play = null;
+    }
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var now = System.getTimer();
+        var ms = now - mLast;
+        mLast = now;
+        if (ms > MAX_STEP_MS * 4) { ms = MAX_STEP_MS * 4; }
+        try {
+            frame(dc, ms);
+        } catch (e instanceof Graphics.OutOfGraphicsMemoryException) {
+            System.println("#E no memory");
+            dropLife();
+            plates = null;
+            mRetryAt = now + RETRY_MS;
+        }
+        if (mSound != null) { (mSound as Sound).tick(ms); }
+        if (DIAGNOSTICS) { log(now); }
+        WatchUi.requestUpdate();
+    }
+
+    private function frame(dc as Graphics.Dc, ms as Number) as Void {
+        if (!mShown) {
+            dc.setColor(LID, LID);
+            dc.clear();
+            mShown = true;
+            return;
+        }
+        if (mSound == null) {
+            mSound = new Sound();
+            mFrame = WatchUi.loadResource(Rez.JsonData.StoryFrame) as Dictionary;
+        }
+        if (title == null && plates == null && play == null) {
+            if (System.getTimer() < mRetryAt) { return; }
+            title = new Title(mWidth, story);
+            (mSound as Sound).music(true);
+        }
+        var t = title;
+        if (t != null) {
+            t.draw(dc, ms);
+            return;
+        }
+        var p = play;
+        var pictures = plates;
+        if (pictures != null) {
+            pictures.draw(dc, ms);
+            var ready = p == null || p.load(LOAD_MS);
+            if (!pictures.over()) { return; }
+            if (!ready) {
+                waiting(dc, (p as Play).loaded);
+                return;
+            }
+            plates = null;
+            if (p == null) { nextStage(); }
+            return;
+        }
+        if (p == null) { return; }
+        if (!p.load(LOAD_MS)) {
+            dc.setColor(LID, LID);
+            dc.clear();
+            waiting(dc, p.loaded);
+            return;
+        }
+        // The GPU draws the picture while the app works out the next one.
+        p.draw(dc, ms);
+        p.advance(ms > MAX_STEP_MS ? MAX_STEP_MS : ms);
+        if (p.ending != 0) {
+            story.stage = p.ending > 0 ? p.ending : story.stage + 1;
+            story.hour = 0;
+            story.save();
+            dropLife();
+            open();
+        }
+    }
+
+    // Lamps along the bottom that come on as the world is painted.
+    private function waiting(dc as Graphics.Dc, part as Float) as Void {
+        dc.setAntiAlias(true);
+        for (var i = 0; i < 9; i++) {
+            var a = (i - 4) * 0.13;
+            dc.setFill(i < part * 9 ? 0xFFFFE9A8 : 0xFF39446E);
+            dc.fillCircle(mWidth / 2 + Toybox.Math.sin(a) * mWidth * 0.42, mWidth / 2 + Toybox.Math.cos(a) * mWidth * 0.42, 6);
+        }
+        dc.setAntiAlias(false);
+    }
+
+    // Starts what the story's stage says.
+    function open() as Void {
+        title = null;
+        var sound = mSound as Sound;
+        var stage = story.stage;
+        if (stage == STAGE_OPENING) {
+            sound.music(true);
+            show(mFrame["opening"] as Array<Dictionary>, "");
+        } else if (stage == STAGE_KEEP || stage == STAGE_GIVE) {
+            sound.music(true);
+            show(mFrame[stage == STAGE_KEEP ? "keep" : "give"] as Array<Dictionary>, "");
+        } else {
+            sound.music(false);
+            var index = story.life();
+            var id = LIFE_NAMES[index];
+            var life = WatchUi.loadResource($.lifeBook(id)) as Dictionary;
+            if ((stage - STAGE_LIVES) % 2 == 1) {
+                show(life["after"] as Array<Dictionary>, id);
+                return;
+            }
+            checkRoom();
+            play = new Play(mWidth, mHeight, story, index, life, mFrame["song"] as Song, $.names(), sound);
+            show([life["feet"]] as Array<Dictionary>, id);
+        }
+    }
+
+    private function show(pages as Array<Dictionary>, life as String) as Void {
+        var some = [] as Array<Dictionary>;
+        for (var i = 0; i < pages.size(); i++) {
+            var when = pages[i]["when"] as String;
+            var not = when.find("!") == 0;
+            if (when.length() == 0 || story.knows(life, not ? when.substring(1, when.length()) as String : when) != not) { some.add(pages[i]); }
+        }
+        plates = new Plates(mWidth, some, $.names(), mFrame["song"] as Song, mSound as Sound);
+    }
+
+    private function nextStage() as Void {
+        var stage = story.stage;
+        if (stage == STAGE_KEEP) {
+            // It all happens again, as far as the two doors.
+            story.stage = STAGE_LIVES + 2 * BETWEEN;
+        } else if (stage == STAGE_GIVE) {
+            story.finished = true;
+            story.restart();
+            story.save();
+            return;
+        } else {
+            story.stage = stage + 1;
+        }
+        story.hour = 0;
+        story.save();
+        open();
+    }
+
+    private function log(now as Number) as Void {
+        mFrames++;
+        if (now - mFrom < LOG_MS) { return; }
+        var p = play;
+        var w = p == null ? null : p.walk;
+        System.println("#F fps=" + mFrames * 1000 / (now - mFrom) + (w == null ? "" : " at=" + w.hero.x.format("%.1f") + "," + w.hero.y.format("%.1f") + "," + w.hero.z.format("%.1f") + " hour=" + w.world.shop.hour)
+            + " stage=" + story.stage + " free=" + System.getSystemStats().freeMemory);
+        mFrames = 0;
+        mFrom = now;
+    }
+}
+
+// The first thing one sees: the name, and where to go on from.
+class Title {
+    private var mPicture as WatchUi.BitmapResource;
+    private var mWidth as Number;
+    private var mClock as Number = 0;
+    private var mTop as Label;
+    private var mLow as Label;
+    private var mItems as Array<String>;
+    private var mPicked as Number = 0;
+    private var mPick as Label;
+
+    function initialize(width as Number, story as Story) {
+        mWidth = width;
+        mPicture = WatchUi.loadResource($.plate("title")) as WatchUi.BitmapResource;
+        mTop = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
+        mLow = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
+        mPick = new Label(width * 3 / 5, Graphics.FONT_XTINY, INK);
+        mItems = story.begun() ? ["CARRY ON", "START AGAIN"] : ["PRESS START"];
+    }
+
+    function press(key as Number, story as Story) as Boolean {
+        if (key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN) {
+            mPicked = (mPicked + 1) % mItems.size();
+            return false;
+        }
+        if (mPicked == 1) { story.restart(); }
+        return true;
+    }
+
+    function draw(dc as Graphics.Dc, ms as Number) as Void {
+        mClock += ms;
+        dc.drawBitmap((mWidth - mPicture.getWidth()) / 2, 0, mPicture);
+        mTop.draw(dc, mWidth / 2, (mWidth * 0.16).toNumber(), "YOU HID");
+        mLow.draw(dc, mWidth / 2, (mWidth * 0.26).toNumber(), "IT WELL");
+        if (mItems.size() > 1 || mClock / 700 % 3 != 2) { mPick.draw(dc, mWidth / 2, (mWidth * 0.88).toNumber(), mItems[mPicked]); }
+        if (mItems.size() > 1) {
+            for (var i = 0; i < mItems.size(); i++) {
+                dc.setFill(i == mPicked ? 0xFFFFC94A : 0xFF6A7296);
+                dc.fillCircle(mWidth / 2 - 8 + i * 16, mWidth * 0.94, 4);
+            }
+        }
+    }
+}
+
+class GameInput extends WatchUi.BehaviorDelegate {
+    private var mView as GameView;
+    private var mWide as Number;
+    private var mTall as Number;
+    private var mSteering as Boolean = false;
+
+    function initialize(view as GameView) {
+        BehaviorDelegate.initialize();
+        mView = view;
+        var settings = System.getDeviceSettings();
+        mWide = settings.screenWidth;
+        mTall = settings.screenHeight;
+    }
+
+    // The title and the pictures take any press. True when one did.
+    private function turned(key as Number) as Boolean {
+        var title = mView.title;
+        if (title != null) {
+            if (title.press(key, mView.story)) { mView.open(); }
+            return true;
+        }
+        var plates = mView.plates;
+        if (plates == null) { return false; }
+        plates.press();
+        return true;
+    }
+
+    function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {
+        var key = event.getKey();
+        if (key != WatchUi.KEY_ENTER && key != WatchUi.KEY_UP && key != WatchUi.KEY_DOWN) { return false; }
+        if (turned(key)) { return true; }
+        var play = mView.play;
+        if (play != null) { play.key(key); }
+        return true;
+    }
+
+    function onKeyReleased(event as WatchUi.KeyEvent) as Boolean {
+        var key = event.getKey();
+        // A long hold of UP ends as KEY_MENU.
+        if (key != WatchUi.KEY_UP && key != WatchUi.KEY_DOWN && key != WatchUi.KEY_MENU) { return false; }
+        var play = mView.play;
+        if (play != null) { play.release(); }
+        return true;
+    }
+
+    function onKey(event as WatchUi.KeyEvent) as Boolean {
+        return event.getKey() != WatchUi.KEY_ESC;
+    }
+
+    // BACK is under the thumb that steadies the watch while a finger presses UP, so one press isn't enough.
+    function onBack() as Boolean {
+        var play = mView.play;
+        return play != null && !play.askToLeave();
+    }
+
+    function onMenu() as Boolean {
+        return true;
+    }
+
+    // Zones say when a finger lands and lifts, and taps say exactly where: walking needs the first, panels the second.
+    function onTap(event as WatchUi.ClickEvent) as Boolean {
+        if (turned(-1)) { return true; }
+        var play = mView.play;
+        if (play == null || !play.covered()) { return true; }
+        var at = event.getCoordinates();
+        play.tap(at[0], at[1]);
+        return true;
+    }
+
+    private function walk() as Walk? {
+        var play = mView.play;
+        return play == null || mView.plates != null || play.covered() ? null : play.walk;
+    }
+
+    function onSelectable(event as WatchUi.SelectableEvent) as Boolean {
+        var w = walk();
+        if (w == null) { return true; }
+        var zone = event.getInstance() as WatchUi.Selectable;
+        if (zone.getState() == :stateHighlighted) {
+            if ("sky".equals(zone.identifier)) {
+                (mView.play as Play).sky();
+            } else if ("hero".equals(zone.identifier)) {
+                (mView.play as Play).act();
+            } else {
+                steer(w, zone.locX + zone.width / 2, zone.locY + zone.height / 2);
+            }
+        } else if (zone.getState() == :stateDefault) {
+            mSteering = false;
+            w.letGo();
+        }
+        return true;
+    }
+
+    // A finger that slides from one zone to the next lights nothing, but sends drags.
+    function onDrag(event as WatchUi.DragEvent) as Boolean {
+        var w = walk();
+        if (w == null) { return true; }
+        if (event.getType() == WatchUi.DRAG_TYPE_STOP) {
+            mSteering = false;
+            w.letGo();
+        } else {
+            var at = event.getCoordinates();
+            if (mSteering || at[1] > mTall * SKY_PART) { steer(w, at[0], at[1]); }
+        }
+        return true;
+    }
+
+    private function steer(w as Walk, x as Numeric, y as Numeric) as Void {
+        mSteering = true;
+        w.hold(x - mWide / 2, mTall * STICK_PART - y);
+    }
+}

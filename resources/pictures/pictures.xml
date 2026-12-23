@@ -1,0 +1,44 @@
+<drawables>
+    <bitmap id="FaceAthren" filename="face-athren.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceCat" filename="face-cat.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceCrale" filename="face-crale.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceDovic" filename="face-dovic.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceHori" filename="face-hori.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceIput" filename="face-iput.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceMeret" filename="face-meret.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceNan" filename="face-nan.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceOan" filename="face-oan.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FacePell" filename="face-pell.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FacePim" filename="face-pim.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceSael" filename="face-sael.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceSenbi" filename="face-senbi.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceSetna" filename="face-setna.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceTamsin" filename="face-tamsin.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceTeague" filename="face-teague.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceWat" filename="face-wat.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="FaceWren" filename="face-wren.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="PlateBetween" filename="plate-between.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateCuff" filename="plate-cuff.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateFell" filename="plate-fell.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateFire" filename="plate-fire.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateFree" filename="plate-free.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateHouse" filename="plate-house.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateJars" filename="plate-jars.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateKeep" filename="plate-keep.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateMatch" filename="plate-match.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateNine" filename="plate-nine.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateP1" filename="plate-p1.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateP2" filename="plate-p2.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateP3" filename="plate-p3.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlatePlatform" filename="plate-platform.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateReel" filename="plate-reel.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateSchool" filename="plate-school.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateSea" filename="plate-sea.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateSnow" filename="plate-snow.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateTapes" filename="plate-tapes.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="PlateTitle" filename="plate-title.jpg" packingFormat="jpg" automaticPalette="false" dithering="none"/>
+    <bitmap id="Sea" filename="sea.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="SeaTop" filename="sea-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Deep" filename="deep.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="DeepTop" filename="deep-top.png" automaticPalette="true" dithering="none"/>
+</drawables>

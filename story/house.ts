@@ -194,6 +194,7 @@ export const house: Life = {
     burner: { model: "setna", face: "setna", from: [2.8, 8.4, 180], calls: ["Everybody out, please. TEN.", "NINE. Mind the step.", "EIGHT.", "SEVEN.", "SIX. Leave the jars.", "FIVE.", "FOUR.", "THREE.", "TWO.", "ONE. Forgive me."] },
     fires: [[-3.4, 6.2, 1.3], [3.6, 5.6, 1.2], [-6.8, 1.0, 1.2], [1.2, 1.6, 1.1], [7.4, -0.4, 1.2], [-6.6, -5.6, 1.1], [6.8, -9.4, 1.2]],
   },
+  animals: [["goose", 6.4, -11.0], ["goose", 1.0, -10.8], ["goose", 5.6, -9.4]],
   echoes: [
     { x: 8.6, y: 5.6, z: 0.6, say: "Ink. The first black line on a clean white page, and holding your breath." },
     { x: -13.4, y: 1.0, z: 0.6, say: "A joke Iput made in the ninth year. You've been saving it." },

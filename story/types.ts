@@ -116,6 +116,8 @@ export interface Life {
     fires: [number, number, number][];
   };
   echoes: Echo[];
+  /** Something to land on: its model, and where. */
+  animals?: [model: "sheep" | "goose", x: number, y: number][];
   start: Stand;
   after: Plate[];
 }

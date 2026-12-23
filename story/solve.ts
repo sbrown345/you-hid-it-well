@@ -1,0 +1,49 @@
+import { type Beat, HOURS, type Hour, type Life } from "./types";
+
+/** The beat that happens at a spot, at an hour, for someone who knows these things. */
+export function happens(life: Life, at: string, hour: Hour, known: ReadonlySet<string>): Beat | undefined {
+  return life.beats.find(
+    (b) =>
+      b.at === at && (b.hours ?? HOURS).includes(hour) && (b.needs ?? []).every((f) => known.has(f)) && !(b.without ?? []).some((f) => known.has(f)),
+  );
+}
+
+/** Everywhere and every hour that a player can go before the last hour. */
+export function visits(life: Life): [string, Hour][] {
+  const free = life.last ? HOURS.slice(0, 4) : HOURS.slice(0, 1);
+  return free.flatMap((hour): [string, Hour][] => [
+    ...life.people.filter((p) => p.at[hour]).map((p): [string, Hour] => [p.id, hour]),
+    ...life.places.map((p): [string, Hour] => [p.id, hour]),
+  ]);
+}
+
+export const goal = (life: Life): string => life.last?.ready ?? "morning";
+
+/** The fewest beats, in order, that lead from knowing nothing to the end of a life. */
+export function way(life: Life, before: string[] = hidden(life)): Beat[] {
+  const seen = new Set<string>();
+  let ends: { known: Set<string>; done: Beat[] }[] = [{ known: new Set(before), done: [] }];
+  while (ends.length) {
+    const next: typeof ends = [];
+    for (const { known, done } of ends) {
+      if (known.has(goal(life))) return done;
+      for (const [at, hour] of visits(life)) {
+        const beat = happens(life, at, hour, known);
+        for (const choice of beat?.choose ?? (beat ? [undefined] : [])) {
+          const more = new Set([...known, ...(beat!.gives ?? []), ...(choice?.gives ?? [])]);
+          const key = [...more].sort().join();
+          if (more.size === known.size || seen.has(key)) continue;
+          seen.add(key);
+          next.push({ known: more, done: [...done, beat!] });
+        }
+      }
+    }
+    ends = next;
+  }
+  throw new Error(`${life.id} can't be finished`);
+}
+
+/** The Place Between asks where things were hidden, so it needs an answer for each. */
+function hidden(life: Life): string[] {
+  return life.last ? [] : ["school:hid:bell", "house:hid:pond", "fell:hid:yew"];
+}

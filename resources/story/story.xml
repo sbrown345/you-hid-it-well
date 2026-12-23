@@ -1,0 +1,7 @@
+<resources>
+    <jsonData id="StoryFrame" filename="frame.json"/>
+    <jsonData id="StorySchool" filename="school.json"/>
+    <jsonData id="StoryHouse" filename="house.json"/>
+    <jsonData id="StoryFell" filename="fell.json"/>
+    <jsonData id="StoryBetween" filename="between.json"/>
+</resources>

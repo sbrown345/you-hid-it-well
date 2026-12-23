@@ -1,0 +1,20 @@
+<resources>
+    <audios>
+        <audio id="Cat" filename="cat.wav"/>
+        <audio id="Echo" filename="echo.wav"/>
+        <audio id="Fire" filename="fire.wav"/>
+        <audio id="Goose" filename="goose.wav"/>
+        <audio id="HighB" filename="high-b.wav"/>
+        <audio id="High" filename="high.wav"/>
+        <audio id="Hour" filename="hour.wav"/>
+        <audio id="Learn" filename="learn.wav"/>
+        <audio id="LowB" filename="low-b.wav"/>
+        <audio id="Low" filename="low.wav"/>
+        <audio id="MiddleB" filename="middle-b.wav"/>
+        <audio id="Middle" filename="middle.wav"/>
+        <audio id="Sheep" filename="sheep.wav"/>
+        <audio id="Silence" filename="silence.wav"/>
+        <audio id="Tick" filename="tick.wav"/>
+        <audio id="Lullaby" filename="lullaby.ogg"/>
+    </audios>
+</resources>

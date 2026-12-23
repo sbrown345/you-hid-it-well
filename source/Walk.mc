@@ -1,0 +1,348 @@
+import Toybox.Attention;
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.Math;
+import Toybox.System;
+
+const RUN_SPEED = 3.3;
+const FLY_SPEED = 4.6;
+const BACK_SPEED = 1.6;
+// Radians a second, and how long a turn takes to get to that.
+const STEER_RATE = 2.2;
+const STEER_MS = 110.0;
+// Pixels from the stick's middle that do nothing, and that do the most.
+const STICK_LEAST = 20.0;
+const STICK_FULL = 130.0;
+const STICK_FORWARD = 60.0;
+// A press shorter than this keeps the hero walking.
+const TAP_MS = 300;
+const STEPS_BACK_MS = 700;
+const EASE_MS = 120.0;
+const STEP_UP = 0.5;
+// Where the hero can't go straight on, the way slips along what is there, at these angles.
+const SLIPS = [0.0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6];
+const SLIP_LEAST = 0.35;
+
+const LEAP = 6.2;
+const FLAP = 4.4;
+const GRAVITY = -15.0;
+const GLIDE_GRAVITY = -5.0;
+const GLIDE_FALL = -1.5;
+const CEILING = 9.8;
+
+const HERO_AWAY = 3.7;
+const EYE_CLOSEST = 1.7;
+// Metres the camera sinks for each it comes nearer, so that the hero stays in the picture.
+const EYE_SINK = 0.45;
+const EYE_CLEAR = 0.5;
+const EYE_STEPS = [0.5, 0.65, 0.8, 1.0];
+// How hard the camera swings round behind the hero.
+const FOLLOW_RATE = 6.0;
+const HORIZON_HIGH = 110.0;
+const BOUNCE_VIEW = 0.25;
+const WORK_MS = 5;
+// Seconds ahead that the list of what is seen has to last.
+const LIST_LEAD = 0.17;
+
+const HERO_STEPS = 6;
+const POSE_IDLE = 6;
+const POSE_LEAP = 7;
+const POSE_FLY = 8;
+const POSE_KNEEL = 10;
+const STEP_METRES = 0.36;
+const KNOCK_SPEED = 5.0;
+
+function buzz(strength as Number, ms as Number) as Void {
+    if (Attention has :vibrate) { Attention.vibrate([new Attention.VibeProfile(strength, ms)] as Array<Attention.VibeProfile>); }
+}
+
+// The hero and the camera behind them.
+class Walk {
+    var world as World;
+    var eye as Eye = new Eye();
+    var hero as Figure;
+    var up as Boolean = false;
+    var flying as Boolean = false;
+    // The hero stands still, whatever the keys and fingers do.
+    var held as Boolean = false;
+    var idleMs as Number = 0;
+    // Set for a moment by a landing: how fast it came down.
+    var landed as Float = 0.0;
+    private var mFx as Fx;
+    // From -1 to 1: how far the finger is to the right, and forward.
+    private var mStickTurn as Float = 0.0;
+    private var mStickPush as Float = 0.0;
+    // Forward or back while a key is down, and for how long it has been.
+    private var mKeyPush as Number = 0;
+    private var mKeyMs as Number = 0;
+    private var mStepsBack as Number = 0;
+    private var mGoing as Boolean = false;
+    private var mSteer as Float = 0.0;
+    private var mSpeed as Float = 0.0;
+    private var mRise as Float = 0.0;
+    private var mBack as Float = HERO_AWAY;
+    private var mRoom as Float = HERO_AWAY;
+    private var mHigh as Float = 0.0;
+    private var mSpin as Float = 0.0;
+    private var mTurn as Number = 0;
+    private var mPiece as Number = 0;
+    private var mBounce as Number = 0;
+    private var mStride as Float = 0.0;
+    private var mKnockX as Float = 0.0;
+    private var mKnockY as Float = 0.0;
+
+    function initialize(place as World, figure as Figure, fx as Fx) {
+        world = place;
+        hero = figure;
+        mFx = fx;
+        hero.pose = POSE_IDLE;
+        settle();
+    }
+
+    // Puts the camera behind the hero at once, after the hero was put somewhere.
+    function settle() as Void {
+        hero.z = world.ground(hero.x, hero.y);
+        if (hero.z >= OUTSIDE) { hero.z = 0.0; }
+        mHigh = hero.z;
+        up = false;
+        flying = false;
+        mRise = 0.0;
+        stop();
+        eye.turn(hero.facing);
+        look(1000);
+        world.town.list(eye, 0.0);
+        world.floor.follow(eye);
+        world.floor.plan(eye);
+    }
+
+    function pressPush(way as Number) as Void {
+        mKeyPush = way;
+        mKeyMs = 0;
+    }
+
+    function releasePush() as Void {
+        if (mKeyPush == 0) { return; }
+        var tap = mKeyMs < TAP_MS;
+        mStepsBack = tap && mKeyPush < 0 ? STEPS_BACK_MS : 0;
+        mGoing = tap && mKeyPush > 0 && !mGoing;
+        mKeyPush = 0;
+    }
+
+    // A finger this far to the right of and above the stick's middle. To the side it turns, above it walks, and between
+    // them it does both.
+    function hold(x as Numeric, y as Numeric) as Void {
+        var aside = x.abs().toFloat();
+        var turn = part((aside - STICK_LEAST) / (STICK_FULL - STICK_LEAST));
+        mStickTurn = x < 0 ? -turn : turn;
+        mStickPush = y > 0 ? part((y - aside / 2) / STICK_FORWARD) : -part((-y - aside / 2 - STICK_LEAST) / STICK_FORWARD);
+    }
+
+    private function part(of as Numeric) as Float {
+        return of < 0 ? 0.0 : of > 1 ? 1.0 : of.toFloat();
+    }
+
+    function letGo() as Void {
+        mStickTurn = 0.0;
+        mStickPush = 0.0;
+    }
+
+    // Nothing says so when a key comes up while another app has the screen.
+    function stop() as Void {
+        letGo();
+        mKeyPush = 0;
+        mGoing = false;
+        mStepsBack = 0;
+        mSpeed = 0.0;
+    }
+
+    function leap() as Void {
+        if (held) { return; }
+        idleMs = 0;
+        if (up) {
+            flying = true;
+            mRise = FLAP;
+        } else {
+            up = true;
+            mRise = LEAP;
+        }
+    }
+
+    // Off something springy.
+    function bounce(speed as Float, ms as Number) as Void {
+        up = true;
+        flying = false;
+        mRise = speed;
+        mBounce = ms;
+    }
+
+    // Thrown away from a place, by a fire.
+    function knock(fromX as Float, fromY as Float) as Void {
+        var dx = hero.x - fromX;
+        var dy = hero.y - fromY;
+        var far = Math.sqrt(dx * dx + dy * dy) + 0.01;
+        mKnockX = (dx / far * KNOCK_SPEED).toFloat();
+        mKnockY = (dy / far * KNOCK_SPEED).toFloat();
+        mGoing = false;
+    }
+
+    function advance(ms as Number) as Void {
+        var t = ms / 1000.0;
+        var push = 0.0;
+        landed = 0.0;
+        mKeyMs += ms;
+        mStepsBack -= mStepsBack > ms ? ms : mStepsBack;
+        if (!held) { push = mStickPush != 0 ? mStickPush : mKeyPush != 0 ? mKeyPush.toFloat() : mStepsBack > 0 ? -1.0 : mGoing ? 1.0 : 0.0; }
+        mSteer = (mSteer + ((held ? 0.0 : mStickTurn) - mSteer) * (ms < STEER_MS ? ms / STEER_MS : 1.0)).toFloat();
+        hero.facing = within(hero.facing + mSteer * STEER_RATE * t);
+        idleMs = push != 0 || mStickTurn != 0 || up ? 0 : idleMs + ms;
+        mSpeed += (push * (push < 0 ? BACK_SPEED : up ? FLY_SPEED : RUN_SPEED) - mSpeed) * (ms < EASE_MS ? ms / EASE_MS : 1.0);
+        mSpeed = mSpeed.toFloat();
+        mBounce -= mBounce > ms ? ms : mBounce;
+        go(hero.facing, mSpeed * t);
+        if (mKnockX != 0 || mKnockY != 0) {
+            go(Math.atan2(mKnockX, mKnockY).toFloat(), (Math.sqrt(mKnockX * mKnockX + mKnockY * mKnockY) * t).toFloat());
+            var left = 1 - t * 5;
+            mKnockX = (mKnockX * left).toFloat();
+            mKnockY = (mKnockY * left).toFloat();
+            if (mKnockX.abs() + mKnockY.abs() < 0.4) {
+                mKnockX = 0.0;
+                mKnockY = 0.0;
+            }
+        }
+        fall(t);
+        animate(ms);
+        look(ms);
+        world.floor.follow(eye);
+        // Of five frames two list what is seen, and two paint.
+        mTurn = (mTurn + 1) % 5;
+        if (mTurn == 0) {
+            world.town.sort(eye, mSpin * LIST_LEAD);
+        } else if (mTurn == 1) {
+            world.town.pick(eye);
+        } else if (mTurn % 2 == 0) {
+            world.shop.work(WORK_MS);
+        }
+        world.floor.plan(eye);
+    }
+
+    private function animate(ms as Number) as Void {
+        hero.clock += ms;
+        if (flying) {
+            hero.pose = POSE_FLY + hero.clock / 170 % 2;
+        } else if (up) {
+            hero.pose = POSE_LEAP;
+        } else if (mSpeed.abs() > 0.3) {
+            mStride += mSpeed.abs() * ms / 1000 / STEP_METRES;
+            if (mStride >= HERO_STEPS) { mStride -= HERO_STEPS; }
+            hero.pose = mStride.toNumber() % HERO_STEPS;
+        } else if (hero.pose != POSE_KNEEL) {
+            hero.pose = POSE_IDLE;
+        }
+    }
+
+    private function go(way as Float, far as Float) as Void {
+        if (far.abs() < 0.002) { return; }
+        for (var i = 0; i < SLIPS.size(); i++) {
+            var to = way + SLIPS[i];
+            var part = Math.cos(SLIPS[i]);
+            part = far * (part < SLIP_LEAST ? SLIP_LEAST : part);
+            var x = (hero.x + Math.sin(to) * part).toFloat();
+            var y = (hero.y + Math.cos(to) * part).toFloat();
+            if (world.ground(x, y) <= hero.z + STEP_UP) {
+                hero.x = x;
+                hero.y = y;
+                return;
+            }
+        }
+        mSpeed = 0.0;
+    }
+
+    private function fall(t as Float) as Void {
+        var floor = world.ground(hero.x, hero.y);
+        hero.under = floor;
+        if (!up && hero.z > floor + STEP_UP) { up = true; }
+        if (!up) {
+            hero.z += (floor - hero.z) * (t < 0.08 ? t / 0.08 : 1.0);
+            return;
+        }
+        mRise += (flying && mRise < 1 ? GLIDE_GRAVITY : GRAVITY) * t;
+        if (flying && mRise < GLIDE_FALL) { mRise = GLIDE_FALL; }
+        hero.z += mRise * t;
+        if (hero.z > CEILING) {
+            hero.z = CEILING;
+            if (mRise > 0) { mRise = 0.0; }
+        }
+        if (hero.z <= floor) {
+            hero.z = floor;
+            landed = mRise.abs();
+            flying = false;
+            up = false;
+            mRise = 0.0;
+        }
+    }
+
+    // The camera swings round behind the hero, and comes nearer where a wall is in its way.
+    private function look(ms as Number) as Void {
+        var off = within(hero.facing - eye.heading);
+        var pull = Math.sin(off) * (off.abs() > 2.6 ? 0.4 : 1.0);
+        mSpin = (pull * FOLLOW_RATE).toFloat();
+        eye.turn(within(eye.heading + mSpin * ms / 1000));
+        var high = mBounce > 0 ? hero.z * BOUNCE_VIEW : hero.z;
+        mHigh += (high - mHigh) * (ms < 180 ? ms / 180.0 : 1.0);
+        var z = mHigh + EYE_ABOVE;
+        if (mTurn % 2 == 0) { mRoom = room(z - EYE_CLEAR); }
+        var room = mRoom;
+        mBack += (room - mBack) * (room < mBack ? (ms < 60 ? ms / 60.0 : 1.0) : (ms < 400 ? ms / 400.0 : 1.0));
+        eye.x = (hero.x - eye.sin * mBack).toFloat();
+        eye.y = (hero.y - eye.cos * mBack).toFloat();
+        eye.z = (z - (HERO_AWAY - mBack) * EYE_SINK).toFloat();
+        var horizon = HORIZON - (mHigh > 0 ? mHigh : 0) * 16;
+        eye.horizon = Math.round(horizon < HORIZON_HIGH ? HORIZON_HIGH : horizon).toFloat() + mFx.jolt();
+    }
+
+    // How far behind the hero the camera can be at this height.
+    private function room(z as Float) as Float {
+        for (var i = 0; i < EYE_STEPS.size(); i++) {
+            var back = EYE_STEPS[i] * HERO_AWAY;
+            if (world.roomy(hero.x - eye.sin * back, hero.y - eye.cos * back) > z) { return i == 0 ? EYE_CLOSEST : EYE_STEPS[i - 1] * HERO_AWAY; }
+        }
+        return HERO_AWAY;
+    }
+
+    // Repaints the floor, the sky and what the camera sees of the world, while nobody can see it. False when it is done.
+    function repaint(ms as Number) as Boolean {
+        var until = System.getTimer() + ms;
+        var town = world.town;
+        var floor = world.floor;
+        do {
+            if (mPiece < floor.pieces()) {
+                floor.lay(mPiece);
+                mPiece++;
+                if (mPiece == floor.pieces()) {
+                    floor.forget();
+                    floor.follow(eye);
+                    town.list(eye, 0.0);
+                }
+                continue;
+            }
+            if (floor.sharpen() || world.sky.rehang()) { continue; }
+            var face = town.dull();
+            if (face == null) {
+                mPiece = 0;
+                town.list(eye, 0.0);
+                floor.plan(eye);
+                return false;
+            }
+            world.shop.sketch(face);
+        } while (System.getTimer() < until);
+        return true;
+    }
+
+    function draw(dc as Graphics.Dc) as Void {
+        world.sky.draw(dc, eye);
+        mFx.heavens(dc, eye);
+        world.floor.draw(dc, eye);
+        world.town.draw(dc, eye, mFx);
+        mFx.air(dc, eye);
+    }
+}

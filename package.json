@@ -1,0 +1,13 @@
+{
+  "name": "you-hid-it-well",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "story": "bun story/build.ts",
+    "check": "tsc --noEmit -p . && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5"
+  }
+}
