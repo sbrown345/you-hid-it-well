@@ -49,6 +49,9 @@ class GameView extends WatchUi.View {
     var play as Play?;
     var plates as Plates?;
     var title as Title?;
+    // For Pilot.
+    var pilot as Boolean = false;
+    var choice as Number = 0;
     private var mSound as Sound?;
     private var mFrame as Dictionary = {} as Dictionary;
     private var mWidth as Number = 0;
@@ -137,7 +140,10 @@ class GameView extends WatchUi.View {
             mRetryAt = now + RETRY_MS;
         }
         if (mSound != null) { (mSound as Sound).tick(ms); }
-        if (DIAGNOSTICS) { log(now); }
+        if (DIAGNOSTICS) {
+            $.fly(self, ms);
+            log(now);
+        }
         WatchUi.requestUpdate();
     }
 

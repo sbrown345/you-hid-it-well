@@ -81,6 +81,11 @@ class Tune extends Panel {
         mSound.note(note);
     }
 
+    // The note that comes next.
+    function wanted() as Number {
+        return mNotes[mStep < mNotes.size() ? mStep : 0];
+    }
+
     function press(key as Number, x as Number, y as Number) as Boolean {
         if (mPlaying || mDone) { return false; }
         var note = key == WatchUi.KEY_UP ? 2 : key == WatchUi.KEY_ENTER ? 1 : key == WatchUi.KEY_DOWN ? 0 : -1;

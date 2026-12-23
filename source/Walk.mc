@@ -38,6 +38,8 @@ const EYE_CLEAR = 0.5;
 const EYE_STEPS = [0.5, 0.65, 0.8, 1.0];
 // How hard the camera swings round behind the hero.
 const FOLLOW_RATE = 6.0;
+const ASIDE_RATE = 2.2;
+const TALK_DIP = 80;
 const HORIZON_HIGH = 110.0;
 const BOUNCE_VIEW = 0.25;
 const WORK_MS = 5;
@@ -68,6 +70,10 @@ class Walk {
     var idleMs as Number = 0;
     // Set for a moment by a landing: how fast it came down.
     var landed as Float = 0.0;
+    // How far round the camera goes from behind the hero, to see a face.
+    var aside as Float = 0.0;
+    // How many pixels the camera looks lower, to lift the picture above a panel.
+    private var mDip as Float = 0.0;
     private var mFx as Fx;
     // From -1 to 1: how far the finger is to the right, and forward.
     private var mStickTurn as Float = 0.0;
@@ -283,9 +289,9 @@ class Walk {
 
     // The camera swings round behind the hero, and comes nearer where a wall is in its way.
     private function look(ms as Number) as Void {
-        var off = within(hero.facing - eye.heading);
+        var off = within(hero.facing + aside - eye.heading);
         var pull = Math.sin(off) * (off.abs() > 2.6 ? 0.4 : 1.0);
-        mSpin = (pull * FOLLOW_RATE).toFloat();
+        mSpin = (pull * (aside == 0 ? FOLLOW_RATE : ASIDE_RATE)).toFloat();
         eye.turn(within(eye.heading + mSpin * ms / 1000));
         var high = mBounce > 0 ? hero.z * BOUNCE_VIEW : hero.z;
         mHigh += (high - mHigh) * (ms < 180 ? ms / 180.0 : 1.0);
@@ -296,7 +302,8 @@ class Walk {
         eye.x = (hero.x - eye.sin * mBack).toFloat();
         eye.y = (hero.y - eye.cos * mBack).toFloat();
         eye.z = (z - (HERO_AWAY - mBack) * EYE_SINK).toFloat();
-        var horizon = HORIZON - (mHigh > 0 ? mHigh : 0) * 16;
+        mDip = (mDip + ((aside == 0 ? 0 : TALK_DIP) - mDip) * (ms < 220 ? ms / 220.0 : 1.0)).toFloat();
+        var horizon = HORIZON - (mHigh > 0 ? mHigh : 0) * 16 - mDip;
         eye.horizon = Math.round(horizon < HORIZON_HIGH ? HORIZON_HIGH : horizon).toFloat() + mFx.jolt();
     }
 

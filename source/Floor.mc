@@ -26,6 +26,9 @@ class Floor {
     private var mWest as Number = NOTHING;
     private var mNorth as Number = NOTHING;
     private var mSharp as Boolean = false;
+    // Nothing shows through the patch.
+    private var mWhole as Boolean = false;
+    private var mSolid as Array<Number>;
 
     private var mPlan as Picture;
     private var mPlanDc as Graphics.Dc;
@@ -40,6 +43,7 @@ class Floor {
     function initialize(width as Number, height as Number, shop as Shop, book as Dictionary, under as Under?) {
         mShop = shop;
         mTiles = book["tiles"] as Array<Number>;
+        mSolid = book["solid"] as Array<Number>;
         mFirst = book["floor"] as Number;
         mLight = book["floorLight"] as Array<Number>;
         mUnder = under;
@@ -119,6 +123,7 @@ class Floor {
         mWest = west;
         mNorth = north;
         mSharp = false;
+        mWhole = true;
         var scale = FLOOR_FINE / FLOOR_COARSE;
         var side = (TILE_METRES * FLOOR_COARSE).toNumber();
         var held = new Array<Number>[PATCH_TILES * PATCH_TILES];
@@ -128,6 +133,7 @@ class Floor {
                 var slot = j * PATCH_TILES + i;
                 var key = (north + j) * TILES_ACROSS + west + i;
                 held[slot] = key;
+                if (mSolid[key] == 0) { mWhole = false; }
                 var i0 = i + right;
                 var j0 = j + down;
                 if (i0 >= 0 && i0 < PATCH_TILES && j0 >= 0 && j0 < PATCH_TILES) {
@@ -215,8 +221,10 @@ class Floor {
             plan.setColor(mShop.border, mShop.border);
             plan.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         } else {
-            plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
-            under.draw(plan, eye, mShop.hour, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE);
+            if (!mWhole || eye.z >= PATCH_HIGHEST) {
+                plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
+                under.draw(plan, eye, mShop.hour, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE);
+            }
             plan.setClip(0, NEAR_ROWS, PLAN_WIDE, FAR_ROWS);
             under.draw(plan, eye, mShop.hour, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], PLAN_MIDDLE, PLAN_FARTHEST);
         }

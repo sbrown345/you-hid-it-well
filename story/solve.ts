@@ -19,22 +19,34 @@ export function visits(life: Life): [string, Hour][] {
 
 export const goal = (life: Life): string => life.last?.ready ?? "morning";
 
+export interface Step {
+  at: string;
+  hour: Hour;
+  beat: Beat;
+  /** Which of the beat's choices is made. */
+  choice: number;
+}
+
 /** The fewest beats, in order, that lead from knowing nothing to the end of a life. */
-export function way(life: Life, before: string[] = hidden(life)): Beat[] {
+export const way = (life: Life): Beat[] => route(life).map((s) => s.beat);
+
+/** The same with where and when each one happens. */
+export function route(life: Life, before: string[] = hidden(life)): Step[] {
   const seen = new Set<string>();
-  let ends: { known: Set<string>; done: Beat[] }[] = [{ known: new Set(before), done: [] }];
+  let ends: { known: Set<string>; done: Step[] }[] = [{ known: new Set(before), done: [] }];
   while (ends.length) {
     const next: typeof ends = [];
     for (const { known, done } of ends) {
       if (known.has(goal(life))) return done;
       for (const [at, hour] of visits(life)) {
         const beat = happens(life, at, hour, known);
-        for (const choice of beat?.choose ?? (beat ? [undefined] : [])) {
-          const more = new Set([...known, ...(beat!.gives ?? []), ...(choice?.gives ?? [])]);
+        if (!beat) continue;
+        for (const [i, choice] of (beat.choose ?? [undefined]).entries()) {
+          const more = new Set([...known, ...(beat.gives ?? []), ...(choice?.gives ?? [])]);
           const key = [...more].sort().join();
           if (more.size === known.size || seen.has(key)) continue;
           seen.add(key);
-          next.push({ known: more, done: [...done, beat!] });
+          next.push({ known: more, done: [...done, { at, hour, beat, choice: i }] });
         }
       }
     }

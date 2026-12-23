@@ -12,6 +12,10 @@ const SHUT_MS = 350;
 const PICK_MS = 1100;
 const REPAINT_MS = 200;
 const TOAST_MS = 4200;
+const ASIDE = -0.7;
+// A thing isn't gone round, only looked down on.
+const ASIDE_THING = -0.01;
+const LOOK_EVERY = 3;
 const LEAVE_MS = 2500;
 const CALL_MS = 5200;
 const FIRE_HOT = 0.75;
@@ -67,7 +71,9 @@ class Play {
     private var mAnimals as Array<Figure> = [] as Array<Figure>;
     private var mEchoes as Array<Spinner?> = [] as Array<Spinner?>;
     private var mWidth as Number;
-    private var mGoal as Label;
+    private var mGoal as Rim;
+    // What there is to do, until something new is known.
+    private var mAim as String?;
     private var mToast as Words;
     private var mToastMs as Number = 0;
     private var mPanel as Panel?;
@@ -80,6 +86,7 @@ class Play {
     private var mClock as Number = 0;
     private var mHopped as Number = 0;
     private var mMisses as Number = 0;
+    private var mTurn as Number = 0;
 
     // The curtain: how shut the eyes are, and the hour they will open on.
     private var mShut as Float = 1.0;
@@ -105,7 +112,7 @@ class Play {
         world = new World(mId, width, height, story.hour);
         mFx = new Fx(mId, width, world.shop);
         mCast = new Cast(mId, world.shop);
-        mGoal = new Label(width * 7 / 10, Graphics.FONT_XTINY, INK);
+        mGoal = new Rim(width);
         mHourLabel = new Label(width * 4 / 5, Graphics.FONT_SMALL, 0xFFE9A8);
         mToast = new Words(width, (width * 0.66).toNumber(), Graphics.FONT_XTINY);
     }
@@ -232,6 +239,7 @@ class Play {
 
     // Sends the cat to sit by what comes next. If that is at another hour, the cat looks at the sky.
     private function hint() as Void {
+        mAim = null;
         var start = mLife["start"] as Array<Numeric>;
         mCatTo = [start[0].toFloat() + 1.4, start[1].toFloat() + 2.6] as Array<Float>;
         mCatPose = CAT_SKY;
@@ -268,9 +276,12 @@ class Play {
     }
 
     private function goal() as String {
+        var kept = mAim;
+        if (kept != null) { return kept; }
         var goals = mLife["goals"] as Array<Dictionary>;
         var out = "";
         for (var i = 0; i < goals.size(); i++) { if (knowsAll(goals[i]["needs"] as Array<String>)) { out = goals[i]["text"] as String; } }
+        mAim = out;
         return out;
     }
 
@@ -309,6 +320,14 @@ class Play {
     function release() as Void {
         var w = walk;
         if (w != null) { w.releasePush(); }
+    }
+
+    function panel() as Panel? {
+        return mPanel;
+    }
+
+    function dawning() as Boolean {
+        return mDawn != null;
     }
 
     // Whether taps go to something over the picture instead of to the walk.
@@ -403,6 +422,9 @@ class Play {
         if (spot < mPeople.size()) {
             var figure = mPeople[spot].figure;
             figure.lookAt(w.hero.x, w.hero.y);
+            w.aside = ASIDE;
+        } else {
+            w.aside = ASIDE_THING;
         }
         var to = spotAt(spot) as Array<Float>;
         w.hero.lookAt(to[0], to[1]);
@@ -480,7 +502,9 @@ class Play {
                 ending = step[1] as Number;
             }
         }
-        (walk as Walk).held = false;
+        var w = walk as Walk;
+        w.held = false;
+        w.aside = 0.0;
     }
 
     private function give(facts as Array<String>) as Void {
@@ -504,6 +528,7 @@ class Play {
     private function begin() as Void {
         var count = new Count(mLife["last"] as Dictionary, mCast, world, mFx, mSound);
         mCount = count;
+        mCall = "HIDE IT";
         world.town.actors.addAll(count.actors());
         toast("Hide " + ((mLife["last"] as Dictionary)["thing"] as String) + ". Anywhere you like. Remember where.", NARRATOR);
     }
@@ -544,13 +569,14 @@ class Play {
         if (count != null) {
             count.advance(ms, w);
             var said = count.said();
-            if (said != null) { toast(said, 0xFFB070); }
+            if (said != null) { mCall = said; }
             if (count.failed() && !w.held) {
                 mCount = null;
                 again();
             }
         }
-        look(w);
+        mTurn = (mTurn + 1) % LOOK_EVERY;
+        if (mTurn == 0) { look(w); }
         var panel = mPanel;
         if (panel != null && panel.over()) { close(panel); }
         var dawn = mDawn;
@@ -694,14 +720,23 @@ class Play {
     }
 
     private var mAgain as Boolean = false;
+    private var mCall as String = "";
 
     // ---- Drawing
 
     function draw(dc as Graphics.Dc, ms as Number) as Void {
         var w = walk as Walk;
+        var opening = mShut > 0 && !mClosing && mPicking < 0 && mPainted;
+        // A long frame before the eyes open would skip the opening.
+        if (opening) { mShut -= (ms > 60 ? 60 : ms).toFloat() / SHUT_MS; }
+        if (mShut < 0) { mShut = 0.0; }
         if (mShut < 1) { w.draw(dc); }
         if (mShut > 0) {
-            lids(dc, ms);
+            if (opening) {
+                drawLids(dc, 1 - mShut);
+            } else {
+                lids(dc, ms);
+            }
             if (mShut >= 1) { return; }
         }
         var count = mCount;
@@ -713,10 +748,9 @@ class Play {
         } else if (mToastMs > 0) {
             mToast.draw(dc, ms);
         } else if (dawn == null && mShut == 0) {
-            var y = mWidth - 40;
-            var say = mLeaving > 0 ? "AGAIN TO LEAVE" : mNear >= 0 && !w.up ? mNearLabel : count == null ? goal() : "HIDE IT";
-            if (mNear >= 0 && !w.up && mLeaving == 0) { button(dc, y - 32); }
-            mGoal.draw(dc, mWidth / 2, y, say);
+            var say = mLeaving > 0 ? "AGAIN TO LEAVE" : mNear >= 0 && !w.up ? mNearLabel : count == null ? goal() : mCall;
+            if (mNear >= 0 && !w.up && mLeaving == 0) { button(dc, mWidth - 66); }
+            mGoal.draw(dc, say);
         }
         if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
     }
@@ -737,13 +771,6 @@ class Play {
                 mShut = 1.0;
                 mClosing = false;
             }
-            drawLids(dc, 1 - mShut);
-            return;
-        }
-        if (mPicking < 0 && mPainted) {
-            // A long frame before the eyes open would skip the opening.
-            mShut -= (ms > 60 ? 60 : ms).toFloat() / SHUT_MS;
-            if (mShut < 0) { mShut = 0.0; }
             drawLids(dc, 1 - mShut);
             return;
         }

@@ -7,6 +7,7 @@ const INK_SHADE = 0x14101E;
 const ROWS = 4;
 const ROW_MS = 260;
 const RIM = 18;
+const RIM_GAP = 8;
 
 // A few rows of text that fit the round screen, written once into a picture and then uncovered row by row. What doesn't
 // fit waits for the next page.
@@ -140,5 +141,67 @@ class Label {
             mDc.drawText(mWidth / 2, 0, mFont, text, Graphics.TEXT_JUSTIFY_CENTER);
         }
         dc.drawBitmap(x - mWidth / 2, y - mPicture.getHeight() / 2, mPicture);
+    }
+}
+
+// A line that bends along the bottom of the round screen. Each letter is turned by itself, because mj draws
+// drawRadialText as a straight line, and nobody could have seen how it looks.
+class Rim {
+    private var mText as String = "";
+    private var mPicture as Picture;
+    private var mDc as Graphics.Dc;
+    private var mLetter as Picture;
+    private var mWidth as Number;
+    private var mFont as Graphics.FontDefinition = Graphics.FONT_XTINY;
+    private var mHigh as Number;
+    private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
+
+    function initialize(width as Number) {
+        mWidth = width;
+        mHigh = Graphics.getFontHeight(mFont);
+        mPicture = newPicture(width, width * 3 / 10);
+        mDc = mPicture.getDc();
+        mLetter = newPicture(mHigh * 3 / 2, mHigh + 2);
+    }
+
+    function draw(dc as Graphics.Dc, text as String) as Void {
+        var top = mWidth - mPicture.getHeight();
+        if (!mText.equals(text)) {
+            mText = text;
+            clean(mDc);
+            bend(text, top);
+        }
+        dc.drawBitmap(0, top, mPicture);
+    }
+
+    private function bend(text as String, top as Number) as Void {
+        var letter = mLetter.getDc();
+        var radius = mWidth / 2 - RIM_GAP;
+        // The middle of the letters' height runs along this circle.
+        var inner = radius - mHigh / 2.0;
+        var letters = text.toCharArray();
+        var wides = [] as Array<Number>;
+        var all = 0;
+        for (var i = 0; i < letters.size(); i++) {
+            wides.add(letter.getTextWidthInPixels(letters[i].toString(), mFont));
+            all += wides[i];
+        }
+        var look = {:transform => mMatrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
+        var at = -all / 2.0;
+        for (var i = 0; i < letters.size(); i++) {
+            var way = (at + wides[i] / 2.0) / inner;
+            at += wides[i];
+            clean(letter);
+            for (var k = 1; k >= 0; k--) {
+                letter.setColor(k == 1 ? INK_SHADE : INK, Graphics.COLOR_TRANSPARENT);
+                letter.drawText(4 + k * 2, k * 2, mFont, letters[i].toString(), Graphics.TEXT_JUSTIFY_LEFT);
+            }
+            var s = Math.sin(way).toFloat();
+            var c = Math.cos(way).toFloat();
+            var x = 4 + wides[i] / 2.0;
+            var y = mHigh / 2.0;
+            mMatrix.setMatrix([c, s, mWidth / 2 + s * inner - c * x - s * y, -s, c, mWidth / 2 - top + c * inner + s * x - c * y] as Six);
+            mDc.drawBitmap2(0, 0, mLetter, look);
+        }
     }
 }

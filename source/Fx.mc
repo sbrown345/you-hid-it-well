@@ -181,10 +181,18 @@ class Fx {
     }
 }
 
+const FAR_SHEET = 384;
+const FAR_REPEAT = 4;
+const FAR_TILES = 1.6;
+// Tiles ahead from which the far picture is used.
+const FAR_FROM = 1.3;
+
 // The sea or the stars, seen past the edge of the floor or through holes in it.
 class Under {
     private var mSkin as Picture;
     private var mTop as Picture;
+    // Both layers, FAR_REPEAT times across, for where many tiles would be seen at once.
+    private var mFar as Picture;
     private var mTints as Array<Number>;
     private var mFills as Array<Number>;
     // Metres that a tile covers, how far down it lies, and how fast each of the two layers drifts in metres a second.
@@ -198,12 +206,19 @@ class Under {
     function initialize(skin as ResourceId, top as ResourceId, tile as Float, deep as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>) {
         mSkin = copied(skin);
         mTop = copied(top);
+        mFar = newPicture(FAR_SHEET, FAR_SHEET);
         mTile = tile;
         mDeep = deep;
         mDrift = drift;
         mTints = tints;
         mFills = fills;
         mLook = {:transform => mMatrix, :tintColor => 0xFFFFFF, :filterMode => Graphics.FILTER_MODE_BILINEAR};
+        var dc = mFar.getDc();
+        var part = FAR_SHEET / FAR_REPEAT;
+        for (var i = 0; i < FAR_REPEAT * FAR_REPEAT; i++) {
+            dc.drawScaledBitmap(i % FAR_REPEAT * part, i / FAR_REPEAT * part, part, part, mSkin);
+            dc.drawScaledBitmap(i % FAR_REPEAT * part, i / FAR_REPEAT * part, part, part, mTop);
+        }
     }
 
     private function copied(id as ResourceId) as Picture {
@@ -222,17 +237,20 @@ class Under {
         dc.setColor(mFills[hour], mFills[hour]);
         dc.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         mLook[:tintColor] = mTints[hour];
-        cover(dc, eye, mSkin, scale, zero, nearest, farthest, 0, 0.0);
-        cover(dc, eye, mTop, scale, zero, nearest, farthest, 2, 0.37);
+        if (farthest * (eye.z + mDeep) > mTile * FAR_FROM) {
+            cover(dc, eye, mFar, mTile * FAR_REPEAT, scale, zero, nearest, farthest, 0, 0.0);
+        } else {
+            cover(dc, eye, mSkin, mTile, scale, zero, nearest, farthest, 0, 0.0);
+            cover(dc, eye, mTop, mTile, scale, zero, nearest, farthest, 2, 0.37);
+        }
     }
 
-    private function cover(dc as Graphics.Dc, eye as Eye, skin as Picture, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, drift as Number, off as Float) as Void {
+    private function cover(dc as Graphics.Dc, eye as Eye, skin as Picture, tile as Float, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, drift as Number, off as Float) as Void {
         var high = eye.z + mDeep;
         var across = scale[0] / high;
         var along = scale[1] / high;
         var s = eye.sin;
         var c = eye.cos;
-        var tile = mTile;
         var pixel = skin.getWidth() / tile;
         var half = tile / 2;
         var radius = tile * 0.72;
@@ -241,6 +259,9 @@ class Under {
         var reach = farthest * high;
         var close = nearest * high;
         var wide = (PLAN_WIDE / 2) / across;
+        // Beyond this the sea is its mean colour.
+        if (reach > tile * FAR_TILES) { reach = tile * FAR_TILES; }
+        if (wide > reach) { wide = reach; }
         var middle = (reach + close) / 2;
         var i0 = Math.floor((eye.x + s * middle - moveX) / tile).toNumber();
         var j0 = Math.floor((eye.y + c * middle - moveY) / tile).toNumber();

@@ -134,12 +134,13 @@ def main():
     roomy = maximum_filter(heights(world, False), round(2 * EYE_ROOM / STEP) + 1)
     tile = round(T.FLOOR_TILE * T.FLOOR_FINE)
     across = round(2 * T.FLOOR / T.FLOOR_TILE)
-    tiles = []
+    tiles, whole = [], []
     for j in range(across):
         for i in range(across):
             cut = np.s_[j * tile:(j + 1) * tile, i * tile:(i + 1) * tile]
             near = walked(world, ground, i, j) and solid[cut].max() > 0.5
             tiles.append(len(names) if near else -1)
+            whole.append(int(solid[cut].min() > 0.97))
             if near:
                 paint(f"stone{j:02d}{i:02d}", floor[cut], solid[cut])
     far, clear, _ = done["far"]
@@ -169,7 +170,7 @@ def main():
             x, y, scale, z = (*at, *(1, 0)[len(at) - 2:])
             standing.append([k, round(x, 3), round(y, 3), scale, z])
     book = dict(
-        things=listed, sprites=kinds, standing=standing, tiles=tiles, ground=packed(ground), roomy=packed(roomy), holes=bool(solid.min() < 0.5),
+        things=listed, sprites=kinds, standing=standing, tiles=tiles, ground=packed(ground), roomy=packed(roomy), holes=bool(solid.min() < 0.5), solid=whole,
         floor=first_floor, far=first_far, floorLight=places["floor"], farLight=places["far"], sky=sky, border=grounds, tint=[word(np.array(h["hero"]) / 255) for h in world.hours],
         lamps=[h["lamps"] for h in world.hours], air=[h["air"][2] for h in world.hours])
     (folder / "world.json").write_text(json.dumps(book, separators=(",", ":")))
