@@ -86,17 +86,14 @@ class Count {
     }
 
     function advance(ms as Number, walk as Walk) as Void {
-        for (var i = 0; i < mTags.size(); i++) { mTags[i].advance(ms); }
         for (var i = 0; i < mLit.size(); i++) {
             var fire = mLit[i];
-            fire.advance(ms);
             var full = mFires[i][2].toFloat();
             if (fire.size < full) { fire.size = (fire.size + full * ms / FIRE_GROW_MS).toFloat(); }
         }
         var hero = walk.hero;
-        mThing.advance(ms);
-        mThing.x = (hero.x + Math.sin(mThing.clock / 500.0) * 0.6).toFloat();
-        mThing.y = (hero.y + Math.cos(mThing.clock / 500.0) * 0.6).toFloat();
+        mThing.x = (hero.x + Math.sin(mFx.clock / 500.0) * 0.6).toFloat();
+        mThing.y = (hero.y + Math.cos(mFx.clock / 500.0) * 0.6).toFloat();
         mThing.z = (hero.z + (mStopped ? 0.1 : 0.75)).toFloat();
         mHotMs -= mHotMs > ms ? ms : mHotMs;
         for (var i = 0; i < mLit.size() && mHotMs == 0; i++) {
@@ -232,7 +229,6 @@ class Dawn {
 
     function advance(ms as Number) as Void {
         mMs += ms;
-        for (var i = 0; i < mLamps.size(); i++) { mLamps[i].advance(ms); }
     }
 
     function over() as Boolean {

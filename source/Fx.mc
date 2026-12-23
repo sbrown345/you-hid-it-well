@@ -6,7 +6,8 @@ import Toybox.WatchUi;
 const GLOW_SIDES = [20, 32, 48, 72, 104, 150];
 const FIRE_GLOW = 0xB04A12;
 const POOL_FLAT = 0.3;
-const FLAKES = 17;
+const FLAKES = 12;
+const MOTES = 11;
 const FLARE = [[0.45, 1, 0], [0.8, 0, 1], [1.25, 2, 0], [1.6, 1, 1], [2.1, 3, 0]] as Array<Array<Numeric>>;
 const RAYS = 4;
 const GLITTER = 9;
@@ -35,7 +36,8 @@ class Fx {
     private var mSuns as Array<Array<Numeric>?>;
     // Curtains of light on black, to be added to the sky. Null where there are none.
     private var mCurtains as WatchUi.BitmapResource?;
-    private var mClock as Number = 0;
+    // Milliseconds in this world.
+    var clock as Number = 0;
     private var mWidth as Number;
     private var mWorld as String;
     private var mSparksMs as Number = 0;
@@ -105,7 +107,7 @@ class Fx {
     }
 
     function advance(ms as Number) as Void {
-        mClock += ms;
+        clock += ms;
         mSparksMs -= mSparksMs > ms ? ms : mSparksMs;
         shake -= shake * ms / 400;
         if (shake < 0.3) { shake = 0.0; }
@@ -113,7 +115,7 @@ class Fx {
 
     // Moves the picture up or down for a shake.
     function jolt() as Float {
-        return shake == 0 ? 0.0 : Math.round(Math.sin(mClock / 23.0) * shake).toFloat();
+        return shake == 0 ? 0.0 : Math.round(Math.sin(clock / 23.0) * shake).toFloat();
     }
 
     // The sun or the moon, and an aurora: behind everything but the sky.
@@ -145,7 +147,7 @@ class Fx {
 
     // How bright the sky is from lightning just now, from 0 to 1. It flickers twice.
     private function lightning() as Float {
-        var at = mClock % BOLT_EVERY_MS;
+        var at = clock % BOLT_EVERY_MS;
         if (!storm() || at >= BOLT_MS) { return 0.0; }
         return (at < 90 || (at > 170 && at < 260) ? 1.0 : 0.3) * (1 - at.toFloat() / BOLT_MS);
     }
@@ -153,7 +155,7 @@ class Fx {
     private function bolt(dc as Graphics.Dc, eye as Eye) as Void {
         var level = lightning();
         if (level == 0) { return; }
-        var seed = mClock / BOLT_EVERY_MS;
+        var seed = clock / BOLT_EVERY_MS;
         dc.setFill((level * 150).toNumber() << 24 | 0xC8D8FF);
         dc.fillRectangle(0, 0, mWidth, eye.horizon);
         var x = mWidth / 2 + within(seed * 2.1 - eye.heading) * FOCAL;
@@ -174,9 +176,9 @@ class Fx {
     }
 
     private function shootingStar(dc as Graphics.Dc, eye as Eye) as Void {
-        var at = mClock % STAR_EVERY_MS;
+        var at = clock % STAR_EVERY_MS;
         if (at >= STAR_MS) { return; }
-        var seed = mClock / STAR_EVERY_MS;
+        var seed = clock / STAR_EVERY_MS;
         var part = at.toFloat() / STAR_MS;
         var x = (seed * 173) % mWidth + part * 170 - 60;
         var y = 24 + (seed * 37) % 50 + part * 60;
@@ -194,7 +196,7 @@ class Fx {
         dc.setFill(0x1CFFE8B0);
         dc.setAntiAlias(true);
         for (var i = 0; i < RAYS; i++) {
-            var way = i * FULL_TURN / RAYS + mClock / 16000.0;
+            var way = i * FULL_TURN / RAYS + clock / 16000.0;
             var s = Math.sin(way);
             var c = Math.cos(way);
             dc.fillPolygon([[x, y], [x + (s - c * 0.13) * 420, y + (c + s * 0.13) * 420], [x + (s + c * 0.13) * 420, y + (c - s * 0.13) * 420]] as Array<Graphics.Point2D>);
@@ -211,8 +213,8 @@ class Fx {
         dc.setPenWidth(2);
         dc.setStroke(0xD0000000 | sun[2].toNumber());
         for (var i = 0; i < GLITTER; i++) {
-            var wide = (5 + i * 2) * (1 + Math.sin(mClock / 230.0 + i * 2.3)) / 2;
-            var off = Math.sin(mClock / 700.0 + i * 1.9) * (3 + i * 1.5);
+            var wide = (5 + i * 2) * (1 + Math.sin(clock / 230.0 + i * 2.3)) / 2;
+            var off = Math.sin(clock / 700.0 + i * 1.9) * (3 + i * 1.5);
             dc.drawLine(x + off - wide, eye.horizon + 4 + i * 3, x + off + wide, eye.horizon + 4 + i * 3);
         }
     }
@@ -233,7 +235,7 @@ class Fx {
     // Something was learned: sparks fly up round the hero.
     function celebrate() as Void {
         mSparksMs = SPARKS_MS.toNumber();
-        mSpark = mClock;
+        mSpark = clock;
     }
 
     private function sparks(dc as Graphics.Dc) as Void {
@@ -272,7 +274,7 @@ class Fx {
         var picture = mCurtains as WatchUi.BitmapResource;
         dc.setBlendMode(Graphics.BLEND_MODE_ADDITIVE);
         for (var i = 0; i < 2; i++) {
-            var x = (-eye.heading * FOCAL + mClock / (i == 0 ? 60.0 : -85.0) + i * 230).toNumber() % CURTAIN_WIDE;
+            var x = (-eye.heading * FOCAL + clock / (i == 0 ? 60.0 : -85.0) + i * 230).toNumber() % CURTAIN_WIDE;
             if (x > 0) { x -= CURTAIN_WIDE; }
             var y = eye.horizon - CURTAIN_HIGH - 34 - i * 26;
             dc.drawBitmap(x, y, picture);
@@ -293,7 +295,7 @@ class Fx {
         }
         var kind = mAirs[mShop.hour];
         if (kind == AIR_NONE) { return; }
-        var clock = mClock;
+        var clock = self.clock;
         var turn = eye.heading * FOCAL;
         var round = mWidth + 40;
         dc.setAntiAlias(true);
@@ -317,7 +319,7 @@ class Fx {
             }
         } else {
             var night = kind == AIR_FIREFLIES;
-            for (var i = 0; i < 15; i++) {
+            for (var i = 0; i < MOTES; i++) {
                 var x = (i * 97 + clock * (1 + i % 3) / 90 - turn).toNumber() % round;
                 if (x < 0) { x += round; }
                 var y = 70 + (i * 53 + clock * (2 + i % 2) / 160) % 200;
@@ -334,18 +336,26 @@ class Fx {
 }
 
 const FAR_SHEET = 384;
-const FAR_TILES = 1.6;
-// Tiles ahead from which the far picture is used.
+// How many tiles lie side by side on the sheet for what is far off, and on that for what is near.
+const FAR_REPEAT = 4;
+const CLOSE_REPEAT = 2;
+// Metres ahead, in tiles, beyond which the sea is its mean colour, and those from which the far sheet is used.
+const FAR_TILES = 6.4;
 const FAR_FROM = 1.3;
+const WASH_TILES = 1.6;
+// Metres beyond the edge of the view.
+const SHEET_SPARE = 0.5;
 
 // The sea or the stars, seen past the edge of the floor or through holes in it.
 class Under {
-    private var mSkin as Picture;
-    private var mTop as Picture;
-    // Both layers, mRepeat times across, for where many tiles would be seen at once, or for everything.
+    // The crests alone, once they wash over the floor.
+    private var mTop as Picture?;
+    private var mTopId as ResourceId;
+    // Both layers, a few times across, so that one or two draws cover all that is seen of them.
+    private var mClose as Picture;
     private var mFar as Picture;
-    private var mRepeat as Number;
-    private var mAlways as Boolean;
+    // Metres ahead, in tiles, beyond which there is only the mean colour.
+    private var mLast as Float;
     private var mTints as Array<Number>;
     private var mFills as Array<Number>;
     // Metres that it lies below the floor, or 0 where there is nothing below it.
@@ -359,24 +369,30 @@ class Under {
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as Look;
 
-    function initialize(skin as ResourceId, top as ResourceId, tile as Float, down as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>, repeat as Number, always as Boolean) {
-        mRepeat = repeat;
-        mAlways = always;
-        mSkin = copied(skin);
-        mTop = copied(top);
-        mFar = newPicture(FAR_SHEET, FAR_SHEET);
+    function initialize(skin as ResourceId, top as ResourceId, tile as Float, down as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>, last as Float) {
+        mLast = last;
         mTile = tile;
         deep = down;
         mDrift = drift;
         mTints = tints;
         mFills = fills;
         mLook = {:transform => mMatrix, :tintColor => 0xFFFFFF, :filterMode => Graphics.FILTER_MODE_BILINEAR};
-        var dc = mFar.getDc();
+        mTopId = top;
+        var low = copied(skin);
+        var high = copied(top);
+        mClose = sheet(low, high, CLOSE_REPEAT);
+        mFar = sheet(low, high, FAR_REPEAT);
+    }
+
+    private function sheet(low as Picture, high as Picture, repeat as Number) as Picture {
+        var out = newPicture(FAR_SHEET, FAR_SHEET);
+        var dc = out.getDc();
         var part = FAR_SHEET / repeat;
         for (var i = 0; i < repeat * repeat; i++) {
-            dc.drawScaledBitmap(i % repeat * part, i / repeat * part, part, part, mSkin);
-            dc.drawScaledBitmap(i % repeat * part, i / repeat * part, part, part, mTop);
+            dc.drawScaledBitmap(i % repeat * part, i / repeat * part, part, part, low);
+            dc.drawScaledBitmap(i % repeat * part, i / repeat * part, part, part, high);
         }
+        return out;
     }
 
     private function copied(id as ResourceId) as Picture {
@@ -395,12 +411,8 @@ class Under {
         dc.setColor(mFills[hour], mFills[hour]);
         dc.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         mLook[:tintColor] = mTints[hour];
-        if (mAlways || farthest * (eye.z + deep) > mTile * FAR_FROM) {
-            cover(dc, eye, mFar, mTile * mRepeat, scale, zero, nearest, farthest, 0, 0.0);
-        } else {
-            cover(dc, eye, mSkin, mTile, scale, zero, nearest, farthest, 0, 0.0);
-            cover(dc, eye, mTop, mTile, scale, zero, nearest, farthest, 2, 0.37);
-        }
+        var far = farthest * (eye.z + deep) > mTile * FAR_FROM;
+        cover(dc, eye, far ? mFar : mClose, mTile, far ? FAR_REPEAT : CLOSE_REPEAT, scale, zero, nearest, farthest, 0, mLast);
     }
 
     // The part of the plan's rows from `top` to `bottom` that is dry land beyond the bank, or null if all of it is.
@@ -447,47 +459,62 @@ class Under {
         dc.setFill((level * 170).toNumber() << 24 | mFills[hour]);
         dc.fillRectangle(0, 0, PLAN_WIDE, NEAR_ROWS);
         mLook[:tintColor] = 0xFFFFFF;
-        cover(dc, eye, mTop, mTile * 0.6, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE, 2, 0.0);
+        var top = mTop;
+        if (top == null) {
+            top = copied(mTopId);
+            mTop = top;
+        }
+        cover(dc, eye, top, mTile * 0.6, 1, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE, 2, WASH_TILES);
     }
 
-    private function cover(dc as Graphics.Dc, eye as Eye, skin as Picture, tile as Float, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, drift as Number, off as Float) as Void {
+    // Lays sheets of `repeat` by `repeat` tiles over what the camera sees between two distances in camera heights. They
+    // start at whichever tile is at the corner of that, so there are as few as can be: each costs most of a millisecond.
+    private function cover(dc as Graphics.Dc, eye as Eye, sheet as Picture, tile as Float, repeat as Number, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, drift as Number, last as Float) as Void {
         var high = eye.z + deep;
         var across = scale[0] / high;
         var along = scale[1] / high;
         var s = eye.sin;
         var c = eye.cos;
-        var pixel = skin.getWidth() / tile;
-        var half = tile / 2;
-        var radius = tile * 0.72;
-        var moveX = off * tile + mClock / 1000.0 * mDrift[drift];
-        var moveY = off * tile + mClock / 1000.0 * mDrift[drift + 1];
-        var reach = farthest * high;
+        var whole = tile * repeat;
+        var pixel = sheet.getWidth() / whole;
+        var radius = whole * 0.71;
+        var moveX = mClock / 1000.0 * mDrift[drift] - eye.x;
+        var moveY = mClock / 1000.0 * mDrift[drift + 1] - eye.y;
         var close = nearest * high;
-        var wide = (PLAN_WIDE / 2) / across;
-        // Beyond this the sea is its mean colour.
-        if (reach > tile * FAR_TILES) { reach = tile * FAR_TILES; }
-        if (wide > reach) { wide = reach; }
-        var middle = (reach + close) / 2;
-        var i0 = Math.floor((eye.x + s * middle - moveX) / tile).toNumber();
-        var j0 = Math.floor((eye.y + c * middle - moveY) / tile).toNumber();
-        var many = Math.ceil((reach - close) / 2 / tile + 0.5).toNumber();
-        var side = Math.ceil(wide / tile + 0.5).toNumber();
-        if (side > many) { many = side; }
-        for (var j = j0 - many; j <= j0 + many; j++) {
-            for (var i = i0 - many; i <= i0 + many; i++) {
-                var dx = i * tile + moveX - eye.x;
-                var dy = (j + 1) * tile + moveY - eye.y;
-                var midX = dx + half;
-                var midY = dy - half;
+        var reach = farthest * high;
+        if (reach > tile * last) { reach = tile * last; }
+        if (reach <= close) { return; }
+        // The corners of what is seen, from the camera.
+        var closeSide = close * VIEW_SLOPE + SHEET_SPARE;
+        var side = reach * VIEW_SLOPE + SHEET_SPARE;
+        var sideX = side * c.abs();
+        var sideY = side * s.abs();
+        var closeX = closeSide * c.abs();
+        var closeY = closeSide * s.abs();
+        var west = least(reach * s - sideX, close * s - closeX);
+        var east = -least(-reach * s - sideX, -close * s - closeX);
+        var south = least(reach * c - sideY, close * c - closeY);
+        var north = -least(-reach * c - sideY, -close * c - closeY);
+        west = Math.floor((west - moveX) / tile) * tile + moveX;
+        south = Math.floor((south - moveY) / tile) * tile + moveY;
+        for (var y = south; y < north; y += whole) {
+            for (var x = west; x < east; x += whole) {
+                var midX = x + whole / 2;
+                var midY = y + whole / 2;
                 var ahead = midX * s + midY * c;
                 var aside = midX * c - midY * s;
-                if (ahead + radius < close || ahead - radius > reach || aside - radius > wide || aside + radius < -wide) { continue; }
+                if (ahead + radius < close || ahead - radius > reach || aside - radius > side || aside + radius < -side) { continue; }
+                var top = y + whole;
                 mMatrix.setMatrix([
-                    c * across / pixel, s * across / pixel, PLAN_WIDE / 2 + (dx * c - dy * s) * across,
-                    -s * along / pixel, c * along / pixel, zero - (dx * s + dy * c) * along
+                    c * across / pixel, s * across / pixel, PLAN_WIDE / 2 + (x * c - top * s) * across,
+                    -s * along / pixel, c * along / pixel, zero - (x * s + top * c) * along
                 ] as Six);
-                dc.drawBitmap2(0, 0, skin, mLook);
+                dc.drawBitmap2(0, 0, sheet, mLook);
             }
         }
+    }
+
+    private function least(a as Float, b as Float) as Float {
+        return a < b ? a : b;
     }
 }

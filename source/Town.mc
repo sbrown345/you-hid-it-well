@@ -58,10 +58,17 @@ const GROUP_FAR = 0;
 const GROUP_COMING = 1;
 const GROUP_NEAR = 2;
 const STAND_IN_PIXELS = 9216;
+const FOOT_AWAY = 20.0;
+// Something round is left out beyond this many times its height: there it has some 20 pixels, or a lamp 16.
+const SPECK = 16.0;
+const SPECK_LAMP = 20.0;
+// What stands higher than this is on top of something, and shows as long as that does.
+const RAISED = 2.0;
 
 // Metres to the right of the camera, ahead of it and below it.
 typedef Corner as [Float, Float, Float];
 typedef Spot as [Float, Float];
+typedef Listed as Array<Float> or Array<Picture> or Picture or Number;
 
 // A rectangle of the world, or something round that always shows its front.
 class Face {
@@ -93,6 +100,9 @@ class Face {
     var foot as Float = 0.0;
     // Its chunk was let go of.
     var gone as Boolean = false;
+    // For something round: what the list that is being made shows of it, and its height.
+    var shown as Picture?;
+    var shownHigh as Number = 0;
     var glowHigh as Float = 0.0;
     var glowWide as Float = 0.0;
 
@@ -147,13 +157,18 @@ class Town {
     private var mChunks as Array<Chunk> = [] as Array<Chunk>;
     private var mSmalls as Array<Face> = [] as Array<Face>;
     private var mSmallBytes as Number = 0;
-    // For each face or shape: what it is, its numbers, its pictures and their width and height. Else an actor.
-    private var mList as Array<Array<Float> or Array<Picture> or Number> = [] as Array<Array<Float> or Array<Picture> or Number>;
+    // For each face: what it is, its numbers, its pictures and their width and height. For each shape: that it is one, its
+    // numbers, its picture and the picture's height. Else an actor.
+    private var mList as Array<Listed> = [] as Array<Listed>;
     private var mOrder as Array<Number> = [] as Array<Number>;
     private var mLead as Float = 0.0;
     private var mLarge as Array<Face> = [] as Array<Face>;
     private var mReach as Float = LARGE_REACH;
     private var mFrame as Number = 1;
+    // Something on the list has got a picture, or a better one, since it was made.
+    var fresh as Boolean = false;
+    // What was sorted is gone, because a chunk was let go of. It can't be picked from until it is sorted again.
+    var torn as Boolean = false;
     // Where the search for something unpainted goes on: which chunk, thing and face.
     private var mStale as Array<Number> = [0, 0, 0] as Array<Number>;
     // What is seen but not painted under this light, farthest first.
@@ -187,7 +202,13 @@ class Town {
             shape.glowHigh = p[12].toFloat();
             shape.glowWide = p[13].toFloat();
             shape.hours = p[14];
-            if (p[15] == 1) { shape.standIn(); }
+            if (p[15] == 1) {
+                shape.standIn();
+            } else if (shape.metresWide < shape.metresHigh * 2) {
+                // Low and wide, it would be part of the horizon.
+                var speck = shape.metresHigh * (shape.glowWide > 0 ? SPECK_LAMP : SPECK);
+                if (shape.until > speck) { shape.until = speck.toNumber(); }
+            }
             shapes.add(shape);
         }
     }
@@ -202,6 +223,7 @@ class Town {
         mChunks.remove(chunk);
         mStale = [0, 0, 0] as Array<Number>;
         mOrder = [] as Array<Number>;
+        torn = true;
         for (var i = 0; i < chunk.things.size(); i++) {
             var own = chunk.things[i];
             for (var k = 0; k < own.size(); k++) {
@@ -225,7 +247,7 @@ class Town {
             var kind = mList[i] as Number;
             var which = kind >= 0 ? 0 : kind == SHAPE ? 1 : kind == WALL ? 2 : 3;
             many[which] += 1;
-            i += kind >= 0 ? 1 : 5;
+            i += kind >= 0 ? 1 : kind == SHAPE ? 4 : 5;
         }
         return many[0] + "/" + many[1] + "/" + many[2] + "/" + many[3];
     }
@@ -249,6 +271,7 @@ class Town {
         }
         face.small = pieces;
         face.smallStamp = mShop.stamp;
+        if (face.seen == mFrame) { fresh = true; }
         while (mSmallBytes > SMALL_BYTES) {
             var worst = mSmalls[0];
             for (var i = 1; i < mSmalls.size(); i++) { if (mSmalls[i].seen < worst.seen) { worst = mSmalls[i]; } }
@@ -272,6 +295,7 @@ class Town {
             mLarge.add(face);
         }
         face.large = pieces;
+        fresh = true;
         while (bytes > LARGE_BYTES) {
             var worst = mLarge[0];
             var most = -1.0;
@@ -343,6 +367,7 @@ class Town {
     // The first half of listing, a frame before the second so that neither frame is a long one.
     function sort(eye as Eye, lead as Float) as Void {
         mLead = lead;
+        torn = false;
         var s = Math.sin(eye.heading + lead).toFloat();
         var c = Math.cos(eye.heading + lead).toFloat();
         // Until the next list the view turns on, so a fast turn needs to see farther round.
@@ -388,6 +413,7 @@ class Town {
     // The second half: the faces of what was sorted.
     function pick(eye as Eye) as Void {
         mFrame++;
+        fresh = false;
         mWantedFar = NOT_SEEN;
         wanted = null;
         if (mReach < LARGE_REACH) { mReach += 0.06; }
@@ -415,7 +441,7 @@ class Town {
         mDull = [] as Array<Face>;
         var hour = 1 << mShop.hour;
         var order = mOrder;
-        var out = [] as Array<Array<Float> or Array<Picture> or Number>;
+        var out = [] as Array<Listed>;
         for (var k = order.size() - 1; k >= 0; k--) {
             var i = order[k] % SORT_EACH;
             var far = order[k] / SORT_BY / PLACE_UNIT;
@@ -478,8 +504,15 @@ class Town {
             } else {
                 var stand = chunk.standing[i - things];
                 var shape = shapes[stand[SHAPE_KIND].toNumber()];
-                if (far > shape.until || shape.hours & hour == 0) { continue; }
-                show(out, SHAPE, stand, pictures(shape, far));
+                if ((far > shape.until && stand[6] < RAISED) || shape.hours & hour == 0) { continue; }
+                // Many stand about of the same shape, and near ones want better pictures.
+                if (shape.seen != mFrame || far < LARGE_REACH) {
+                    var some = pictures(shape, far);
+                    shape.shown = some.size() == 0 ? null : some[0];
+                    shape.shownHigh = some.size() == 0 ? 0 : some[0].getHeight();
+                }
+                var picture = shape.shown;
+                if (picture != null) { out.addAll([SHAPE, stand, picture, shape.shownHigh] as Array<Listed>); }
             }
         }
         mList = out;
@@ -499,14 +532,10 @@ class Town {
         return all;
     }
 
-    private function show(out as Array<Array<Float> or Array<Picture> or Number>, kind as Number, numbers as Array<Float>, pieces as Array<Picture>) as Void {
+    private function show(out as Array<Listed>, kind as Number, numbers as Array<Float>, pieces as Array<Picture>) as Void {
         // It isn't painted yet.
         if (pieces.size() == 0) { return; }
-        out.add(kind);
-        out.add(numbers);
-        out.add(pieces);
-        out.add(pieces[0].getWidth());
-        out.add(pieces[0].getHeight());
+        out.addAll([kind, numbers, pieces, pieces[0].getWidth(), pieces[0].getHeight()] as Array<Listed>);
     }
 
     // What stands between the camera and this hero is left out.
@@ -521,8 +550,6 @@ class Town {
         var middle = width / 2;
         var matrix = mMatrix;
         var look = mLook;
-        // Its second number stays 0: what is upright stays upright.
-        var six = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0] as Six;
         var list = mList;
         var cast = actors;
         var burning = mShop.lamps > GLOW_FROM;
@@ -557,38 +584,42 @@ class Town {
                 continue;
             }
             var g = list[i + 1] as Array<Float>;
-            var pieces = list[i + 2] as Array<Picture>;
-            var wide = list[i + 3] as Number;
-            var high = list[i + 4] as Number;
-            i += 5;
             if (kind == SHAPE) {
                 var dx = g[1] - x;
                 var dy = g[2] - y;
                 var ahead = dx * s + dy * c;
+                i += 4;
                 if (ahead < 0.6) { continue; }
                 var metre = FOCAL / ahead;
                 var across = middle + (dx * c - dy * s) * metre;
                 var half = g[3] * metre / 2;
-                if (across < -half || across - half > width) { continue; }
-                if (ahead < clear && g[3] < NARROW && across + half > clearLeft && across - half < clearRight) { continue; }
-                var tall = g[4] * metre;
-                var scale = tall / high;
+                var left = across - half;
+                if (left > width || across < -half) { continue; }
+                if (ahead < clear && half < NARROW / 2 * metre && across + half > clearLeft && left < clearRight) { continue; }
+                var high = list[i - 1] as Number;
                 var above = z - g[6];
                 var foot = horizon + above * metre;
-                if (g[5] > 0 && ahead > g[5] + 1) { foot = horizon + above * FOCAL / (ahead - g[5]); }
-                six[0] = scale;
-                six[2] = across - wide * scale / 2;
-                six[3] = 0.0;
-                six[5] = horizon + above * metre - tall;
-                six[4] = (foot - six[5]) / high;
-                matrix.setMatrix(six);
-                dc.drawBitmap2(0, 0, pieces[0], look);
+                var tall = g[4] * metre;
+                var scale = tall / high;
+                var down = scale;
+                // Farther off, that its foot reaches forward is less than a pixel.
+                if (ahead < FOOT_AWAY) {
+                    var reach = g[5];
+                    if (reach > 0 && ahead > reach + 1) { down = (horizon + above * FOCAL / (ahead - reach) - foot + tall) / high; }
+                }
+                // Its second number stays 0: what is upright stays upright.
+                matrix.setMatrix([scale, 0.0, left, 0.0, down, foot - tall]);
+                dc.drawBitmap2(0, 0, list[i - 2] as Picture, look);
                 if (burning) {
                     var shape = shapes[g[SHAPE_KIND].toNumber()];
                     if (shape.glowWide > 0) { fx.glow(dc, across, horizon + (above - shape.glowHigh) * metre, shape.glowWide * metre); }
                 }
                 continue;
             }
+            var pieces = list[i + 2] as Array<Picture>;
+            var wide = list[i + 3] as Number;
+            var high = list[i + 4] as Number;
+            i += 5;
             if (kind == SLOPE) {
                 if (clear > 0) {
                     // Its middle and half of its longer diagonal stand for it.

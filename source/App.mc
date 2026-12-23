@@ -50,6 +50,9 @@ class GameView extends WatchUi.View {
     var play as Play?;
     var plates as Plates?;
     var title as Title?;
+    // Where a finger that steers has slid to since the last frame. A slide sends dozens of events a second, and only the
+    // last one counts.
+    var finger as Array<Number>?;
     // For Pilot.
     var pilot as Boolean = false;
     var choice as Number = 0;
@@ -160,6 +163,7 @@ class GameView extends WatchUi.View {
         var walking = p != null && p.walk != null && plates == null && !p.covered();
         if (walking != mWalking) {
             mWalking = walking;
+            finger = null;
             if (p != null && p.walk != null) { (p.walk as Walk).letGo(); }
             setLayout(walking ? mZones : [] as Array<WatchUi.Drawable>);
         }
@@ -268,6 +272,11 @@ class GameView extends WatchUi.View {
             return;
         }
         mSign = null;
+        var at = finger;
+        if (at != null) {
+            finger = null;
+            if (p.walk != null && !p.covered()) { steer(p.walk as Walk, at[0], at[1]); }
+        }
         // The GPU draws the picture while the app works out the next one.
         p.draw(dc, ms);
         p.advance(ms > MAX_STEP_MS ? MAX_STEP_MS : ms);
@@ -281,6 +290,10 @@ class GameView extends WatchUi.View {
             dropLife();
             begin();
         }
+    }
+
+    function steer(w as Walk, x as Numeric, y as Numeric) as Void {
+        w.hold(x - mWidth / 2, mHeight * STICK_PART - y);
     }
 
     // Lamps along the bottom that come on as the world is painted.
@@ -536,21 +549,24 @@ class GameInput extends WatchUi.BehaviorDelegate {
             if (mOnSky && "sky".equals(zone.identifier)) { (mView.play as Play).sky(); }
             mOnHero = false;
             mOnSky = false;
-            mSteering = false;
-            w.letGo();
+            letGo(w);
         }
         return true;
     }
 
     // A finger that slides from one zone to the next lights nothing, but sends drags.
     function onDrag(event as WatchUi.DragEvent) as Boolean {
+        var type = event.getType();
+        if (mSteering && type == WatchUi.DRAG_TYPE_CONTINUE) {
+            mView.finger = event.getCoordinates();
+            return true;
+        }
         var w = walk();
         if (w == null) { return true; }
         mOnHero = false;
         mOnSky = false;
-        if (event.getType() == WatchUi.DRAG_TYPE_STOP) {
-            mSteering = false;
-            w.letGo();
+        if (type == WatchUi.DRAG_TYPE_STOP) {
+            letGo(w);
         } else {
             var at = event.getCoordinates();
             if (mSteering || at[1] > mTall * SKY_PART) { steer(w, at[0], at[1]); }
@@ -560,6 +576,12 @@ class GameInput extends WatchUi.BehaviorDelegate {
 
     private function steer(w as Walk, x as Numeric, y as Numeric) as Void {
         mSteering = true;
-        w.hold(x - mWide / 2, mTall * STICK_PART - y);
+        mView.steer(w, x, y);
+    }
+
+    private function letGo(w as Walk) as Void {
+        mSteering = false;
+        mView.finger = null;
+        w.letGo();
     }
 }

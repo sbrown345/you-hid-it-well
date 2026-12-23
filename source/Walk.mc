@@ -58,6 +58,13 @@ const HORIZON_HIGH = 110.0;
 const BOUNCE_VIEW = 0.25;
 const WORK_MS = 5;
 const HURRY_MS = 40;
+// What is seen is listed again after this long if the camera has turned by so much, or a while later if it has moved or
+// something was painted, and soon after that anyway for whoever comes and goes.
+const LIST_TURNED_MS = 350;
+const LIST_TURN = 0.15;
+const LIST_MS = 650;
+const LIST_METRES = 0.8;
+const LIST_LAST_MS = 900;
 // Seconds ahead that the list of what is seen has to last.
 const LIST_LEAD = 0.17;
 // A group takes this many lists to change from its picture to itself.
@@ -121,6 +128,13 @@ class Walk {
     private var mHigh as Float = 0.0;
     private var mSpin as Float = 0.0;
     private var mTurn as Number = 0;
+    // When and from where what is seen was listed last, and whether only the first half of that is done.
+    private var mListMs as Number = 0;
+    private var mListX as Float = 0.0;
+    private var mListY as Float = 0.0;
+    private var mListWay as Float = 0.0;
+    private var mListCast as Number = 0;
+    private var mSorted as Boolean = false;
     private var mPiece as Number = 0;
     private var mBounce as Number = 0;
     private var mStride as Float = 0.0;
@@ -313,17 +327,32 @@ class Walk {
         world.stream(hero.x, hero.y);
         world.floor.look(eye);
         world.floor.follow(eye);
-        // Of five frames two list what is seen, and two paint.
-        mTurn = (mTurn + 1) % 5;
-        if (mTurn == 0) {
-            world.town.sort(eye, mSpin * LIST_LEAD);
-        } else if (mTurn == 1) {
+        mTurn++;
+        mListMs += ms;
+        // What is seen is listed in two frames, and in others things are painted.
+        if (mSorted && !world.town.torn) {
+            mSorted = false;
             world.town.pick(eye);
+        } else if (mSorted || (mListMs >= LIST_TURNED_MS && listsAgain())) {
+            mListMs = 0;
+            mListX = eye.x;
+            mListY = eye.y;
+            mListWay = eye.heading;
+            mListCast = world.town.actors.size();
+            mSorted = true;
+            world.town.sort(eye, mSpin * LIST_LEAD);
         } else if (mTurn % 2 == 0 || world.floor.behind()) {
             world.shop.work(WORK_MS);
         }
         if (world.shop.hurried()) { world.shop.work(HURRY_MS); }
         world.floor.plan(eye);
+    }
+
+    // Whether enough has changed since what is seen was listed.
+    private function listsAgain() as Boolean {
+        if (mListMs < LIST_MS) { return within(eye.heading - mListWay).abs() > LIST_TURN; }
+        return mListMs >= LIST_LAST_MS || world.town.fresh || world.town.actors.size() != mListCast
+            || (eye.x - mListX).abs() + (eye.y - mListY).abs() > LIST_METRES;
     }
 
     private function animate(ms as Number) as Void {

@@ -20,6 +20,7 @@ const NEAR_ENOUGH = 0.12;
 const MARK_FROM = 0.55;
 const MARK_LAST = 2.3;
 const MARK_IN = 20;
+const MARK_SIDE = 40;
 
 // The cat, which knows where to go next. In a world with ways it leads there along them, and looks round for the hero.
 class Guide {
@@ -33,10 +34,12 @@ class Guide {
     private var mFollows as Boolean = false;
     private var mStill as Boolean = false;
     private var mWorld as World;
+    private var mMark as Picture = newPicture(MARK_SIDE, MARK_SIDE);
 
     function initialize(figure as Figure, world as World, ways as Dictionary?) {
         cat = figure;
         mWorld = world;
+        paintMark();
         if (ways != null) {
             mPlaces = ways["places"] as Array<Array<Numeric>>;
             mNext = ways["next"] as Array<Array<Number>>;
@@ -189,8 +192,15 @@ class Guide {
         var way = within((Math.atan2(cat.x - eye.x, cat.y - eye.y) - eye.heading).toFloat());
         if (way.abs() < MARK_FROM || mFollows) { return; }
         if (way.abs() > MARK_LAST) { way = way < 0 ? -MARK_LAST : MARK_LAST; }
-        var x = width / 2 + Math.sin(way) * (width / 2 - MARK_IN);
-        var y = width / 2 - Math.cos(way) * (width / 2 - MARK_IN);
+        var out = width / 2 - MARK_IN;
+        dc.drawBitmap(width / 2 + Math.sin(way) * out - MARK_SIDE / 2, width / 2 - Math.cos(way) * out - MARK_SIDE / 2, mMark);
+    }
+
+    private function paintMark() as Void {
+        var dc = mMark.getDc();
+        clean(dc);
+        var x = MARK_SIDE / 2;
+        var y = MARK_SIDE / 2;
         dc.setAntiAlias(true);
         for (var k = 0; k < 2; k++) {
             var r = 11 - 2 * k;

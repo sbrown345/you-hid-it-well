@@ -8,6 +8,8 @@ const TALK_REACH = 2.5;
 const HIDE_REACH = 2.5;
 const HIDE_HIGH = 1.7;
 const ECHO_REACH = 1.0;
+// No spot can be reached from farther off.
+const SPOT_REACH = 6.0;
 const SHUT_MS = 350;
 const PICK_MS = 1100;
 // Longer for an hour, which has to be chosen first.
@@ -94,6 +96,8 @@ class Play {
     private var mPlaces as Array<Array>;
     private var mGuide as Guide?;
     private var mAnimals as Array<Figure> = [] as Array<Figure>;
+    private var mPeopleMs as Number = 0;
+    private var mPeopleTurn as Boolean = false;
     private var mEchoes as Array<Spinner?> = [] as Array<Spinner?>;
     // What turns in the air at some places, and the fact that ends it.
     private var mShown as Array<[Spinner, String]> = [] as Array<[Spinner, String]>;
@@ -753,15 +757,17 @@ class Play {
         mFx.advance(ms);
         world.floor.advance(ms);
         w.advance(ms);
-        people(ms, w.hero);
-        (mGuide as Guide).advance(ms, w.hero);
-        for (var i = 0; i < mShown.size(); i++) { mShown[i][0].advance(ms); }
-        for (var i = 0; i < mEchoes.size(); i++) {
-            var one = mEchoes[i];
-            if (one == null) { continue; }
-            one.advance(ms);
-            if (one.near(w.hero.x, w.hero.y) < ECHO_REACH && (one.z - w.hero.z - 0.4).abs() < 1.1) { remember(i, one); }
+        var hero = w.hero;
+        // The people and the echoes take turns: neither is missed in one frame.
+        mPeopleMs += ms;
+        mPeopleTurn = !mPeopleTurn;
+        if (mPeopleTurn) {
+            people(mPeopleMs, hero);
+            mPeopleMs = 0;
+        } else {
+            listen(hero);
         }
+        (mGuide as Guide).advance(ms, hero);
         if (w.landed > 1) { land(w); }
         if (w.edgeMs > EDGE_MS && !mSaidEdge && mCount == null) {
             mSaidEdge = true;
@@ -794,25 +800,42 @@ class Play {
         }
     }
 
+    // Takes the echo that the hero has walked into.
+    private function listen(hero as Figure) as Void {
+        var x = hero.x;
+        var y = hero.y;
+        var echoes = mEchoes;
+        for (var i = 0; i < echoes.size(); i++) {
+            var one = echoes[i];
+            if (one == null || (one.x - x).abs() > ECHO_REACH) { continue; }
+            if (one.near(x, y) < ECHO_REACH && (one.z - hero.z - 0.4).abs() < 1.1) { remember(i, one); }
+        }
+    }
+
     private function people(ms as Number, hero as Figure) as Void {
         var talking = mPanel instanceof Talk ? (mPanel as Talk).speaker() : "";
         var by = null as Figure?;
         var least = 99.0;
-        for (var i = 0; i < mPeople.size(); i++) {
-            var person = mPeople[i];
-            if (!person.here || person.figure == (mGuide as Guide).cat) { continue; }
+        var x = hero.x;
+        var y = hero.y;
+        var cat = (mGuide as Guide).cat;
+        var people = mPeople;
+        for (var i = 0; i < people.size(); i++) {
+            var person = people[i];
             var f = person.figure;
-            var far = f.near(hero.x, hero.y);
+            if (!person.here || f == cat) { continue; }
+            var far = f.near(x, y);
             if (far < least) {
                 least = far;
                 by = f;
             }
             f.advance(ms);
-            f.pose = f.model.name.equals(talking) ? (f.clock / 450 % 3 == 0 ? 1 : 2) : f.clock / 1300 % 4 == 0 ? 1 : 0;
+            f.pose = talking.length() > 0 && f.model.name.equals(talking) ? (f.clock / 450 % 3 == 0 ? 1 : 2) : f.clock / 1300 % 4 == 0 ? 1 : 0;
         }
         (walk as Walk).person = by;
-        for (var i = 0; i < mAnimals.size(); i++) {
-            var a = mAnimals[i];
+        var animals = mAnimals;
+        for (var i = 0; i < animals.size(); i++) {
+            var a = animals[i];
             a.advance(ms);
             a.pose = (a.clock / 1400 + i) % 4 == 0 ? 1 : 0;
             if (a.squash > 0) {
@@ -875,8 +898,12 @@ class Play {
             return;
         }
         if (w.hero.z > 1.6) { return; }
-        var spots = mPeople.size() + mPlaces.size();
+        var many = mPeople.size();
+        var spots = many + mPlaces.size();
         for (var i = 0; i < spots; i++) {
+            // Most are far away, and dropped before anything has to be made for them.
+            var aside = (i < many ? mPeople[i].figure.x : mPlaces[i - many][1] as Numeric) - x;
+            if (aside > SPOT_REACH || aside < -SPOT_REACH) { continue; }
             var at = spotAt(i);
             if (at == null) { continue; }
             var far = Math.sqrt((at[0] - x) * (at[0] - x) + (at[1] - y) * (at[1] - y));

@@ -62,7 +62,7 @@ const ARRIVE_REACH = 9.0;
 // What is wanted before the eyes open. The rest comes while one looks round.
 const OPEN_REACH = 26.0;
 const GROUNDS_HELD = 6;
-const SCAN_EVERY = 6;
+const SCAN_EVERY = 9;
 const PART_OPENED = 0.15;
 
 // The heights of a chunk.
@@ -97,6 +97,8 @@ class World {
     private var mGroundIds as Array<ResourceId?>;
     // The heights that were used last come first.
     private var mGrounds as Array<Heights> = [] as Array<Heights>;
+    // The one that was asked last.
+    private var mLatest as Heights?;
     private var mScan as Number = 0;
     private var mLoaded as Number = 0;
     // Where the hero was when there was nothing left to load.
@@ -266,15 +268,21 @@ class World {
     }
 
     private function look(forCamera as Boolean, x as Float, y as Float, beyond as Float) as Float {
+        var half = self.half;
         var east = x + half;
         var south = half - y;
         if (east < 0 || south < 0) { return beyond; }
         var i = (east / CHUNK_METRES).toNumber();
         var j = (south / CHUNK_METRES).toNumber();
+        var across = self.across;
         if (i >= across || j >= across) { return beyond; }
         var key = j * across + i;
-        var held = mGrounds.size() > 0 && mGrounds[0].key == key ? mGrounds[0] : heights(key);
-        if (held == null) { return beyond; }
+        var held = mLatest;
+        if (held == null || held.key != key) {
+            held = heights(key);
+            if (held == null) { return beyond; }
+            mLatest = held;
+        }
         var at = ((south - j * CHUNK_METRES) / GROUND_STEP).toNumber() * GROUND_ACROSS + ((east - i * CHUNK_METRES) / GROUND_STEP).toNumber();
         return (forCamera ? held.roomy : held.ground)[at] * GROUND_UNIT;
     }
