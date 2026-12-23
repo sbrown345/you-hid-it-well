@@ -1,0 +1,18 @@
+{
+  "title": "You Hid It Well",
+  "about": "A small 3D adventure about a lost property clerk, three past lives and a cat. Somebody hid something four thousand years ago, and the label is in your handwriting.",
+  "controls": {
+    "up": "Walk. Tap to keep walking",
+    "down": "Step back",
+    "start": "Talk, hide, leap, flap",
+    "back": "Leave",
+    "touch": "Drag on the ground to walk and turn. Tap the sky to change the hour"
+  },
+  "background": "#120a3a",
+  "accent": "#ffc94a",
+  "keys": {
+    "w": "up",
+    "s": "down",
+    "j": "start"
+  }
+}

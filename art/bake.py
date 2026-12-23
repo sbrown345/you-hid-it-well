@@ -29,6 +29,7 @@ SKY_ROWS = 48
 # Metres to a cell of the height map, and to a unit of height.
 STEP, UNIT = 0.25, 0.06
 # Metres the camera keeps from walls.
+TRUNK = 0.6
 EYE_ROOM = 0.5
 # How much of the sky's light gets into the darkest corner.
 SHADE = 0.12
@@ -191,7 +192,7 @@ def packed(ground):
 
 
 def heights(world, solid):
-    """How high one stands at every place, by row from the north. The camera passes through posts and over the edge."""
+    """How high one stands at every place, by row from the north. The camera passes through posts, but not trunks, and over the edge."""
     n = round(2 * T.FLOOR / STEP)
     at = -T.FLOOR + (np.arange(n) + 0.5) * STEP
     x, y = np.meshgrid(at, -at)
@@ -201,12 +202,12 @@ def heights(world, solid):
         u, v = (x - px) * c + (y - py) * s, (y - py) * c - (x - px) * s
         top = h - abs(u) * fall[0] if fall else h
         out = np.where((abs(u) < w / 2 + 0.12) & (abs(v) < d / 2 + 0.12), np.maximum(out, top), out)
+    for s in world.sprites:
+        radius, high = s.solid
+        for a in s.at if radius and (solid or radius >= TRUNK) else ():
+            px, py, scale, z = (*a, *(1, 0)[len(a) - 2:])
+            out = np.where(np.hypot(x - px, y - py) < radius * scale + 0.12, np.maximum(out, high * scale + z), out)
     if solid:
-        for s in world.sprites:
-            radius, high = s.solid
-            for a in s.at if radius else ():
-                px, py, scale, z = (*a, *(1, 0)[len(a) - 2:])
-                out = np.where(np.hypot(x - px, y - py) < radius * scale + 0.12, np.maximum(out, high * scale + z), out)
         edge = np.maximum(abs(x), abs(y)) > T.FLOOR - 0.8
         if world.outside:
             edge |= np.vectorize(world.outside)(x, y)

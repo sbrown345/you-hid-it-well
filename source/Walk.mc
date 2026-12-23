@@ -175,6 +175,16 @@ class Walk {
         }
     }
 
+    // On top of something thin.
+    function perch(x as Float, y as Float) as Void {
+        hero.x = x;
+        hero.y = y;
+        hero.z = world.ground(x, y);
+        up = false;
+        flying = false;
+        mRise = 0.0;
+    }
+
     // Off something springy.
     function bounce(speed as Float, ms as Number) as Void {
         up = true;

@@ -370,6 +370,7 @@ class Play {
     function act() as Void {
         var w = walk as Walk;
         if (w.held) { return; }
+        look(w);
         if (!inReach(w)) {
             w.leap();
             return;
@@ -555,6 +556,7 @@ class Play {
         var spot = (last["hides"] as Array<Array>)[which];
         var w = walk as Walk;
         w.stop();
+        if (w.up) { w.perch((spot[2] as Numeric).toFloat(), (spot[3] as Numeric).toFloat()); }
         w.hero.pose = POSE_KNEEL;
         for (var i = 0; i < 3; i++) { mStory.forget(mId, "hid:" + ((last["hides"] as Array<Array>)[i][0] as String)); }
         count.stop();
