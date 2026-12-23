@@ -70,7 +70,7 @@ class World {
         mGround = unpack(book["ground"] as String);
         mRoomy = unpack(book["roomy"] as String);
         shop = new Shop(book, kit[1] as Array<ResourceId>, kit[2] as Array<ResourceId>, hour);
-        floor = new Floor(wide, tall, shop, book, $.under(which));
+        floor = new Floor(wide, tall, shop, book, $.under(which), $.softOf(which));
         sky = new Sky(wide, tall, shop);
         town = new Town(wide, tall, shop, book);
         shop.stock(floor, sky, town);

@@ -9,6 +9,9 @@ const PALETTE = 256;
 const CAST_BYTES = 420000;
 // The distance at which a figure's picture is drawn at its own size.
 const FIGURE_AWAY = 3.7;
+const SMOKE_AWAY = 13;
+const BREATH_AWAY = 6;
+const MOUTH = 1.0;
 
 // A model's pictures hold numbers of paints, and a table for each hour says how the light colours each paint.
 class Model {
@@ -164,6 +167,7 @@ class Figure extends Actor {
     var size as Float = 1.0;
     // How much it is squashed just now, as when somebody lands on it.
     var squash as Float = 0.0;
+    var breathes as Boolean = false;
     protected var mCast as Cast;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     protected var mLook as Look;
@@ -193,7 +197,8 @@ class Figure extends Actor {
         if (turn < 0) { turn += VIEWS; }
         var mirrored = turn > VIEWS / 2;
         if (mirrored) { turn = VIEWS - turn; }
-        show(dc, turn * model.poses + (pose < model.poses ? pose : 0), mirrored, across, eye.horizon + (eye.z - z) * metre, metre / FOCAL * FIGURE_AWAY * size);
+        show(dc, turn * model.poses + pose, mirrored, across, eye.horizon + (eye.z - z) * metre, metre / FOCAL * FIGURE_AWAY * size);
+        if (breathes && ahead < BREATH_AWAY && turn > 0) { fx.breath(dc, across + (mirrored ? -0.14 : 0.14) * metre, eye.horizon + (eye.z - z - MOUTH) * metre, metre, clock); }
     }
 
     // Draws a picture with its foot at this place on the screen.
@@ -224,6 +229,7 @@ class Spinner extends Figure {
         var foot = (eye.horizon + (eye.z - up) * metre).toFloat();
         if (warm) { fx.pool(dc, across, eye.horizon + (eye.z - z) * metre, glow * 1.4 * metre); }
         show(dc, clock / every % model.poses, false, across, foot, (metre / FOCAL * FIGURE_AWAY * size).toFloat());
+        if (warm && ahead < SMOKE_AWAY) { fx.smoke(dc, across, foot - glowHigh * 2 * metre, metre * size, clock); }
         if (glow > 0) {
             var flicker = warm ? 1 + Math.sin(clock / 47.0) * 0.08 + Math.sin(clock / 83.0) * 0.08 : 1.0;
             fx.shine(dc, across, foot - glowHigh * metre, glow * metre * flicker, warm);

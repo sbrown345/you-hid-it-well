@@ -226,7 +226,7 @@ def write_resources(world, names, folder):
     title = world.name.capitalize()
     lines = [f'    <bitmap id="{title}{k:03d}" filename="{name}.png" automaticPalette="true" dithering="none"/>' for k, name in enumerate(names)]
     lights = [f"light{k}x{i}" for k in range(len(world.hours)) for i in range(LIGHT_ROWS * LIGHT_COLUMNS)]
-    lines += [f'    <bitmap id="{title}{name.capitalize()}" filename="{name}.png" automaticPalette="false" dithering="none"/>' for name in lights]
+    lines += [f'    <bitmap id="{title}{name.capitalize()}" filename="{name}.png" automaticPalette="false" dithering="none" packingFormat="png"/>' for name in lights]
     (folder / "world.xml").write_text("<resources>\n<drawables>\n" + "\n".join(lines) + f'\n</drawables>\n    <jsonData id="{title}" filename="world.json"/>\n</resources>\n')
     table = lambda ids: ",".join((chr(10) + "    " if k and k % 8 == 0 else " " if k else "") + f"Rez.Drawables.{title}{i}" for k, i in enumerate(ids))
     source = T.ROOT / "source" / "baked"

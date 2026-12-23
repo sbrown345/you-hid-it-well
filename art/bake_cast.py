@@ -23,7 +23,7 @@ from scipy.spatial import cKDTree
 import plan as T
 from develop import blocks, gamma, read
 
-GROUPS = ("sky", "key", "rim", "fire")
+GROUPS = ("sky", "key", "rim", "fire", "glow")
 CELL, FOOT, SUPER, PAINTS = 128, 116, 3, 255
 WORLD_OF = dict(
     sael=("school", "between"), oan=("school",), dovic=("school",), pim=("school",), athren=("school",),
@@ -43,20 +43,20 @@ def cell(path):
     a = blocks(alpha, SUPER)
     solid = np.maximum(a, 1e-3)[..., None]
     p = blocks(paint, SUPER) / solid
-    # How much of each light every pixel gets, whatever its paint.
-    got = [blocks(l, SUPER).sum(-1) / np.maximum(blocks(paint, SUPER).sum(-1), 1e-3) for l in lights]
-    glows = blocks(lights[0], SUPER) / solid
-    return a, p, np.stack(got, -1), glows
+    *lights, glow = lights
+    # How much of each light every pixel gets, whatever its paint. What glows by itself is in each of them by a quarter.
+    got = [np.maximum(blocks(l - glow / len(lights), SUPER).sum(-1), 0) / np.maximum(blocks(paint, SUPER).sum(-1), 1e-3) for l in lights]
+    return a, p, np.stack(got, -1), np.clip(blocks(glow, SUPER) / solid, 0, 1)
 
 
-def lit(paints, got, hour):
+def lit(paints, got, glow, hour):
     """The colours of paints under one hour: the shade, the sun or moon from one side, an edge of light, and fire."""
     sun = np.array(hour["morning"]) + np.array(hour["evening"])
     sky = np.array(hour["sky"])
     fire = FIRE * hour["lamps"] * (0.9 if hour["name"] == "last" else 0.28)
     light = got[:, :1] * sky * 1.15 + got[:, 1:2] * (sun * 0.72 + sky * 0.1) + got[:, 2:3] * (sun * 0.55 + sky * 0.75) + got[:, 3:4] * fire
     # A little of the shade's own colour everywhere, so that nobody is a hole in the night.
-    return gamma(np.clip(paints * (light + sky * 0.35 + 0.012), 0, 1))
+    return gamma(np.clip(paints * (light + sky * 0.35 + 0.012) + glow, 0, 1))
 
 
 def bake(job):
@@ -69,10 +69,12 @@ def bake(job):
     left, top, low = CELL // 2 - half, int(max(rows[0] - 1, 0)), int(rows[-1]) + 2
     cut = np.s_[top:low, left:left + 2 * half]
     solid = [c[0][cut] > 0.5 for c in cells]
-    own_glow = name in ("fire", "echo") or name == "lamp"
-    paints = np.concatenate([gamma(np.clip((c[3] if own_glow else c[1])[cut][s], 0, 1)) for c, s in zip(cells, solid)])
+    # A flame looks the same at every hour.
+    own_glow = name in ("fire", "echo")
+    paints = np.concatenate([gamma(np.clip(c[1][cut][s], 0, 1)) for c, s in zip(cells, solid)])
+    glow = np.concatenate([gamma(c[3][cut][s]) for c, s in zip(cells, solid)])
     got = np.concatenate([np.clip(c[2][cut][s], 0, 2) for c, s in zip(cells, solid)])
-    looks = np.concatenate([paints * 2.2, np.sqrt(got) * (0.0 if own_glow else 1.0)], 1)
+    looks = np.concatenate([paints * (0.0 if own_glow else 2.2), glow * 2.2, np.sqrt(got) * (0.0 if own_glow else 1.0)], 1)
     rng = np.random.default_rng(3)
     some = looks[rng.choice(len(looks), min(len(looks), 24000), replace=False)]
     centres, _ = kmeans2(some.astype(np.float64), PAINTS, 12, minit="++", seed=3)
@@ -81,7 +83,7 @@ def bake(job):
     linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((np.maximum(c, 0) + 0.055) / 1.055) ** 2.4)
     count = np.bincount(which, minlength=len(centres))
     mean = lambda v: np.stack([np.bincount(which, v[:, k], len(centres)) for k in range(v.shape[1])], 1) / np.maximum(count, 1)[:, None]
-    colour, lights = linear(mean(paints)), mean(got)
+    colour, lights, shine = linear(mean(paints)), mean(got), linear(mean(glow))
     out = T.ROOT / "resources" / "cast"
     table = np.array([number_colour(i) for i in range(256)], np.uint8)
     at = 0
@@ -96,7 +98,7 @@ def bake(job):
         rows_ = []
         for hour in days:
             row = np.zeros((256, 3))
-            row[1:len(centres) + 1] = gamma(np.clip(colour, 0, 1)) if own_glow else lit(colour, lights, hour)
+            row[1:len(centres) + 1] = gamma(np.clip(shine, 0, 1)) if own_glow else lit(colour, lights, shine, hour)
             rows_.append((row * 255).round().astype(np.uint8))
         light[world] = base64.b64encode(np.stack(rows_[:1] if own_glow else rows_).tobytes()).decode()
         if own_glow:
@@ -129,7 +131,7 @@ def main():
         for f in files:
             link = own / f.name
             link.unlink(missing_ok=True)
-            link.symlink_to(f)
+            link.symlink_to(f.resolve())
         jobs.append((name, own, hours))
     for old in out.glob("*"):
         old.unlink()

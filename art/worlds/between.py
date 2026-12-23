@@ -245,7 +245,7 @@ def recorder(kit):
 def dead_lamp(kit):
     kit.box("slab", (0.24, 0.24, 0.07), Move((0, 0, 0.04)))
     kit.lathe("dark", [(0.12, 0.07), (0.09, 0.12)], sides=10)
-    kit.lathe("glass", [(0.09, 0.12), (0.14, 0.24), (0.1, 0.42), (0.05, 0.5)], sides=10, tint=0.5)
+    kit.lathe("mist", [(0.09, 0.12), (0.14, 0.24), (0.1, 0.42), (0.05, 0.5)], sides=10, tint=0.5)
     kit.lathe("dark", [(0.12, 0.44), (0.03, 0.58)], sides=10)
 
 
@@ -425,7 +425,7 @@ HOURS = [
 
 def world():
     pieces = [
-        house.Sphinx(14.2, 0.2, 270), Door(0, 15.75), Sofa(0, -17.3), Tapes(-3.0, -16.4, 52),
+        house.Sphinx(14.2, 0.2, 270), Door(0, 15.75), Sofa(0, -17.3, 180), Tapes(-3.0, -16.4, 135),
         Underside("hub", "slate", (0, 90, 180, 270)), Underside("west", "beach", (0,)), Underside("east", "sand", (180,)), Underside("north", "snow", (270,)), Underside("south", "plank", (90,)),
     ]
     sprites = [
@@ -442,7 +442,6 @@ def world():
         T.Sprite("snowman", 2.0, 2.65, fell.snowman, [(3.4, 13.6)], 44, 0.65, solid=(0.45, 2.2)),
         T.Sprite("tall", 1.6, 2.8, fell.tall_stone, [(-1.9, 17.9), (2.3, 17.8, 0.92)], 44, 0.65, solid=(0.55, 2.5)),
         T.Sprite("recorder", 1.3, 1.3, recorder, [(2.5, -15.6)], 44, 0.3, solid=(0.5, 1.2)),
-        T.Sprite("deadlamp", 0.5, 0.65, dead_lamp, [(-1.9, -12.2), (-2.6, -13.1), (2.1, -12.3), (2.8, -13.3), (3.3, -14.4), (-3.1, -14.1)], 50, 0.1, 16),
         T.Sprite("umbrella", 2.2, 2.0, umbrella, [(-7.0, 7.4, 1, 1.6), (6.6, -8.4, 0.9, 0.6), (9.0, 10.4, 0.8, 3.0)], 36),
         T.Sprite("suitcase", 1.7, 1.3, suitcase, [(6.4, 6.8, 1, 0.7), (-6.4, -9.2, 1.1, 1.7), (-9.4, 11.0, 0.9, 0.4)], 36),
         T.Sprite("clock", 1.6, 2.2, clock, [(-5.6, -5.6, 1, 1.5), (7.6, 14.6, 1.1, 1.6)], 40, glow=(1.0, 1.9)),

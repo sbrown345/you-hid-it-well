@@ -1,3 +1,302 @@
 <resources>
-    <jsonData id="House" filename="../school/world.json"/>
+<drawables>
+    <bitmap id="House000" filename="obelisk-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House001" filename="obelisk-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House002" filename="obelisk-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House003" filename="obelisk-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House004" filename="obelisk-steptop.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House005" filename="obelisk-shaft-south.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House006" filename="obelisk-shaft-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House007" filename="obelisk-shaft-north.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House008" filename="obelisk-shaft-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House009" filename="obelisk-cap-south.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House010" filename="obelisk-cap-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House011" filename="obelisk-cap-north.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House012" filename="obelisk-cap-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House013" filename="pylon-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House014" filename="pylon-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House015" filename="pylon-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House016" filename="gate-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House017" filename="gate-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House018" filename="shelves-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House019" filename="shelves-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House020" filename="shelves-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House021" filename="shelves-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House022" filename="sphinx-paw-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House023" filename="sphinx-paw-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House024" filename="sphinx-paw-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House025" filename="sphinx-paw-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House026" filename="sphinx-front-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House027" filename="sphinx-front-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House028" filename="sphinx-front-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House029" filename="sphinx-front-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House030" filename="sphinx-back-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House031" filename="sphinx-back-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House032" filename="sphinx-back-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House033" filename="house-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House034" filename="house-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House035" filename="house-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House036" filename="house-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House037" filename="whitehouse-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House038" filename="whitehouse-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House039" filename="whitehouse-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House040" filename="whitehouse-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House041" filename="stall-screen.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House042" filename="stall-cloth.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House043" filename="stall-frame.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House044" filename="sprite-datepalm.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House045" filename="sprite-papyrus.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House046" filename="sprite-lotus.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House047" filename="sprite-brazier.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House048" filename="sprite-flag.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House049" filename="sprite-oiljars.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House050" filename="sprite-jar.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House051" filename="sprite-paintpots.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House052" filename="sprite-column.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House053" filename="sprite-sycamore.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House054" filename="sprite-basket.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House055" filename="sprite-oleander.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House056" filename="floor00.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House057" filename="floor01.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House058" filename="floor02.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House059" filename="floor03.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House060" filename="floor04.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House061" filename="floor05.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House062" filename="floor06.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House063" filename="floor07.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House064" filename="floor10.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House065" filename="floor11.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House066" filename="floor12.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House067" filename="floor13.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House068" filename="floor14.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House069" filename="floor15.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House070" filename="floor16.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House071" filename="floor17.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House072" filename="floor20.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House073" filename="floor21.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House074" filename="floor22.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House075" filename="floor23.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House076" filename="floor24.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House077" filename="floor25.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House078" filename="floor26.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House079" filename="floor27.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House080" filename="floor30.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House081" filename="floor31.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House082" filename="floor32.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House083" filename="floor33.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House084" filename="floor34.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House085" filename="floor35.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House086" filename="floor36.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House087" filename="floor37.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House088" filename="floor40.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House089" filename="floor41.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House090" filename="floor42.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House091" filename="floor43.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House092" filename="floor44.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House093" filename="floor45.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House094" filename="floor46.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House095" filename="floor47.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House096" filename="floor50.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House097" filename="floor51.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House098" filename="floor52.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House099" filename="floor53.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House100" filename="floor54.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House101" filename="floor55.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House102" filename="floor56.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House103" filename="floor57.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House104" filename="floor60.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House105" filename="floor61.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House106" filename="floor62.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House107" filename="floor63.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House108" filename="floor64.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House109" filename="floor65.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House110" filename="floor66.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House111" filename="floor67.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House112" filename="floor70.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House113" filename="floor71.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House114" filename="floor72.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House115" filename="floor73.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House116" filename="floor74.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House117" filename="floor75.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House118" filename="floor76.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House119" filename="floor77.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House120" filename="stone0206.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House121" filename="stone0207.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House122" filename="stone0208.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House123" filename="stone0209.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House124" filename="stone0304.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House125" filename="stone0305.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House126" filename="stone0306.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House127" filename="stone0307.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House128" filename="stone0308.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House129" filename="stone0309.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House130" filename="stone0310.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House131" filename="stone0311.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House132" filename="stone0312.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House133" filename="stone0403.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House134" filename="stone0404.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House135" filename="stone0405.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House136" filename="stone0406.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House137" filename="stone0407.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House138" filename="stone0408.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House139" filename="stone0409.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House140" filename="stone0410.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House141" filename="stone0411.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House142" filename="stone0412.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House143" filename="stone0502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House144" filename="stone0503.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House145" filename="stone0504.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House146" filename="stone0505.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House147" filename="stone0506.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House148" filename="stone0507.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House149" filename="stone0508.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House150" filename="stone0509.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House151" filename="stone0510.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House152" filename="stone0511.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House153" filename="stone0512.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House154" filename="stone0601.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House155" filename="stone0602.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House156" filename="stone0603.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House157" filename="stone0604.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House158" filename="stone0605.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House159" filename="stone0606.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House160" filename="stone0607.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House161" filename="stone0608.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House162" filename="stone0609.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House163" filename="stone0610.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House164" filename="stone0611.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House165" filename="stone0612.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House166" filename="stone0613.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House167" filename="stone0701.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House168" filename="stone0702.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House169" filename="stone0703.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House170" filename="stone0704.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House171" filename="stone0705.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House172" filename="stone0706.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House173" filename="stone0707.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House174" filename="stone0708.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House175" filename="stone0709.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House176" filename="stone0710.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House177" filename="stone0711.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House178" filename="stone0712.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House179" filename="stone0713.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House180" filename="stone0801.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House181" filename="stone0802.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House182" filename="stone0803.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House183" filename="stone0804.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House184" filename="stone0805.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House185" filename="stone0807.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House186" filename="stone0808.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House187" filename="stone0809.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House188" filename="stone0810.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House189" filename="stone0811.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House190" filename="stone0812.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House191" filename="stone0813.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House192" filename="stone0814.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House193" filename="stone0901.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House194" filename="stone0902.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House195" filename="stone0903.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House196" filename="stone0904.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House197" filename="stone0905.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House198" filename="stone0906.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House199" filename="stone0907.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House200" filename="stone0908.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House201" filename="stone0909.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House202" filename="stone0910.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House203" filename="stone0911.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House204" filename="stone0912.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House205" filename="stone0913.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House206" filename="stone0914.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House207" filename="stone1002.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House208" filename="stone1003.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House209" filename="stone1004.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House210" filename="stone1005.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House211" filename="stone1006.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House212" filename="stone1007.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House213" filename="stone1008.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House214" filename="stone1009.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House215" filename="stone1010.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House216" filename="stone1011.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House217" filename="stone1012.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House218" filename="stone1013.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House219" filename="stone1014.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House220" filename="stone1103.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House221" filename="stone1104.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House222" filename="stone1105.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House223" filename="stone1106.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House224" filename="stone1107.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House225" filename="stone1108.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House226" filename="stone1109.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House227" filename="stone1110.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House228" filename="stone1111.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House229" filename="stone1112.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House230" filename="stone1113.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House231" filename="stone1203.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House232" filename="stone1204.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House233" filename="stone1205.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House234" filename="stone1206.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House235" filename="stone1207.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House236" filename="stone1208.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House237" filename="stone1209.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House238" filename="stone1210.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House239" filename="stone1211.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House240" filename="stone1306.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House241" filename="stone1307.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House242" filename="stone1308.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House243" filename="stone1309.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House244" filename="stone1310.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House245" filename="stone1311.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House246" filename="stone1408.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House247" filename="stone1409.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House248" filename="stone1410.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House249" filename="far0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House250" filename="far1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House251" filename="far2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House252" filename="far3.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House253" filename="far4.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House254" filename="far5.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House255" filename="far6.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="House256" filename="far7.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="HouseLight0x0" filename="light0x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x1" filename="light0x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x2" filename="light0x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x3" filename="light0x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x4" filename="light0x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x5" filename="light0x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x6" filename="light0x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight0x7" filename="light0x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x0" filename="light1x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x1" filename="light1x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x2" filename="light1x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x3" filename="light1x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x4" filename="light1x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x5" filename="light1x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x6" filename="light1x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight1x7" filename="light1x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x0" filename="light2x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x1" filename="light2x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x2" filename="light2x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x3" filename="light2x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x4" filename="light2x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x5" filename="light2x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x6" filename="light2x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight2x7" filename="light2x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x0" filename="light3x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x1" filename="light3x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x2" filename="light3x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x3" filename="light3x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x4" filename="light3x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x5" filename="light3x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x6" filename="light3x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight3x7" filename="light3x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x0" filename="light4x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x1" filename="light4x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x2" filename="light4x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x3" filename="light4x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x4" filename="light4x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x5" filename="light4x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x6" filename="light4x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="HouseLight4x7" filename="light4x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+</drawables>
+    <jsonData id="House" filename="world.json"/>
 </resources>

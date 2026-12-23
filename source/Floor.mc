@@ -16,6 +16,10 @@ class Floor {
     private var mFirst as Number;
     private var mLight as Array<Number>;
     private var mUnder as Under?;
+    // The colour of a footprint, or 0 where the ground is hard.
+    private var mSoft as Number;
+    // How far the sea has come over the floor, from 0 to 1.
+    var flood as Float = 0.0;
     private var mMap as Picture;
     private var mMapDc as Graphics.Dc;
     private var mPatch as Picture;
@@ -40,13 +44,14 @@ class Floor {
     private var mHorizon as Float = -1.0;
     private var mWidth as Number;
 
-    function initialize(width as Number, height as Number, shop as Shop, book as Dictionary, under as Under?) {
+    function initialize(width as Number, height as Number, shop as Shop, book as Dictionary, under as Under?, soft as Number) {
         mShop = shop;
         mTiles = book["tiles"] as Array<Number>;
         mSolid = book["solid"] as Array<Number>;
         mFirst = book["floor"] as Number;
         mLight = book["floorLight"] as Array<Number>;
         mUnder = under;
+        mSoft = soft;
         mWidth = width;
         mMap = newPicture(FLOOR_SIDE * FLOOR_PIECES, FLOOR_SIDE * FLOOR_PIECES);
         mMapDc = mMap.getDc();
@@ -182,6 +187,24 @@ class Floor {
         mPatchDc.clearClip();
     }
 
+    // A footprint, where the ground is soft. It lasts until its tile is painted again, and on the coarse map until the
+    // hour changes.
+    function tread(x as Float, y as Float, way as Float, aside as Float) as Void {
+        var soft = mSoft;
+        if (soft == 0) { return; }
+        x += Math.cos(way) * aside;
+        y -= Math.sin(way) * aside;
+        print(mPatchDc, (x + FLOOR_HALF - mWest * TILE_METRES) * FLOOR_FINE, (FLOOR_HALF - y - mNorth * TILE_METRES) * FLOOR_FINE, way, 4, soft);
+        print(mMapDc, (x + FLOOR_HALF) * FLOOR_COARSE, (FLOOR_HALF - y) * FLOOR_COARSE, way, 2, soft);
+    }
+
+    // Two overlapping dots: a heel and a sole.
+    private function print(dc as Graphics.Dc, x as Numeric, y as Numeric, way as Float, size as Number, colour as Number) as Void {
+        dc.setFill(colour);
+        dc.fillCircle(x, y, size);
+        dc.fillCircle(x + Math.sin(way) * size * 1.3, y - Math.cos(way) * size * 1.3, size);
+    }
+
     // Paints the tile of the patch that most needs it. False when all are sharp.
     function sharpen() as Boolean {
         if (mSharp || mWest == NOTHING) { return false; }
@@ -232,6 +255,7 @@ class Floor {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
             place(eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], FLOOR_FINE, mWest * TILE_METRES - FLOOR_HALF, FLOOR_HALF - mNorth * TILE_METRES);
             plan.drawBitmap2(0, 0, mPatch, mLook);
+            if (flood > 0 && under != null) { under.wash(plan, eye, mShop.hour, flood); }
         } else {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
             place(eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], FLOOR_COARSE, -FLOOR_HALF, FLOOR_HALF);

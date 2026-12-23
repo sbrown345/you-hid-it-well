@@ -98,6 +98,7 @@ class Play {
 
     private var mCount as Count?;
     private var mDawn as Dawn?;
+    private var mLamps as Array<Lamp> = [] as Array<Lamp>;
 
     function initialize(width as Number, height as Number, story as Story, index as Number, life as Dictionary, song as Song, names as Dictionary<String, String>, sound as Sound) {
         mWidth = width;
@@ -137,6 +138,7 @@ class Play {
             var one = people[i];
             var person = new Person(i, new Figure(mCast, one["model"] as String, 0, 0, 0), one["at"] as Array<Array<Numeric>?>, one["name"] as String);
             mPeople.add(person);
+            person.figure.breathes = true;
             if ("cat".equals(one["model"] as String)) { mCat = person.figure; }
         }
         if (mCat == null) { mCat = new Figure(mCast, "cat", start[0], start[1], 0); }
@@ -159,6 +161,12 @@ class Play {
             one.glow = 0.9;
             one.glowHigh = 0.25;
             mEchoes.add(one);
+        }
+        if (mIndex == BETWEEN) {
+            for (var i = 0; i < mPeople.size(); i++) {
+                var at = mPeople[i].at[0];
+                if (at != null && mPeople[i].figure.model.name.equals("teague")) { mLamps = lampsRound(mCast, at[0].toFloat(), at[1].toFloat()); }
+            }
         }
         walk = new Walk(world, hero, mFx);
         (mCat as Figure).shadow = 0.2;
@@ -186,6 +194,7 @@ class Play {
             actors.add(f);
         }
         actors.addAll(mAnimals as Array<Actor>);
+        actors.addAll(mLamps as Array<Actor>);
         for (var i = 0; i < mEchoes.size(); i++) {
             var one = mEchoes[i];
             if (one != null) { actors.add(one); }
@@ -361,7 +370,7 @@ class Play {
     function act() as Void {
         var w = walk as Walk;
         if (w.held) { return; }
-        if (mNear < 0 || w.up) {
+        if (!inReach(w)) {
             w.leap();
             return;
         }
@@ -370,6 +379,12 @@ class Play {
             return;
         }
         meet(mNear);
+    }
+
+    // In the air START flaps, except by a hiding place that is up there too.
+    private function inReach(w as Walk) as Boolean {
+        if (mNear < 0) { return false; }
+        return !w.up || (mCount != null && (((mLife["last"] as Dictionary)["hides"] as Array<Array>)[mNear][4] as Numeric) > HIDE_HIGH);
     }
 
     // The sky was tapped: the eyes close, and open at another hour.
@@ -486,7 +501,7 @@ class Play {
                 mPanel = new Tune(mWidth, mSong, [0, 1, 2] as Array<Number>, true, mSound);
                 return;
             } else if (what == :countUp) {
-                mDawn = new Dawn(mWidth, world, mCast, walk as Walk, mSound);
+                mDawn = new Dawn(mWidth, world, mLamps, mSound);
                 return;
             } else if (what == :choose) {
                 mChoices = step[1] as Array<Dictionary>;
@@ -515,6 +530,7 @@ class Play {
         mStory.save();
         mSound.play(SOUND_LEARN);
         buzz(40, 60);
+        mFx.celebrate();
         hint();
     }
 
@@ -568,6 +584,7 @@ class Play {
         var count = mCount;
         if (count != null) {
             count.advance(ms, w);
+            world.floor.flood = mId.equals("school") ? count.gone() : 0.0;
             var said = count.said();
             if (said != null) { mCall = said; }
             if (count.failed() && !w.held) {
@@ -748,8 +765,8 @@ class Play {
         } else if (mToastMs > 0) {
             mToast.draw(dc, ms);
         } else if (dawn == null && mShut == 0) {
-            var say = mLeaving > 0 ? "AGAIN TO LEAVE" : mNear >= 0 && !w.up ? mNearLabel : count == null ? goal() : mCall;
-            if (mNear >= 0 && !w.up && mLeaving == 0) { button(dc, mWidth - 66); }
+            var say = mLeaving > 0 ? "AGAIN TO LEAVE" : inReach(w) ? mNearLabel : count == null ? goal() : mCall;
+            if (inReach(w) && mLeaving == 0) { button(dc, mWidth - 66); }
             mGoal.draw(dc, say);
         }
         if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
@@ -792,6 +809,7 @@ class Play {
             }
             mStory.hour = hour;
             mCount = null;
+            world.floor.flood = 0.0;
             mFx.shake = 0.0;
             if (hour == LAST_HOUR) {
                 var start = mLife["start"] as Array<Numeric>;

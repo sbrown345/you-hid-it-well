@@ -47,3 +47,8 @@ function airOf(world as String) as Array {
     }
     return [[AIR_FIREFLIES, AIR_FIREFLIES, AIR_FIREFLIES, AIR_MOTES, AIR_MOTES], [null, null, null, [3.14, 24, 0xFFE0B0, 1, 26, 0], [3.14, 60, 0xFFF4D0, 1, 30, 0]], 0x4A5AA0, false];
 }
+
+// The colour of footprints, for ground that takes them.
+function softOf(world as String) as Number {
+    return world.equals("fell") ? 0x50405878 : world.equals("house") ? 0x40684020 : 0;
+}

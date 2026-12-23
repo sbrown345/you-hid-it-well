@@ -7,6 +7,16 @@ const GLOW_SIDES = [20, 32, 48, 72, 104, 150];
 const FIRE_GLOW = 0xB04A12;
 const POOL_FLAT = 0.3;
 const FLAKES = 26;
+const FLARE = [[0.45, 1, 0], [0.8, 0, 1], [1.25, 2, 0], [1.6, 1, 1], [2.1, 3, 0]] as Array<Array<Numeric>>;
+const RAYS = 4;
+const GLITTER = 9;
+const SPARKS = 10;
+const SPARKS_MS = 900.0;
+const BOLT_EVERY_MS = 7000;
+const BOLT_MS = 420;
+const STAR_EVERY_MS = 9000;
+const STAR_MS = 700;
+const BREATH_MS = 3400;
 
 // What drifts through the air at each hour of a world.
 enum { AIR_NONE, AIR_MOTES, AIR_FIREFLIES, AIR_SNOW, AIR_SAND, AIR_EMBERS }
@@ -24,9 +34,13 @@ class Fx {
     private var mAurora as Boolean;
     private var mClock as Number = 0;
     private var mWidth as Number;
+    private var mWorld as String;
+    private var mSparksMs as Number = 0;
+    private var mSpark as Number = 0;
 
     function initialize(world as String, width as Number, shop as Shop) {
         mShop = shop;
+        mWorld = world;
         mWidth = width;
         var look = $.airOf(world);
         mAirs = look[0] as Array<Number>;
@@ -89,6 +103,7 @@ class Fx {
 
     function advance(ms as Number) as Void {
         mClock += ms;
+        mSparksMs -= mSparksMs > ms ? ms : mSparksMs;
         shake -= shake * ms / 400;
         if (shake < 0.3) { shake = 0.0; }
     }
@@ -101,12 +116,15 @@ class Fx {
     // The sun or the moon, and an aurora: behind everything but the sky.
     function heavens(dc as Graphics.Dc, eye as Eye) as Void {
         if (mAurora && mShop.hour >= 2) { aurora(dc, eye); }
+        if (storm()) { bolt(dc, eye); }
+        if (mShop.hour == 3 || (mShop.hour < 3 && mWorld.equals("between"))) { shootingStar(dc, eye); }
         var sun = mSuns[mShop.hour];
         if (sun == null) { return; }
         var x = mWidth / 2 + within(sun[0] - eye.heading) * FOCAL;
         var y = eye.horizon - sun[1];
         var big = GLOW_SIDES.size() - 1;
         if (x < -90 || x > mWidth + 90) { return; }
+        if (mShop.hour == 1) { rays(dc, x, y); }
         add(dc, x, y, (sun[3] == 1 ? mFires : mGlows)[big]);
         add(dc, x, y, (sun[3] == 1 ? mFires : mGlows)[big - 1]);
         dc.setFill(0xFF000000 | sun[2].toNumber());
@@ -115,6 +133,134 @@ class Fx {
             // A moon with a bite out of it.
             dc.setFill(0x30000000);
             dc.fillCircle(x + 5, y - 3, sun[4] * 0.8);
+        }
+    }
+
+    private function storm() as Boolean {
+        return mShop.hour == LAST_HOUR && mWorld.equals("school");
+    }
+
+    // How bright the sky is from lightning just now, from 0 to 1. It flickers twice.
+    private function lightning() as Float {
+        var at = mClock % BOLT_EVERY_MS;
+        if (!storm() || at >= BOLT_MS) { return 0.0; }
+        return (at < 90 || (at > 170 && at < 260) ? 1.0 : 0.3) * (1 - at.toFloat() / BOLT_MS);
+    }
+
+    private function bolt(dc as Graphics.Dc, eye as Eye) as Void {
+        var level = lightning();
+        if (level == 0) { return; }
+        var seed = mClock / BOLT_EVERY_MS;
+        dc.setFill((level * 150).toNumber() << 24 | 0xC8D8FF);
+        dc.fillRectangle(0, 0, mWidth, eye.horizon);
+        var x = mWidth / 2 + within(seed * 2.1 - eye.heading) * FOCAL;
+        if (x < -40 || x > mWidth + 40) { x = mWidth / 2 + (seed % 5 - 2) * 70; }
+        dc.setAntiAlias(true);
+        dc.setStroke(0xFFFFFFFF);
+        var y = -10.0;
+        var step = (eye.horizon + 10) / 7;
+        for (var i = 0; i < 7; i++) {
+            var to = x + ((seed * 7 + i * 13) % 11 - 5) * 7;
+            dc.setPenWidth(i < 3 ? 5 : 3);
+            dc.drawLine(x, y, to, y + step);
+            if (i == 3) { dc.drawLine(to, y + step, to + 34, y + step * 2.2); }
+            x = to;
+            y += step;
+        }
+        dc.setAntiAlias(false);
+    }
+
+    private function shootingStar(dc as Graphics.Dc, eye as Eye) as Void {
+        var at = mClock % STAR_EVERY_MS;
+        if (at >= STAR_MS) { return; }
+        var seed = mClock / STAR_EVERY_MS;
+        var part = at.toFloat() / STAR_MS;
+        var x = (seed * 173) % mWidth + part * 170 - 60;
+        var y = 24 + (seed * 37) % 50 + part * 60;
+        dc.setAntiAlias(true);
+        dc.setPenWidth(3);
+        dc.setStroke((200 * (1 - part)).toNumber() << 24 | 0xDCE8FF);
+        dc.drawLine(x, y, x + 46, y + 16);
+        dc.setFill(0xFFFFFFFF);
+        dc.fillCircle(x + 46, y + 16, 3);
+        dc.setAntiAlias(false);
+    }
+
+    // Beams that turn slowly round a low sun.
+    private function rays(dc as Graphics.Dc, x as Numeric, y as Numeric) as Void {
+        dc.setFill(0x1CFFE8B0);
+        dc.setAntiAlias(true);
+        for (var i = 0; i < RAYS; i++) {
+            var way = i * FULL_TURN / RAYS + mClock / 16000.0;
+            var s = Math.sin(way);
+            var c = Math.cos(way);
+            dc.fillPolygon([[x, y], [x + (s - c * 0.13) * 420, y + (c + s * 0.13) * 420], [x + (s + c * 0.13) * 420, y + (c - s * 0.13) * 420]] as Array<Graphics.Point2D>);
+        }
+        dc.setAntiAlias(false);
+    }
+
+    // Sunlight or moonlight on the sea's far edge: over the floor, and under whatever stands on it.
+    function glitter(dc as Graphics.Dc, eye as Eye) as Void {
+        var sun = mSuns[mShop.hour];
+        if (sun == null || !mWorld.equals("school") || eye.z > PATCH_HIGHEST) { return; }
+        var x = mWidth / 2 + within(sun[0] - eye.heading) * FOCAL;
+        if (x < -60 || x > mWidth + 60) { return; }
+        dc.setPenWidth(2);
+        dc.setStroke(0xD0000000 | sun[2].toNumber());
+        for (var i = 0; i < GLITTER; i++) {
+            var wide = (5 + i * 2) * (1 + Math.sin(mClock / 230.0 + i * 2.3)) / 2;
+            var off = Math.sin(mClock / 700.0 + i * 1.9) * (3 + i * 1.5);
+            dc.drawLine(x + off - wide, eye.horizon + 4 + i * 3, x + off + wide, eye.horizon + 4 + i * 3);
+        }
+    }
+
+    // What a lens makes of a sun, in a line through the middle of the picture. Over everything.
+    private function flare(dc as Graphics.Dc, eye as Eye) as Void {
+        var sun = mSuns[mShop.hour];
+        if (sun == null || sun[3] != 1) { return; }
+        var x = within(sun[0] - eye.heading) * FOCAL;
+        if (x.abs() > mWidth / 2) { return; }
+        var y = eye.horizon - sun[1] - mWidth / 2;
+        for (var i = 0; i < FLARE.size(); i++) {
+            var f = FLARE[i];
+            add(dc, mWidth / 2 + x * (1 - f[0]), mWidth / 2 + y * (1 - f[0]), (f[2] == 1 ? mFires : mGlows)[f[1] as Number]);
+        }
+    }
+
+    // Something was learned: sparks fly up round the hero.
+    function celebrate() as Void {
+        mSparksMs = SPARKS_MS.toNumber();
+        mSpark = mClock;
+    }
+
+    private function sparks(dc as Graphics.Dc) as Void {
+        if (mSparksMs == 0) { return; }
+        var part = 1 - mSparksMs / SPARKS_MS;
+        dc.setFill((255 * (1 - part)).toNumber() << 24 | 0xFFE27A);
+        for (var i = 0; i < SPARKS; i++) {
+            var way = i * FULL_TURN / SPARKS + mSpark % 7;
+            var far = 24 + part * (70 + i % 3 * 26);
+            dc.fillCircle(mWidth / 2 + Math.sin(way) * far, mWidth * 0.62 - part * 90 + Math.cos(way) * far * 0.6, 5 - part * 3);
+        }
+    }
+
+    // Breath in the cold, from a mouth at x and y.
+    function breath(dc as Graphics.Dc, x as Numeric, y as Numeric, metre as Float, clock as Number) as Void {
+        if (!mWorld.equals("fell")) { return; }
+        var at = clock % BREATH_MS;
+        if (at > 1100) { return; }
+        var part = at / 1100.0;
+        dc.setFill((110 * (1 - part)).toNumber() << 24 | 0xFFFFFF);
+        dc.fillCircle(x + part * 0.16 * metre, y - part * 0.2 * metre, (0.04 + part * 0.09) * metre);
+    }
+
+    // Smoke off a fire.
+    function smoke(dc as Graphics.Dc, x as Numeric, y as Numeric, metre as Float, clock as Number) as Void {
+        for (var i = 0; i < 3; i++) {
+            var part = (clock / 2400.0 + i / 3.0);
+            part -= part.toNumber();
+            dc.setFill((95 * (1 - part)).toNumber() << 24 | 0x2A2430);
+            dc.fillCircle(x + Math.sin(clock / 900.0 + i * 2) * part * 0.35 * metre, y - part * 2.2 * metre, (0.18 + part * 0.42) * metre);
         }
     }
 
@@ -139,6 +285,13 @@ class Fx {
     // What drifts by, in front of everything. These also fill up the GPU's list of things to draw, so that it starts on
     // what is in there while the app still works.
     function air(dc as Graphics.Dc, eye as Eye) as Void {
+        flare(dc, eye);
+        sparks(dc);
+        var flash = lightning();
+        if (flash > 0) {
+            dc.setFill((flash * 70).toNumber() << 24 | 0xDCE8FF);
+            dc.fillRectangle(0, eye.horizon, mWidth, mWidth);
+        }
         var kind = mAirs[mShop.hour];
         if (kind == AIR_NONE) { return; }
         var clock = mClock;
@@ -243,6 +396,15 @@ class Under {
             cover(dc, eye, mSkin, mTile, scale, zero, nearest, farthest, 0, 0.0);
             cover(dc, eye, mTop, mTile, scale, zero, nearest, farthest, 2, 0.37);
         }
+    }
+
+    // Water over the near floor, thicker and thinner as the waves come and go.
+    function wash(dc as Graphics.Dc, eye as Eye, hour as Number, part as Float) as Void {
+        var level = part * (0.75 + 0.25 * Math.sin(mClock / 1100.0));
+        dc.setFill((level * 170).toNumber() << 24 | mFills[hour]);
+        dc.fillRectangle(0, 0, PLAN_WIDE, NEAR_ROWS);
+        mLook[:tintColor] = 0xFFFFFF;
+        cover(dc, eye, mTop, mTile * 0.6, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE, 2, 0.0);
     }
 
     private function cover(dc as Graphics.Dc, eye as Eye, skin as Picture, tile as Float, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, drift as Number, off as Float) as Void {

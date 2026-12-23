@@ -18,6 +18,8 @@ class Count {
     private var mLit as Array<Spinner> = [] as Array<Spinner>;
     private var mTags as Array<Spinner> = [] as Array<Spinner>;
     private var mBurner as Figure;
+    // The thing to be hidden, which goes round whoever has it.
+    private var mThing as Spinner;
     private var mWorld as World;
     private var mFx as Fx;
     private var mSound as Sound;
@@ -41,6 +43,8 @@ class Count {
         mFires = last["fires"] as Array<Array<Numeric>>;
         mBurner = new Figure(cast, burner["model"] as String, from[0], from[1], 0);
         mBurner.facing = Math.toRadians(from[2]).toFloat();
+        mThing = new Spinner(cast, (last["thing"] as String).substring("the ".length(), null) as String, 0, 0, 0);
+        mThing.glow = 0.7;
         var hides = last["hides"] as Array<Array>;
         for (var i = 0; i < hides.size(); i++) {
             var x = (hides[i][2] as Numeric).toFloat();
@@ -58,9 +62,14 @@ class Count {
     }
 
     function actors() as Array<Actor> {
-        var out = [mBurner] as Array<Actor>;
+        var out = [mBurner, mThing] as Array<Actor>;
         out.addAll(mTags as Array<Actor>);
         return out;
+    }
+
+    // How much of the count has gone, from 0 to 1.
+    function gone() as Float {
+        return (mAt + 1).toFloat() / mCalls.size();
     }
 
     function stop() as Void {
@@ -87,6 +96,10 @@ class Count {
             if (fire.size < full) { fire.size = (fire.size + full * ms / FIRE_GROW_MS).toFloat(); }
         }
         var hero = walk.hero;
+        mThing.advance(ms);
+        mThing.x = (hero.x + Math.sin(mThing.clock / 500.0) * 0.6).toFloat();
+        mThing.y = (hero.y + Math.cos(mThing.clock / 500.0) * 0.6).toFloat();
+        mThing.z = (hero.z + (mStopped ? 0.1 : 0.75)).toFloat();
         mHotMs -= mHotMs > ms ? ms : mHotMs;
         for (var i = 0; i < mLit.size() && mHotMs == 0; i++) {
             if (hero.z < 1.2 && mLit[i].near(hero.x, hero.y) < FIRE_HOT * mFires[i][2]) {
@@ -167,11 +180,22 @@ class Count {
 
 const UP_WORDS = ["YAN", "TAN", "TETHERA", "METHERA", "PIMP", "SETHERA", "LETHERA", "HOVERA", "DOVERA", "DICK"] as Array<String>;
 const RING_WIDE = 2.4;
+
+// The lamps that he put out, in a half ring behind him as one comes to him.
+function lampsRound(cast as Cast, x as Float, y as Float) as Array<Lamp> {
+    var out = [] as Array<Lamp>;
+    for (var i = 0; i < UP_WORDS.size(); i++) {
+        var way = HALF_TURN + (i - 4.5) * 0.34;
+        out.add(new Lamp(cast, x + Math.sin(way) * RING_WIDE, y + Math.cos(way) * RING_WIDE));
+    }
+    return out;
+}
+
 const DAWN_END_MS = 2600;
 
 // Counting up: every press lights a lamp round Teague, and the night turns a little further to morning.
 class Dawn {
-    private var mLamps as Array<Lamp> = [] as Array<Lamp>;
+    private var mLamps as Array<Lamp>;
     private var mWorld as World;
     private var mSound as Sound;
     private var mUp as Number = 0;
@@ -180,21 +204,13 @@ class Dawn {
     private var mHint as Label;
     private var mWidth as Number;
 
-    function initialize(width as Number, world as World, cast as Cast, walk as Walk, sound as Sound) {
+    function initialize(width as Number, world as World, lamps as Array<Lamp>, sound as Sound) {
         mWidth = width;
         mWorld = world;
         mSound = sound;
+        mLamps = lamps;
         mWord = new Label(width * 4 / 5, Graphics.FONT_LARGE, 0xFFE9A8);
         mHint = new Label(width / 2, Graphics.FONT_XTINY, INK);
-        var hero = walk.hero;
-        var x = hero.x + Math.sin(hero.facing) * 1.6;
-        var y = hero.y + Math.cos(hero.facing) * 1.6;
-        for (var i = 0; i < UP_WORDS.size(); i++) {
-            var way = hero.facing + (i - 4.5) * 0.34;
-            var one = new Lamp(cast, x + Math.sin(way) * RING_WIDE, y + Math.cos(way) * RING_WIDE);
-            mLamps.add(one);
-            world.town.actors.add(one);
-        }
     }
 
     function press() as Void {

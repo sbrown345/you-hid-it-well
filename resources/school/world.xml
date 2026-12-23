@@ -241,46 +241,46 @@
     <bitmap id="School238" filename="far5.png" automaticPalette="true" dithering="none"/>
     <bitmap id="School239" filename="far6.png" automaticPalette="true" dithering="none"/>
     <bitmap id="School240" filename="far7.png" automaticPalette="true" dithering="none"/>
-    <bitmap id="SchoolLight0x0" filename="light0x0.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x1" filename="light0x1.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x2" filename="light0x2.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x3" filename="light0x3.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x4" filename="light0x4.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x5" filename="light0x5.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x6" filename="light0x6.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight0x7" filename="light0x7.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x0" filename="light1x0.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x1" filename="light1x1.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x2" filename="light1x2.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x3" filename="light1x3.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x4" filename="light1x4.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x5" filename="light1x5.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x6" filename="light1x6.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight1x7" filename="light1x7.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x0" filename="light2x0.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x1" filename="light2x1.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x2" filename="light2x2.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x3" filename="light2x3.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x4" filename="light2x4.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x5" filename="light2x5.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x6" filename="light2x6.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight2x7" filename="light2x7.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x0" filename="light3x0.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x1" filename="light3x1.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x2" filename="light3x2.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x3" filename="light3x3.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x4" filename="light3x4.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x5" filename="light3x5.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x6" filename="light3x6.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight3x7" filename="light3x7.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x0" filename="light4x0.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x1" filename="light4x1.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x2" filename="light4x2.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x3" filename="light4x3.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x4" filename="light4x4.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x5" filename="light4x5.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x6" filename="light4x6.png" automaticPalette="false" dithering="none"/>
-    <bitmap id="SchoolLight4x7" filename="light4x7.png" automaticPalette="false" dithering="none"/>
+    <bitmap id="SchoolLight0x0" filename="light0x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x1" filename="light0x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x2" filename="light0x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x3" filename="light0x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x4" filename="light0x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x5" filename="light0x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x6" filename="light0x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight0x7" filename="light0x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x0" filename="light1x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x1" filename="light1x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x2" filename="light1x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x3" filename="light1x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x4" filename="light1x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x5" filename="light1x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x6" filename="light1x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight1x7" filename="light1x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x0" filename="light2x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x1" filename="light2x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x2" filename="light2x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x3" filename="light2x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x4" filename="light2x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x5" filename="light2x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x6" filename="light2x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight2x7" filename="light2x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x0" filename="light3x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x1" filename="light3x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x2" filename="light3x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x3" filename="light3x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x4" filename="light3x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x5" filename="light3x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x6" filename="light3x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight3x7" filename="light3x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x0" filename="light4x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x1" filename="light4x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x2" filename="light4x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x3" filename="light4x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x4" filename="light4x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x5" filename="light4x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x6" filename="light4x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="SchoolLight4x7" filename="light4x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
 </drawables>
     <jsonData id="School" filename="world.json"/>
 </resources>

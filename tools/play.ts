@@ -35,6 +35,8 @@ function beside(x: number, y: number, reach: number, z = 0): [number, number, nu
       if (Math.abs(height(...at) - z) < WALKED) return [...at, home + turn + Math.PI];
     }
   }
+  // At the top of something thin there is only the air beside it.
+  if (z > 1) return [x - 1, y, Math.PI / 2];
   throw new Error(`nowhere to stand by ${x}, ${y}`);
 }
 
@@ -45,7 +47,7 @@ const stand = (at: [number, number, number]) => [
 ];
 const quiet = ["until view.play.walk.held == false 60s"];
 const shut = ["until view.play.mShut == 0 20s", "wait 500ms"];
-const start = ["wait 800ms", "press enter", "wait 500ms", "set view.pilot true", "until view.play.walk != null 30s", "set view.plates.mOver true", "wait 200ms", ...shut];
+const start = ["wait 800ms", "press enter", "wait 500ms", "set view.pilot true", "until view.play.walk != null 30s", "until view.plates == null 60s", "wait 200ms", ...shut];
 
 const before = [
   ...(index > 0 ? ["school:taught", "school:hid:bell"] : []), ...(index > 1 ? ["house:taught", "house:hid:pond"] : []), ...(index > 2 ? ["fell:taught", "fell:cure", "fell:hid:yew"] : []),
@@ -90,7 +92,7 @@ for (const [i, spot] of (life.last?.hides ?? []).entries()) {
     name: `hide-${spot.id}`, hour: 3, facts: [...known],
     steps: (shot) => [
       "tap 233 20", "wait 700ms", "press enter", "wait 300ms", ...shut, "wait 1500ms", shot("last"), `wait ${8 + i * 9}s`, shot("fires"),
-      ...stand(beside(spot.x, spot.y, 1.8, spot.z > 1 ? spot.z : 0)), shot("hide"), "press enter", "wait 600ms", shot("hidden"),
+      ...stand(beside(spot.x, spot.y, 1.8, spot.z > 1 ? spot.z : 0)), ...(spot.z > 1 ? [`set view.play.walk.up true`, `set view.play.walk.flying true`, `set view.play.walk.hero.z ${f(spot.z + 0.4)}`, "wait 150ms"] : []), shot("hide"), "press enter", "wait 600ms", shot("hidden"),
       "until view.play == null 60s", "wait 1500ms", shot("after"), `expect storage /${id}:hid:${spot.id}/`,
     ],
   });

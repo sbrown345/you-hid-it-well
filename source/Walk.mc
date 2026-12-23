@@ -94,6 +94,7 @@ class Walk {
     private var mPiece as Number = 0;
     private var mBounce as Number = 0;
     private var mStride as Float = 0.0;
+    private var mFoot as Number = 0;
     private var mKnockX as Float = 0.0;
     private var mKnockY as Float = 0.0;
 
@@ -241,6 +242,11 @@ class Walk {
             mStride += mSpeed.abs() * ms / 1000 / STEP_METRES;
             if (mStride >= HERO_STEPS) { mStride -= HERO_STEPS; }
             hero.pose = mStride.toNumber() % HERO_STEPS;
+            var foot = mStride.toNumber() / (HERO_STEPS / 2);
+            if (foot != mFoot) {
+                mFoot = foot;
+                world.floor.tread(hero.x, hero.y, hero.facing, foot == 0 ? 0.1 : -0.1);
+            }
         } else if (hero.pose != POSE_KNEEL) {
             hero.pose = POSE_IDLE;
         }
@@ -349,6 +355,7 @@ class Walk {
         world.sky.draw(dc, eye);
         mFx.heavens(dc, eye);
         world.floor.draw(dc, eye);
+        mFx.glitter(dc, eye);
         world.town.draw(dc, eye, mFx);
         mFx.air(dc, eye);
     }
