@@ -8,6 +8,7 @@
     "back": "Leave",
     "touch": "Drag on the ground to walk and turn. Tap Walk to keep walking. Tap the sky to change the hour"
   },
+  "devtools": "devtools.js",
   "background": "#120a3a",
   "accent": "#ffc94a",
   "keys": {

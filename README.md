@@ -66,6 +66,7 @@ You need the Connect IQ SDK and [monkeyjump](https://github.com/sbrown345/monkey
 mj build .                                       # debug build, bin/Hid.prg
 mj build . --release                             # release build, bin/release/Hid.prg
 mj web . out/you-hid-it-well.html --release      # one web page that plays the game
+mj web . out/debug.html --debug                  # the same with the debug panels below
 bun install && bun run check                     # types, and that nothing you do can lock you out
 mj test .                                        # every line of the story fits its page
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
@@ -87,6 +88,18 @@ bun tools/film.ts                                # films the picture at the top 
 | The Place Between | 8, and 5 or 6 for the ten seconds or so of the sunrise |
 
 It uses at most about 600 of the 764 KB an app gets, and its pictures 6.4 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 52 MB, so pushing it over USB takes a while.
+
+### Debug panels
+
+In the page made with `--debug`, press **DevTools**. The first three tabs are the game's own ([`devtools.js`](devtools.js)) and follow it as you play. They give the story away.
+
+- **World** is the whole place from above: you, the cat and where it leads, who has something new to say, the echoes, and what is loaded and drawn. In the last hour it shows the hiding places, the fires and the burner.
+- **Story** shows who has something to say at which hour, the shortest way to the end from here, and what is known so far.
+- **Ground** shows the three maps of the floor, which of their squares are still to be painted, and how strips of them become the picture.
+
+<img src="assets/devtools.webp" width="560" alt="The World panel in the last hour of the Countless Stones, with the hiding places, the burner and the view from the camera">
+
+To get somewhere quickly, hold UP on the title and pick a part.
 
 ## How it works
 
