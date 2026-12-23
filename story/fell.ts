@@ -39,7 +39,7 @@ export const fell: Life = {
     { id: "crale", model: "crale", face: "crale", name: "Josias Crale", at: { dusk: [3.4, -26.6, 290], night: [3.4, -26.6, 290] } },
   ],
   places: [
-    { id: "stones", label: "COUNT THE STONES", x: 0, y: 28, reach: 2.6 },
+    { id: "stones", label: "THE STONES", x: 0, y: 28, reach: 2.6 },
     { id: "tenth", label: "THE TENTH STONE", x: 0, y: 33.6, reach: 2.0 },
     { id: "brazier", label: "BRAZIER", x: -2.8, y: -25.6, reach: 1.7 },
     { id: "snowman", label: "SNOWMAN", x: 10.0, y: -28.0, reach: 1.7 },
@@ -51,8 +51,9 @@ export const fell: Life = {
   goals: [
     { needs: [], text: "COUNT THE STONES" },
     { needs: ["nine"], text: "WHO COUNTS THEM BEST?" },
-    { needs: ["ten"], text: "COUNT AGAIN BY MOONLIGHT" },
-    { needs: ["line"], text: "WHO IS THE MAN?" },
+    { needs: ["nine", "da"], text: "THE STONES, AT MOONRISE" },
+    { needs: ["ten"], text: "FIND THE TENTH STONE" },
+    { needs: ["line"], text: "THE MAN BY THE BONFIRE" },
     { needs: ["line", "ellen"], text: "FIND WAT AT MOONRISE" },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
   ],
@@ -91,6 +92,17 @@ export const fell: Life = {
       ],
     },
     {
+      at: "wat", needs: ["nine"], without: ["up", "ten"], gives: ["up", "da"], aside: true,
+      say: [
+        ["wat", "Yan. Tan. Tethera. Methera. Pimp."],
+        ["nan", "Do you never count down?"],
+        ["wat", "Why'd you count down? You'd run out."],
+        ["nan", "How many stones is it, Wat? Up there?"],
+        ["wat", "Nine. My da always said ten. But my da only went up there at night, and he drank."],
+        ["wat", "Ask the vicar's lass. She's up at them stones every moonrise, when she should be in bed."],
+      ],
+    },
+    {
       at: "wat", without: ["up"], gives: ["up"], aside: true,
       say: [
         ["wat", "Yan. Tan. Tethera. Methera. Pimp."],
@@ -100,7 +112,7 @@ export const fell: Life = {
         ["wat", "Why'd you count down? You'd run out."],
       ],
     },
-    { at: "wat", needs: ["nine"], without: ["ten"], say: [["wat", "Nine stones. My da always said ten. But my da only went up there at night, and he drank."], ["wat", "Ask the vicar's lass. She's never in bed."]] },
+    { at: "wat", needs: ["nine"], without: ["ten"], gives: ["da"], aside: true, say: [["wat", "Nine stones. My da always said ten. But my da only went up there at night, and he drank."], ["wat", "Ask the vicar's lass. She's up at them stones every moonrise, when she should be in bed."]] },
     { at: "wat", hours: ["night"], say: [["wat", "Sheep won't settle. There's summat coming up the lane that's cold, and it's not the snow."]] },
     { at: "wat", say: [["wat", "Tha can jump on 'em if tha likes. They don't mind. They're mostly air."]] },
 
@@ -173,7 +185,7 @@ export const fell: Life = {
         ],
       },
     },
-    { at: "tenth", hours: ["night"], needs: ["line"], say: [["", "Just a stone now. It looks relieved."]] },
+    { at: "tenth", hours: ["night"], needs: ["line"], say: [["", "It's still shining. It looks relieved."]] },
     { at: "tenth", hours: ["night"], say: [["", "You could have sworn there wasn't one here. You look at it. It looks away."]] },
     { at: "tenth", say: [["", "A gap in the ring. The snow hasn't settled in it."]] },
 

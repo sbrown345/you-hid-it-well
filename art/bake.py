@@ -127,6 +127,16 @@ def light_pages(world, light, groups, folder):
     return places, pages.count, sheets
 
 
+def uncover(sheets, metre, rim, left, top, x, y, halves):
+    """Makes the floor under something look as it does round about. The sheets have this many pixels to a metre, and a rim."""
+    rows, columns = np.indices(sheets[0].shape[:2])
+    far = np.hypot(((columns - rim + 0.5) / metre + left - x) / halves[0], (top - (rows - rim + 0.5) / metre - y) / halves[1])
+    around = (far >= 1) & (far < 1.6)
+    if around.any():
+        for sheet in sheets:
+            sheet[far < 1] = np.maximum(sheet[far < 1], np.median(sheet[around], 0))
+
+
 def main():
     world = T.load(sys.argv[1])
     out = T.OUT / world.name
@@ -150,6 +160,12 @@ def main():
     for i, j in lands:
         rim = round(spare / FLOOR_LIGHT_STEP) - FLOOR_RIM
         light[f"floor{i}x{j}"] = [l[rim:-rim, rim:-rim] for l in light[f"floor{i}x{j}"]]
+        for s in world.sprites:
+            if s.covers:
+                for at in s.at:
+                    covers = [half * (at[2] if len(at) > 2 else 1) for half in s.covers]
+                    uncover(light[f"floor{i}x{j}"], T.FLOOR_FINE / FLOOR_LIGHT_STEP, FLOOR_RIM, *world.corner(i, j), *at[:2], covers)
+                    uncover(done[f"floor{i}x{j}"][:1], T.FLOOR_FINE, spare, *world.corner(i, j), *at[:2], covers)
     far, clear, far_light = done["far"]
     part = far_light[0].shape[1] // FAR_PIECES
     for i in range(FAR_PIECES):

@@ -141,6 +141,8 @@ class Town {
     // What moves, or comes and goes.
     var actors as Array<Actor> = [] as Array<Actor>;
     var bytes as Number = 0;
+    // The camera is in a wall, so not even a wide one is drawn over the hero.
+    var buried as Boolean = false;
     private var mShop as Shop;
     private var mChunks as Array<Chunk> = [] as Array<Chunk>;
     private var mSmalls as Array<Face> = [] as Array<Face>;
@@ -597,7 +599,7 @@ class Town {
                         var half = Math.sqrt(g[7] * g[7] + g[8] * g[8] + g[10] * g[10] + g[11] * g[11]) / 2;
                         var across = middle + (dx * c - dy * s) * FOCAL / ahead;
                         half = half * FOCAL / ahead;
-                        if (half * ahead < NARROW / 2 * FOCAL && across + half > clearLeft && across - half < clearRight) { continue; }
+                        if ((buried || half * ahead < NARROW / 2 * FOCAL) && across + half > clearLeft && across - half < clearRight) { continue; }
                     }
                 }
                 drawSlope(dc, g, pieces, wide, high, x, y, z, s, c, horizon, width);
@@ -661,7 +663,7 @@ class Town {
     private function covers(aside as Float, ahead as Float, asideLast as Float, aheadLast as Float, left as Float, right as Float) as Boolean {
         var wide = asideLast - aside;
         var deep = aheadLast - ahead;
-        if (wide * wide + deep * deep >= NARROW * NARROW) { return false; }
+        if (!buried && wide * wide + deep * deep >= NARROW * NARROW) { return false; }
         var x0 = mWidth / 2 + aside * FOCAL / (ahead < CLOSEST ? CLOSEST : ahead);
         var x1 = mWidth / 2 + asideLast * FOCAL / (aheadLast < CLOSEST ? CLOSEST : aheadLast);
         return (x0 > left || x1 > left) && (x0 < right || x1 < right);

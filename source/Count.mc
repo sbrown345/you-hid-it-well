@@ -203,7 +203,7 @@ function lampsRound(cast as Cast, x as Float, y as Float) as Array<Lamp> {
     return out;
 }
 
-const DAWN_END_MS = 5500;
+const DAWN_END_MS = 3000;
 
 // Counting up: every press lights a lamp round Teague, and the night turns a little further to morning.
 class Dawn {

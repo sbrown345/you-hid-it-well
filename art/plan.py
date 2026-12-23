@@ -121,6 +121,9 @@ class Sprite:
     until: int = 99
     # Radius and height to bump into. A radius of 0 is walked through.
     solid: tuple = (0.0, 0.0)
+    # Half the width and depth of the ground it covers. The floor's light is made up there, for none gets in under it and
+    # one can come so near that the watch leaves the picture out.
+    covers: tuple = ()
     # The height of a light in it and the light's size in metres. The watch adds a glow there while the lamps burn.
     glow: tuple = (0.0, 0.0)
     # The hours it is there, or all.

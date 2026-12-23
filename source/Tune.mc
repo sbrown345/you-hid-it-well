@@ -7,6 +7,8 @@ const NOTE_MS = 520;
 const NOTE_LIT_MS = 420;
 const TUNE_LEAD_MS = 700;
 const TRIES = 2;
+// How long a whole line shows before the next one.
+const LINE_MS = 1300;
 const NOTE_COLOURS = [0x4CC4E8, 0xFFC94A, 0xFF7E8E];
 const NOTE_GLOWS = [0x1A5A78, 0x7A5A18, 0x7A2C38];
 
@@ -87,7 +89,7 @@ class Tune extends Panel {
     }
 
     function press(key as Number, x as Number, y as Number) as Boolean {
-        if (mPlaying || mDone) { return false; }
+        if (mPlaying || mDone || mStep == mNotes.size()) { return false; }
         var note = key == WatchUi.KEY_UP ? 2 : key == WatchUi.KEY_ENTER ? 1 : key == WatchUi.KEY_DOWN ? 0 : -1;
         if (key < 0) {
             for (var i = 0; i < 3; i++) {
@@ -105,11 +107,9 @@ class Tune extends Panel {
         buzz(25, 30);
         mStep++;
         if (mStep == mNotes.size()) {
-            mAt++;
-            if (mAt == mLines.size()) {
+            if (mAt + 1 == mLines.size()) {
+                mAt++;
                 mDone = true;
-            } else {
-                line();
             }
         }
         return false;
@@ -126,6 +126,10 @@ class Tune extends Panel {
     function draw(dc as Graphics.Dc, ms as Number) as Void {
         clock += ms;
         mLitMs += ms;
+        if (!mPlaying && !mDone && mStep == mNotes.size() && mLitMs > LINE_MS) {
+            mAt++;
+            line();
+        }
         if (mPlaying) {
             mMs += ms;
             if (mMs >= NOTE_MS || (mMs >= 0 && mStep == 0)) {
@@ -174,7 +178,7 @@ class Tune extends Panel {
         var count = mPlaying || mStep > 0 ? mStep : 0;
         for (var i = 0; i < count; i++) { sung += mParts[i]; if (gap(i)) { sung += " "; } }
         mText.draw(dc, middle, (mWidth * 0.155).toNumber(), sung);
-        mHint.draw(dc, middle, (mWidth * 0.86).toNumber(), mDone ? "" : mPlaying ? "LISTEN" : mMemory && mStep == 0 && mMisses == 0 ? "FROM MEMORY" : "NOW YOU");
+        mHint.draw(dc, middle, (mWidth * 0.86).toNumber(), mDone || (!mPlaying && mStep == mNotes.size()) ? "" : mPlaying ? "LISTEN" : mMemory && mStep == 0 && mMisses == 0 ? "FROM MEMORY" : "NOW YOU");
     }
 
     // Whether a word ends with this syllable: the line's words say so.

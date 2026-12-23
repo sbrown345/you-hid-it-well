@@ -4,14 +4,14 @@ import Toybox.Lang;
 import Toybox.Math;
 import Toybox.System;
 
-const RUN_SPEED = 3.3;
+const RUN_SPEED = 2.9;
 // Who runs straight on for a while gets into a stride.
-const STRIDE_SPEED = 5.0;
+const STRIDE_SPEED = 4.8;
 const STRIDE_MS = 2200;
 const FLY_SPEED = 4.6;
 const BACK_SPEED = 1.6;
 // Radians a second, and how long a turn takes to get to that.
-const STEER_RATE = 2.2;
+const STEER_RATE = 1.7;
 const STEER_MS = 110.0;
 // Pixels from the stick's middle that do nothing, and that do the most.
 const STICK_LEAST = 20.0;
@@ -27,6 +27,8 @@ const SLIPS = [0.0, 0.6, 1.2, 1.6];
 const SLIP_TURN = 1.3;
 // How long the way round something stays the same way round.
 const SLIP_MS = 600;
+// No step is longer than this many metres, or it could go through a wall.
+const LONGEST_STEP = 0.3;
 const PERSON_WIDE = 0.55;
 const PERSON_HIGH = 1.3;
 const SLIP_LEAST = 0.35;
@@ -39,11 +41,11 @@ const GLIDE_FALL = -1.5;
 const CEILING = 9.8;
 
 const HERO_AWAY = 3.7;
-const EYE_CLOSEST = 1.7;
+const EYE_CLOSEST = 1.35;
 // Metres the camera sinks for each it comes nearer, so that the hero stays in the picture.
 const EYE_SINK = 0.45;
 const EYE_CLEAR = 0.5;
-const EYE_STEPS = [0.5, 0.65, 0.8, 1.0];
+const EYE_STEPS = [0.45, 0.65, 0.8, 1.0];
 // At each of those, what is higher than this above the hero's feet hides them.
 const EYE_LOW = [1.2, 1.45, 9.0, 9.0];
 // How hard the camera swings round behind the hero.
@@ -242,7 +244,11 @@ class Walk {
         mBounce -= mBounce > ms ? ms : mBounce;
         mSlipMs -= mSlipMs > ms ? ms : mSlipMs;
         mSlip = 0.0;
-        if (go(hero.facing, mSpeed * t)) {
+        var far = mSpeed * t;
+        var steps = (far.abs() / LONGEST_STEP).toNumber() + 1;
+        var edge = false;
+        for (var i = 0; i < steps; i++) { edge = go(hero.facing, (far / steps).toFloat()); }
+        if (edge) {
             edgeMs += ms;
         } else if (push != 0) {
             edgeMs = 0;
@@ -325,6 +331,9 @@ class Walk {
             }
         }
         mSpeed = 0.0;
+        // Nowhere to go from here, so whoever pushes on turns until there is.
+        mSlip = 1.6 * mSlipSide;
+        mSlipMs = SLIP_MS;
         return edge;
     }
 
@@ -385,8 +394,10 @@ class Walk {
         for (var i = 0; i < EYE_STEPS.size(); i++) {
             var back = EYE_STEPS[i] * HERO_AWAY;
             var low = mHigh + EYE_LOW[i];
-            if (world.roomy(hero.x - eye.sin * back, hero.y - eye.cos * back) > (low < z ? low : z)) { return i == 0 ? EYE_CLOSEST : EYE_STEPS[i - 1] * HERO_AWAY; }
+            if (world.roomy(hero.x - eye.sin * back, hero.y - eye.cos * back) > (low < z ? low : z)) {
+                world.town.buried = i == 0 && world.roomy(hero.x - eye.sin * EYE_CLOSEST, hero.y - eye.cos * EYE_CLOSEST) > z; return i == 0 ? EYE_CLOSEST : EYE_STEPS[i - 1] * HERO_AWAY; }
         }
+        world.town.buried = false;
         return HERO_AWAY;
     }
 

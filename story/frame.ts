@@ -58,5 +58,6 @@ export const give: Plate[] = [
     ["wren", "Is that you done, then? Nine?"],
     ["", "The cat had stopped talking, as cats do. She got into the box, turned round twice, and lay down on the tag."],
     ["", "She lived to be twenty-two. There were radiators."],
+    ["", "THE END"],
   ] },
 ];

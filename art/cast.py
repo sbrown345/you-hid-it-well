@@ -649,7 +649,7 @@ def wat(k, pose):
 
 def tamsin(k, pose):
     p = Person(k, CHILD, pose)
-    skin, blush, hair, gown, shawl, cap = 0xF6C6A2, 0xE8694A, 0xB8542A, 0xF4EEE2, SKYBLUE, 0xF4EEE2
+    skin, blush, hair, gown, shawl, cap = 0xF6C6A2, 0xE8694A, 0x6E4426, 0xF4EEE2, SKYBLUE, 0xF4EEE2
     p.skin(skin, blush, ears=0.032)
     p.face(hair, blush, brows=(6, 2), brow_high=24, mouth=(6, 9), nose=(0.029, 0.029, 0.027), nose_paint=0xE8402E, high=4, eyes=(0.021, 0.031))
     for side in SIDES:
@@ -665,10 +665,7 @@ def tamsin(k, pose):
     k.ball(shawl, 0.030, p.torso @ Move((0, 0.112, 0.490)), (1.2, 0.8, 0.9))
     p.hair(hair, [(0.002, 0.160), (0.080, 0.150), (0.140, 0.090), (0.168, 0.02), (0.172, -0.06), (0.16, -0.10)], lambda a: mix(0.055 + 0.02 * math.sin(math.radians(a * 6)), -0.09, ease((abs(a) - 52) / 14)))
     for side in SIDES:
-        plait = curve([(side * 0.150, 0.020, -0.075), (side * 0.172, 0.045, -0.125), (side * 0.165, 0.065, -0.185)], 3)
-        for i, q in enumerate(plait):
-            k.ball(hair, mix(0.031, 0.024, i / 6), p.head @ Move(q), (1, 1, 0.8), sides=12)
-        k.ball(shawl, 0.024, p.head @ Move((side * 0.165, 0.066, -0.195)), (1.2, 1.2, 0.5), sides=10)
+        k.ball(hair, 1, p.head @ Move((side * 0.140, 0.030, -0.090)), (0.052, 0.085, 0.085), sides=16)
     # The nightcap: a cone that falls over to her left, with a bobble.
     sway = 0.025 * (pose.beat == 1)
     path = curve([(0, -0.008, 0.055), (0, -0.018, 0.150), (-0.035, -0.030, 0.220), (-0.115, -0.045, 0.238), (-0.190 - sway, -0.050, 0.170), (-0.222 - sway, -0.045, 0.070)], 6)

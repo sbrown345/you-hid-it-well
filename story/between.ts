@@ -79,9 +79,9 @@ export const between: Life = {
     {
       at: "cat", needs: ["morning"],
       say: [
-        ["cat", "Two doors. There usually are."],
-        ["cat", "Through that one, you keep it. It'll be safe with you, and nobody will burn anything over it, for a while."],
-        ["cat", "Through that one, you don't."],
+        ["cat", "There are two ways home. There usually are."],
+        ["cat", "One way, you keep it. It'll be safe with you, and nobody will burn anything over it, for a while."],
+        ["cat", "The other way, you don't."],
         ["wren", "Which one do you..."],
         ["cat", "I've had eight lives of the first one. This is my ninth. I'd like it to have radiators."],
       ],
@@ -115,7 +115,7 @@ export const between: Life = {
     { at: "sael", say: [["sael", "I should have taught Pim. I thought there'd be time. She hummed what she'd heard through the wall."]] },
     { at: "senbi", needs: ["sung"], say: [["senbi", "'It's implied.' Oh, Iput. It really wasn't."]] },
     { at: "senbi", needs: ["house:taught"], say: [["senbi", "Meret taught the geese. Then she taught the river. My knees, by the way, are magnificent again."]] },
-    { at: "senbi", say: [["senbi", "I never told Meret. But Hori did sixty whistles by the Thursday. Thank goodness for bad people."]] },
+    { at: "senbi", say: [["senbi", "I never told Meret. But Hori did sixty whistles by the Thursday. Thank goodness for crooks."]] },
     { at: "nan", needs: ["sung"], say: [["nan", "So it was bedtime all along. I'll be having words with my mother."]] },
     { at: "nan", needs: ["fell:cure", "fell:taught"], say: [["nan", "He planted willows, after. All down the lane, for anybody."], ["nan", "And Tamsin sings under them. Vicar's lass, and she does the end better than me."]] },
     { at: "nan", needs: ["fell:taught"], say: [["nan", "Tamsin had it off me in one go. She'd had it off her mam already. I felt a right lemon."]] },

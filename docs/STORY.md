@@ -115,7 +115,7 @@ When you have the line and know who is coming, the last hour opens. He counts fr
 7. **The counting stops.** Teague hears *willow bark* and can't go on. Nobody is left to bring Wren back.
 8. **The Place Between.** Pieces of all three lives, adrift under stars. The cat can talk here, and has been waiting to. Find the three things where *you* put them. Play the whole song. AMMU isn't a name: it's what the baby called her. The great secret was a lullaby, and every child you taught it to taught it on.
 9. **Counting up.** Teague is there, sleeves rolled, among the lamps she put out. She only knows how to count down. Wat knew better. Wren counts her up, one lamp at a time, and night turns to dawn.
-10. **Two doors.** KEEP IT, and it starts again: "Ten. Nine. Eight." GIVE IT AWAY, and Wren wakes. Teague strikes the first match of her life. Marrow Street's lost property is free to a good home. And the chime on platform four, which has played four notes every eleven minutes for as long as anyone remembers, turns out to be the one thing in the world that was never lost.
+10. **Two ways home.** KEEP IT, and it starts again: "Ten. Nine. Eight." GIVE IT AWAY, and Wren wakes. Teague strikes the first match of her life. Marrow Street's lost property is free to a good home. And the chime on platform four, which has played four notes every eleven minutes for as long as anyone remembers, turns out to be the one thing in the world that was never lost.
 
 ## What your choices change
 

@@ -4,8 +4,8 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.WatchUi;
 
-const TALK_REACH = 1.9;
-const HIDE_REACH = 1.9;
+const TALK_REACH = 2.5;
+const HIDE_REACH = 2.5;
 const HIDE_HIGH = 1.7;
 const ECHO_REACH = 1.0;
 const SHUT_MS = 350;
@@ -32,7 +32,7 @@ const CAT_BESIDE = 1.15;
 const CAT_REACH = 1.2;
 // Who has walked past the middle of a thing doesn't turn back to look at that.
 const PAST = 1.3;
-const EDGE_MS = 900;
+const EDGE_MS = 500;
 const EDGE_SAYS = "\"Not that way, Wren. There's nothing out there to remember.\"";
 // Indoors nobody flies over the walls.
 const INDOORS = 3.0;
@@ -213,7 +213,10 @@ class Play {
         if (mIndex == BETWEEN) {
             for (var i = 0; i < mPeople.size(); i++) {
                 var at = mPeople[i].at[0];
-                if (at != null && mPeople[i].figure.model.name.equals("teague")) { mLamps = lampsRound(mCast, at[0].toFloat(), at[1].toFloat()); }
+                if (at != null && mPeople[i].figure.model.name.equals("teague")) {
+                    mLamps = lampsRound(mCast, at[0].toFloat(), at[1].toFloat());
+                    for (var k = 0; k < mLamps.size(); k++) { mLamps[k].lit = mStory.knows(mId, "morning"); }
+                }
             }
         }
         var w = new Walk(world, hero, mFx);
@@ -686,7 +689,7 @@ class Play {
         mCount = count;
         mCall = "HIDE IT";
         world.town.actors.addAll(count.actors());
-        toast("Hide " + ((mLife["last"] as Dictionary)["thing"] as String) + ". Anywhere you like. Remember where.", NARRATOR);
+        toast("Hide " + ((mLife["last"] as Dictionary)["thing"] as String) + " by one of the luggage tags. Remember which.", NARRATOR);
     }
 
     private function hide(which as Number) as Void {

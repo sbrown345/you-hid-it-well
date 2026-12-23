@@ -11,7 +11,8 @@ const DIAGNOSTICS = true;
 const DIAGNOSTICS = false;
 
 const LOG_MS = 2000;
-const MAX_STEP_MS = 70;
+// A frame takes up to 170 ms on the watch. The game goes on by all of that, or it would run slow.
+const MAX_STEP_MS = 180;
 const LOAD_MS = 60;
 // A message covers the game for less than this, and then nothing has to load again.
 const COVERED_MS = 1500;
@@ -297,7 +298,7 @@ class GameView extends WatchUi.View {
     private function nextStage() as Void {
         var stage = story.stage;
         if (stage == STAGE_KEEP) {
-            // It all happens again, as far as the two doors.
+            // It all happens again, as far as the two ways home.
             story.enter(STAGE_LIVES + 2 * BETWEEN);
         } else if (stage == STAGE_GIVE) {
             story.finished = true;
@@ -342,7 +343,7 @@ class Title {
         mLow = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
         mPick = new Label(width * 3 / 5, Graphics.FONT_XTINY, INK);
         mWhere = new Label(width * 3 / 4, Graphics.FONT_XTINY, 0xA8B0D8);
-        mPlace = story.begun() ? $.chapterNames()[story.stage] : "";
+        mPlace = story.begun() ? $.chapterNames()[story.stage] : story.finished ? "Hold UP to pick a part" : "";
         mItems = story.begun() ? ["CARRY ON", "START AGAIN"] : ["PRESS START"];
     }
 
@@ -361,6 +362,7 @@ class Title {
         mTop.draw(dc, mWidth / 2, (mWidth * 0.16).toNumber(), "YOU HID");
         mLow.draw(dc, mWidth / 2, (mWidth * 0.26).toNumber(), "IT WELL");
         if (mItems.size() > 1 || mClock / 700 % 3 != 2) { mPick.draw(dc, mWidth / 2, (mWidth * 0.88).toNumber(), mItems[mPicked]); }
+        if (mItems.size() == 1 && mPlace.length() > 0) { mWhere.draw(dc, mWidth / 2, (mWidth * 0.8).toNumber(), mPlace); }
         if (mItems.size() > 1) {
             mWhere.draw(dc, mWidth / 2, (mWidth * 0.8).toNumber(), mPicked == 0 ? mPlace : "From the beginning");
             for (var i = 0; i < mItems.size(); i++) {
