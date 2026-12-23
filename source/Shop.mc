@@ -88,6 +88,11 @@ class Shop {
         mRelay = 0;
     }
 
+    // The light changes while everybody watches.
+    function hurried() as Boolean {
+        return mRelay < (mFloor as Floor).pieces();
+    }
+
     private function shine() as Void {
         for (var i = 0; i < LIGHT_CUTS; i++) {
             mSheetDc.drawBitmap(i % LIGHT_COLUMNS * LIGHT_CUT_WIDE, i / LIGHT_COLUMNS * LIGHT_CUT_HIGH, WatchUi.loadResource(mLights[hour * LIGHT_CUTS + i]) as WatchUi.BitmapResource);
@@ -177,12 +182,19 @@ class Shop {
                 carryOn();
                 continue;
             }
-            mTurn = !mTurn;
-            if (mTurn && mRelay < floor.pieces()) {
-                floor.lay(mRelay);
-                mRelay++;
+            if (hurried()) {
+                // The sky changes first, then what is near, and the far floor last.
+                if ((mSky as Sky).rehang() || floor.sharpen()) { continue; }
+                var next = town.dull();
+                if (next != null) {
+                    begin(next, false);
+                } else {
+                    floor.lay(mRelay);
+                    mRelay++;
+                }
                 continue;
             }
+            mTurn = !mTurn;
             if (mTurn && (mSky as Sky).rehang()) { continue; }
             if (mTurn && floor.sharpen()) { continue; }
             var face = town.wanted;

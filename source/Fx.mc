@@ -6,7 +6,7 @@ import Toybox.WatchUi;
 const GLOW_SIDES = [20, 32, 48, 72, 104, 150];
 const FIRE_GLOW = 0xB04A12;
 const POOL_FLAT = 0.3;
-const FLAKES = 26;
+const FLAKES = 17;
 const FLARE = [[0.45, 1, 0], [0.8, 0, 1], [1.25, 2, 0], [1.6, 1, 1], [2.1, 3, 0]] as Array<Array<Numeric>>;
 const RAYS = 4;
 const GLITTER = 9;
@@ -16,6 +16,10 @@ const BOLT_EVERY_MS = 7000;
 const BOLT_MS = 420;
 const STAR_EVERY_MS = 9000;
 const STAR_MS = 700;
+const CURTAIN_WIDE = 480;
+const CURTAIN_HIGH = 118;
+const CURTAIN_STEP = 4;
+const CURTAIN_BANDS = 9;
 const BREATH_MS = 3400;
 
 // What drifts through the air at each hour of a world.
@@ -31,7 +35,8 @@ class Fx {
     private var mPools as Array<Picture> = [] as Array<Picture>;
     private var mAirs as Array<Number>;
     private var mSuns as Array<Array<Numeric>?>;
-    private var mAurora as Boolean;
+    // Curtains of light on black, to be added to the sky. Null where there are none.
+    private var mCurtains as Picture?;
     private var mClock as Number = 0;
     private var mWidth as Number;
     private var mWorld as String;
@@ -45,7 +50,7 @@ class Fx {
         var look = $.airOf(world);
         mAirs = look[0] as Array<Number>;
         mSuns = look[1] as Array<Array<Numeric>?>;
-        mAurora = look[3] as Boolean;
+        if (look[3] as Boolean) { mCurtains = curtains(); }
         for (var i = 0; i < GLOW_SIDES.size(); i++) {
             mGlows.add(orb(GLOW_SIDES[i], GLOW_SIDES[i], look[2] as Number));
             mFires.add(orb(GLOW_SIDES[i], GLOW_SIDES[i], FIRE_GLOW));
@@ -115,7 +120,7 @@ class Fx {
 
     // The sun or the moon, and an aurora: behind everything but the sky.
     function heavens(dc as Graphics.Dc, eye as Eye) as Void {
-        if (mAurora && mShop.hour >= 2) { aurora(dc, eye); }
+        if (mCurtains != null && mShop.hour >= 2) { aurora(dc, eye); }
         if (storm()) { bolt(dc, eye); }
         if (mShop.hour == 3 || (mShop.hour < 3 && mWorld.equals("between"))) { shootingStar(dc, eye); }
         var sun = mSuns[mShop.hour];
@@ -264,22 +269,44 @@ class Fx {
         }
     }
 
-    private function aurora(dc as Graphics.Dc, eye as Eye) as Void {
-        var t = mClock / 1400.0;
-        for (var i = 0; i < 9; i++) {
-            var way = -1.3 + i * 0.33;
-            var x = mWidth / 2 + within(way - eye.heading) * FOCAL;
-            if (x < -90 || x > mWidth + 90) { continue; }
-            var lift = Math.sin(t + i * 0.8) * 16;
-            var next = Math.sin(t + i * 0.8 + 0.8) * 16;
-            var top = eye.horizon - 172 + lift;
-            var low = eye.horizon - 62 + lift * 0.6;
-            var high = i % 3 == 0 ? 0x28A060FF : 0x2050FFB0;
-            dc.setFill(high);
-            dc.fillPolygon([[x, top], [x + 106, top + next - lift], [x + 106, low + (next - lift) * 0.6], [x, low]] as Array<Graphics.Point2D>);
-            dc.setFill(0x3050FFB0);
-            dc.fillPolygon([[x, low - 46], [x + 106, low - 46 + next - lift], [x + 106, low + (next - lift) * 0.6], [x, low]] as Array<Graphics.Point2D>);
+    // Streaks that fade upwards, brightest at their lower hem.
+    private function curtains() as Picture {
+        var out = newPicture(CURTAIN_WIDE, CURTAIN_HIGH);
+        var dc = out.getDc();
+        dc.setColor(0, 0);
+        dc.clear();
+        for (var x = 0; x < CURTAIN_WIDE; x += CURTAIN_STEP) {
+            var way = x * FULL_TURN / CURTAIN_WIDE;
+            var hem = CURTAIN_HIGH - 26 + Math.sin(way * 2) * 14 + Math.sin(way * 5) * 8;
+            var level = 0.35 + 0.3 * Math.sin(way * 3 + 1) + 0.25 * Math.sin(way * 11) + 0.12 * Math.sin(way * 29);
+            if (level < 0.06) { level = 0.06; }
+            var tall = 66 + Math.sin(way * 4 + 2) * 24;
+            for (var i = 0; i < CURTAIN_BANDS; i++) {
+                var part = i.toFloat() / CURTAIN_BANDS;
+                var bright = level * (1 - part) * (1 - part) * 0.8;
+                dc.setFill(0xFF000000 | (bright * 150 * part * 2).toNumber() << 16 | (bright * 235 * (1 - part * 0.7)).toNumber() << 8 | (bright * 175).toNumber());
+                dc.fillRectangle(x, hem - (i + 1) * tall / CURTAIN_BANDS, CURTAIN_STEP, tall / CURTAIN_BANDS + 1);
+            }
+            for (var i = 1; i <= 3; i++) {
+                dc.setFill(0xFF000000 | (level * 130 / (i * i + 1)).toNumber() << 8 | (level * 90 / (i * i + 1)).toNumber());
+                dc.fillRectangle(x, hem + (i - 1) * 4, CURTAIN_STEP, 4);
+            }
         }
+        return out;
+    }
+
+    // Two sheets of it that slide over each other.
+    private function aurora(dc as Graphics.Dc, eye as Eye) as Void {
+        var picture = mCurtains as Picture;
+        dc.setBlendMode(Graphics.BLEND_MODE_ADDITIVE);
+        for (var i = 0; i < 2; i++) {
+            var x = (-eye.heading * FOCAL + mClock / (i == 0 ? 60.0 : -85.0) + i * 230).toNumber() % CURTAIN_WIDE;
+            if (x > 0) { x -= CURTAIN_WIDE; }
+            var y = eye.horizon - CURTAIN_HIGH - 34 - i * 26;
+            dc.drawBitmap(x, y, picture);
+            if (x + CURTAIN_WIDE < mWidth) { dc.drawBitmap(x + CURTAIN_WIDE, y, picture); }
+        }
+        dc.setBlendMode(Graphics.BLEND_MODE_DEFAULT);
     }
 
     // What drifts by, in front of everything. These also fill up the GPU's list of things to draw, so that it starts on
@@ -335,7 +362,6 @@ class Fx {
 }
 
 const FAR_SHEET = 384;
-const FAR_REPEAT = 4;
 const FAR_TILES = 1.6;
 // Tiles ahead from which the far picture is used.
 const FAR_FROM = 1.3;
@@ -344,8 +370,10 @@ const FAR_FROM = 1.3;
 class Under {
     private var mSkin as Picture;
     private var mTop as Picture;
-    // Both layers, FAR_REPEAT times across, for where many tiles would be seen at once.
+    // Both layers, mRepeat times across, for where many tiles would be seen at once, or for everything.
     private var mFar as Picture;
+    private var mRepeat as Number;
+    private var mAlways as Boolean;
     private var mTints as Array<Number>;
     private var mFills as Array<Number>;
     // Metres that a tile covers, how far down it lies, and how fast each of the two layers drifts in metres a second.
@@ -356,7 +384,9 @@ class Under {
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as Look;
 
-    function initialize(skin as ResourceId, top as ResourceId, tile as Float, deep as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>) {
+    function initialize(skin as ResourceId, top as ResourceId, tile as Float, deep as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>, repeat as Number, always as Boolean) {
+        mRepeat = repeat;
+        mAlways = always;
         mSkin = copied(skin);
         mTop = copied(top);
         mFar = newPicture(FAR_SHEET, FAR_SHEET);
@@ -367,10 +397,10 @@ class Under {
         mFills = fills;
         mLook = {:transform => mMatrix, :tintColor => 0xFFFFFF, :filterMode => Graphics.FILTER_MODE_BILINEAR};
         var dc = mFar.getDc();
-        var part = FAR_SHEET / FAR_REPEAT;
-        for (var i = 0; i < FAR_REPEAT * FAR_REPEAT; i++) {
-            dc.drawScaledBitmap(i % FAR_REPEAT * part, i / FAR_REPEAT * part, part, part, mSkin);
-            dc.drawScaledBitmap(i % FAR_REPEAT * part, i / FAR_REPEAT * part, part, part, mTop);
+        var part = FAR_SHEET / repeat;
+        for (var i = 0; i < repeat * repeat; i++) {
+            dc.drawScaledBitmap(i % repeat * part, i / repeat * part, part, part, mSkin);
+            dc.drawScaledBitmap(i % repeat * part, i / repeat * part, part, part, mTop);
         }
     }
 
@@ -390,8 +420,8 @@ class Under {
         dc.setColor(mFills[hour], mFills[hour]);
         dc.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         mLook[:tintColor] = mTints[hour];
-        if (farthest * (eye.z + mDeep) > mTile * FAR_FROM) {
-            cover(dc, eye, mFar, mTile * FAR_REPEAT, scale, zero, nearest, farthest, 0, 0.0);
+        if (mAlways || farthest * (eye.z + mDeep) > mTile * FAR_FROM) {
+            cover(dc, eye, mFar, mTile * mRepeat, scale, zero, nearest, farthest, 0, 0.0);
         } else {
             cover(dc, eye, mSkin, mTile, scale, zero, nearest, farthest, 0, 0.0);
             cover(dc, eye, mTop, mTile, scale, zero, nearest, farthest, 2, 0.37);

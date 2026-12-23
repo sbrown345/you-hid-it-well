@@ -191,7 +191,7 @@ function lampsRound(cast as Cast, x as Float, y as Float) as Array<Lamp> {
     return out;
 }
 
-const DAWN_END_MS = 2600;
+const DAWN_END_MS = 5500;
 
 // Counting up: every press lights a lamp round Teague, and the night turns a little further to morning.
 class Dawn {
@@ -221,7 +221,7 @@ class Dawn {
         mSound.note(mUp % 3);
         buzz(20 + mUp * 6, 50);
         // The hours of the Place Between go from night to morning.
-        if (mUp % 2 == 0) { mWorld.shop.dawn(mUp / 2 < HOURS ? mUp / 2 : HOURS - 1); }
+        if (mUp >= 4 && mUp % 3 == 1) { mWorld.shop.dawn(mUp / 3 + 1); }
     }
 
     function advance(ms as Number) as Void {

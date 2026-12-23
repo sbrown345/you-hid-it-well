@@ -43,6 +43,7 @@ const TALK_DIP = 80;
 const HORIZON_HIGH = 110.0;
 const BOUNCE_VIEW = 0.25;
 const WORK_MS = 5;
+const HURRY_MS = 40;
 // Seconds ahead that the list of what is seen has to last.
 const LIST_LEAD = 0.17;
 
@@ -229,6 +230,7 @@ class Walk {
         } else if (mTurn % 2 == 0) {
             world.shop.work(WORK_MS);
         }
+        if (world.shop.hurried()) { world.shop.work(HURRY_MS); }
         world.floor.plan(eye);
     }
 

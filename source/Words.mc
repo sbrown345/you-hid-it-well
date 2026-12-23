@@ -135,10 +135,11 @@ class Label {
         if (!mText.equals(text)) {
             mText = text;
             clean(mDc);
+            var font = mDc.getTextWidthInPixels(text, mFont) > mWidth ? Graphics.FONT_XTINY : mFont;
             mDc.setColor(INK_SHADE, Graphics.COLOR_TRANSPARENT);
-            mDc.drawText(mWidth / 2 + 2, 2, mFont, text, Graphics.TEXT_JUSTIFY_CENTER);
+            mDc.drawText(mWidth / 2 + 2, 2, font, text, Graphics.TEXT_JUSTIFY_CENTER);
             mDc.setColor(mColour, Graphics.COLOR_TRANSPARENT);
-            mDc.drawText(mWidth / 2, 0, mFont, text, Graphics.TEXT_JUSTIFY_CENTER);
+            mDc.drawText(mWidth / 2, 0, font, text, Graphics.TEXT_JUSTIFY_CENTER);
         }
         dc.drawBitmap(x - mWidth / 2, y - mPicture.getHeight() / 2, mPicture);
     }

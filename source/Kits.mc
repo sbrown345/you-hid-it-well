@@ -19,11 +19,11 @@ function under(world as String) as Under? {
         var tints = [0xFFFFFF, 0xE8C0B8, 0x7C6CB0, 0x2C4C80, 0x4A6A5C] as Array<Number>;
         var fills = [] as Array<Number>;
         for (var i = 0; i < tints.size(); i++) { fills.add(times(SEA_MEAN, tints[i])); }
-        return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 18.0, 0.5, [0.32, 0.12, -0.24, 0.26] as Array<Float>, tints, fills);
+        return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 18.0, 0.5, [0.32, 0.12, -0.24, 0.26] as Array<Float>, tints, fills, 4, false);
     }
     if (world.equals("between")) {
-        return new Under(Rez.Drawables.Deep, Rez.Drawables.DeepTop, 90.0, 26.0, [0.8, 0.3, -0.5, 0.9] as Array<Float>,
-            [0xFFFFFF, 0xFFFFFF, 0xF0D8F0, 0xF8D0C0, 0xFFE0C0] as Array<Number>, [0x070A1E, 0x0C1230, 0x2A2050, 0x7A4A6A, 0xE8A880] as Array<Number>);
+        return new Under(Rez.Drawables.Deep, Rez.Drawables.DeepTop, 130.0, 26.0, [0.8, 0.3, -0.5, 0.9] as Array<Float>,
+            [0xFFFFFF, 0xFFFFFF, 0xF0D8F0, 0xF8D0C0, 0xFFE0C0] as Array<Number>, [0x070A1E, 0x0C1230, 0x2A2050, 0x7A4A6A, 0xE8A880] as Array<Number>, 2, true);
     }
     return null;
 }
