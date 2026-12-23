@@ -16,6 +16,9 @@ const IN_THE_WAY = 2.8;
 const POST_RADIUS = 1.8;
 // Faces narrower than this are left out nearer than that.
 const NARROW = 2.0;
+// Metres to each side of the hero that nothing nearer than them by so much may cover, unless it is wide.
+const HERO_CLEAR = 0.22;
+const HERO_BEFORE = 0.35;
 const BRUSH = 1.0;
 // A slope with a corner nearer than this is cut where it leaves the screen.
 const CUT_REACH = 2.0;
@@ -504,7 +507,8 @@ class Town {
         out.add(pieces[0].getHeight());
     }
 
-    function draw(dc as Graphics.Dc, eye as Eye, fx as Fx) as Void {
+    // What stands between the camera and this hero is left out.
+    function draw(dc as Graphics.Dc, eye as Eye, fx as Fx, hero as Figure?) as Void {
         var x = eye.x;
         var y = eye.y;
         var z = eye.z;
@@ -520,6 +524,17 @@ class Town {
         var list = mList;
         var cast = actors;
         var burning = mShop.lamps > GLOW_FROM;
+        // How far off the hero is, less a little, and where on the screen they begin and end.
+        var clear = 0.0;
+        var clearLeft = 0.0;
+        var clearRight = 0.0;
+        if (hero != null) {
+            var ahead = (hero.x - x) * s + (hero.y - y) * c;
+            var aside = (hero.x - x) * c - (hero.y - y) * s;
+            clear = ahead - HERO_BEFORE;
+            clearLeft = middle + (aside - HERO_CLEAR) * FOCAL / ahead;
+            clearRight = middle + (aside + HERO_CLEAR) * FOCAL / ahead;
+        }
         var count = list.size();
         var i = 0;
         while (i < count) {
@@ -527,7 +542,16 @@ class Town {
             if (kind >= 0) {
                 i++;
                 // One can have left since the list was made.
-                if (kind < cast.size()) { cast[kind].draw(dc, eye, middle, fx); }
+                if (kind < cast.size()) {
+                    var one = cast[kind];
+                    var ahead = (one.x - x) * s + (one.y - y) * c;
+                    if (ahead < clear) {
+                        var across = middle + ((one.x - x) * c - (one.y - y) * s) * FOCAL / ahead;
+                        var half = 0.3 * FOCAL / ahead;
+                        if (across + half > clearLeft && across - half < clearRight) { continue; }
+                    }
+                    one.draw(dc, eye, middle, fx);
+                }
                 continue;
             }
             var g = list[i + 1] as Array<Float>;
@@ -544,6 +568,7 @@ class Town {
                 var across = middle + (dx * c - dy * s) * metre;
                 var half = g[3] * metre / 2;
                 if (across < -half || across - half > width) { continue; }
+                if (ahead < clear && g[3] < NARROW && across + half > clearLeft && across - half < clearRight) { continue; }
                 var tall = g[4] * metre;
                 var scale = tall / high;
                 var above = z - g[6];
@@ -563,6 +588,18 @@ class Town {
                 continue;
             }
             if (kind == SLOPE) {
+                if (clear > 0) {
+                    // Its middle and half of its longer diagonal stand for it.
+                    var dx = g[4] + (g[7] + g[10]) / 2 - x;
+                    var dy = g[5] + (g[8] + g[11]) / 2 - y;
+                    var ahead = dx * s + dy * c;
+                    if (ahead < clear && ahead > CLOSEST) {
+                        var half = Math.sqrt(g[7] * g[7] + g[8] * g[8] + g[10] * g[10] + g[11] * g[11]) / 2;
+                        var across = middle + (dx * c - dy * s) * FOCAL / ahead;
+                        half = half * FOCAL / ahead;
+                        if (half * ahead < NARROW / 2 * FOCAL && across + half > clearLeft && across - half < clearRight) { continue; }
+                    }
+                }
                 drawSlope(dc, g, pieces, wide, high, x, y, z, s, c, horizon, width);
                 continue;
             }
@@ -582,6 +619,7 @@ class Town {
             } else if ((aside > ahead * VIEW_SLOPE && aside + asideRight > last * VIEW_SLOPE) || (aside < -ahead * VIEW_SLOPE && aside + asideRight < -last * VIEW_SLOPE)) {
                 continue;
             }
+            if (ahead < clear && last < clear && covers(aside, ahead, aside + asideRight, last, clearLeft, clearRight)) { continue; }
             var drop = z - g[6];
             var tall = g[9];
             var columns = pieces.size() / 2;
@@ -617,6 +655,16 @@ class Town {
                 y2 = y3;
             }
         }
+    }
+
+    // Whether a narrow face with these ends lies over this part of the screen.
+    private function covers(aside as Float, ahead as Float, asideLast as Float, aheadLast as Float, left as Float, right as Float) as Boolean {
+        var wide = asideLast - aside;
+        var deep = aheadLast - ahead;
+        if (wide * wide + deep * deep >= NARROW * NARROW) { return false; }
+        var x0 = mWidth / 2 + aside * FOCAL / (ahead < CLOSEST ? CLOSEST : ahead);
+        var x1 = mWidth / 2 + asideLast * FOCAL / (aheadLast < CLOSEST ? CLOSEST : aheadLast);
+        return (x0 > left || x1 > left) && (x0 < right || x1 < right);
     }
 
     private function pictures(face as Face, far as Float) as Array<Picture> {

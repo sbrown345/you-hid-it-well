@@ -277,7 +277,7 @@ def oan(k, pose):
 def dovic(k, pose):
     b = Build(hip=0.38, shoulder=0.735, across=0.205, stance=0.105, neck=0.80, head=0.975, skull=(0.198, 0.188, 0.192), arm=0.37, arms=(0.072, 0.058), legs=(0.078, 0.070), hand=0.068, foot=(0.075, 0.115, 0.058))
     p = Person(k, b, pose)
-    skin, blush, beard, shirt, apron, dust = 0xC98A60, 0xD2603E, 0x5E3A26, 0xD9C8A6, 0x3E66AE, 0xEDE6DA
+    skin, blush, beard, shirt, apron, dust = 0xC98A60, 0xD2603E, 0x9C9088, 0xD9C8A6, 0x3E66AE, 0xEDE6DA
     p.skin(skin, blush, ears=0.046)
     p.face(beard, blush, brows=(3, 3), brow_high=20, brow_thick=0.015, mouth=None, nose=(0.046, 0.044, 0.042), eyes=(0.020, 0.028), cheeks=0.036)
     for side in SIDES:

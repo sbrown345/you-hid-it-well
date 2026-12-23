@@ -22,8 +22,13 @@ const TAP_MS = 300;
 const STEPS_BACK_MS = 700;
 const EASE_MS = 120.0;
 const STEP_UP = 0.5;
-// Where the hero can't go straight on, the way slips along what is there, at these angles.
-const SLIPS = [0.0, 0.6, -0.6, 1.2, -1.2, 1.6, -1.6];
+// Where the hero can't go straight on, the way slips along what is there, at these angles, and the hero turns along it.
+const SLIPS = [0.0, 0.6, 1.2, 1.6];
+const SLIP_TURN = 1.3;
+// How long the way round something stays the same way round.
+const SLIP_MS = 600;
+const PERSON_WIDE = 0.55;
+const PERSON_HIGH = 1.3;
 const SLIP_LEAST = 0.35;
 
 const LEAP = 6.2;
@@ -39,6 +44,8 @@ const EYE_CLOSEST = 1.7;
 const EYE_SINK = 0.45;
 const EYE_CLEAR = 0.5;
 const EYE_STEPS = [0.5, 0.65, 0.8, 1.0];
+// At each of those, what is higher than this above the hero's feet hides them.
+const EYE_LOW = [1.2, 1.45, 9.0, 9.0];
 // How hard the camera swings round behind the hero.
 const FOLLOW_RATE = 6.0;
 const ASIDE_RATE = 2.2;
@@ -72,6 +79,13 @@ class Walk {
     // The hero stands still, whatever the keys and fingers do.
     var held as Boolean = false;
     var idleMs as Number = 0;
+    // How long the hero has been trying to leave the world.
+    var edgeMs as Number = 0;
+    // The nearest person, who is walked round.
+    var person as Figure?;
+    private var mSlipSide as Number = 1;
+    private var mSlipMs as Number = 0;
+    private var mSlip as Float = 0.0;
     // How high the hero can fly.
     var ceiling as Float = CEILING;
     // Set for a moment by a landing: how fast it came down.
@@ -226,7 +240,14 @@ class Walk {
         mSpeed += (push * (push < 0 ? BACK_SPEED : mRunMs > STRIDE_MS ? STRIDE_SPEED : up ? FLY_SPEED : RUN_SPEED) - mSpeed) * (ms < EASE_MS ? ms / EASE_MS : 1.0);
         mSpeed = mSpeed.toFloat();
         mBounce -= mBounce > ms ? ms : mBounce;
-        go(hero.facing, mSpeed * t);
+        mSlipMs -= mSlipMs > ms ? ms : mSlipMs;
+        mSlip = 0.0;
+        if (go(hero.facing, mSpeed * t)) {
+            edgeMs += ms;
+        } else if (push != 0) {
+            edgeMs = 0;
+        }
+        if (push > 0 && mSteer.abs() < 0.2) { hero.facing = within(hero.facing + mSlip * SLIP_TURN * t); }
         if (mKnockX != 0 || mKnockY != 0) {
             go(Math.atan2(mKnockX, mKnockY).toFloat(), (Math.sqrt(mKnockX * mKnockX + mKnockY * mKnockY) * t).toFloat());
             var left = 1 - t * 5;
@@ -276,21 +297,43 @@ class Walk {
         }
     }
 
-    private function go(way as Float, far as Float) as Void {
-        if (far.abs() < 0.002) { return; }
-        for (var i = 0; i < SLIPS.size(); i++) {
-            var to = way + SLIPS[i];
-            var part = Math.cos(SLIPS[i]);
+    // True where the world ends in that direction.
+    private function go(way as Float, far as Float) as Boolean {
+        if (far.abs() < 0.002) { return false; }
+        var edge = false;
+        for (var i = 0; i < 2 * SLIPS.size() - 1; i++) {
+            var side = i % 2 == 1 ? mSlipSide : -mSlipSide;
+            var slip = SLIPS[(i + 1) / 2] * side;
+            var to = way + slip;
+            var part = Math.cos(slip);
             part = far * (part < SLIP_LEAST ? SLIP_LEAST : part);
             var x = (hero.x + Math.sin(to) * part).toFloat();
             var y = (hero.y + Math.cos(to) * part).toFloat();
-            if (world.ground(x, y) <= hero.z + STEP_UP) {
+            var ground = world.ground(x, y);
+            if (i == 0) { edge = ground >= OUTSIDE; }
+            if (ground <= hero.z + STEP_UP && !bumps(x, y)) {
                 hero.x = x;
                 hero.y = y;
-                return;
+                if (i > 0) {
+                    mSlip = slip.toFloat();
+                    mSlipSide = side;
+                    mSlipMs = SLIP_MS;
+                } else if (mSlipMs == 0) {
+                    mSlipSide = 1;
+                }
+                return edge;
             }
         }
         mSpeed = 0.0;
+        return edge;
+    }
+
+    // Whether this is a step nearer to somebody who is in the way.
+    private function bumps(x as Float, y as Float) as Boolean {
+        var by = person;
+        if (by == null || hero.z - by.z > PERSON_HIGH) { return false; }
+        var far = by.near(x, y);
+        return far < PERSON_WIDE && far < by.near(hero.x, hero.y);
     }
 
     private function fall(t as Float) as Void {
@@ -341,7 +384,8 @@ class Walk {
     private function room(z as Float) as Float {
         for (var i = 0; i < EYE_STEPS.size(); i++) {
             var back = EYE_STEPS[i] * HERO_AWAY;
-            if (world.roomy(hero.x - eye.sin * back, hero.y - eye.cos * back) > z) { return i == 0 ? EYE_CLOSEST : EYE_STEPS[i - 1] * HERO_AWAY; }
+            var low = mHigh + EYE_LOW[i];
+            if (world.roomy(hero.x - eye.sin * back, hero.y - eye.cos * back) > (low < z ? low : z)) { return i == 0 ? EYE_CLOSEST : EYE_STEPS[i - 1] * HERO_AWAY; }
         }
         return HERO_AWAY;
     }
@@ -384,7 +428,7 @@ class Walk {
         mFx.heavens(dc, eye);
         world.floor.draw(dc, eye);
         mFx.glitter(dc, eye);
-        world.town.draw(dc, eye, mFx);
+        world.town.draw(dc, eye, mFx, aside == 0 ? hero : null);
         mFx.air(dc, eye);
     }
 }

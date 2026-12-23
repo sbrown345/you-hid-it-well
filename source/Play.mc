@@ -10,6 +10,8 @@ const HIDE_HIGH = 1.7;
 const ECHO_REACH = 1.0;
 const SHUT_MS = 350;
 const PICK_MS = 1100;
+// Longer for an hour, which has to be chosen first.
+const PICK_HOUR_MS = 2200;
 const REPAINT_MS = 140;
 const TOAST_TOP = 0.66;
 const TOAST_MS = 4200;
@@ -27,6 +29,11 @@ const FIRE_HOT = 0.75;
 const BOUNCE = 7.4;
 const BOUNCE_MS = 1100;
 const CAT_BESIDE = 1.15;
+const CAT_REACH = 1.2;
+// Who has walked past the middle of a thing doesn't turn back to look at that.
+const PAST = 1.3;
+const EDGE_MS = 900;
+const EDGE_SAYS = "\"Not that way, Wren. There's nothing out there to remember.\"";
 // Indoors nobody flies over the walls.
 const INDOORS = 3.0;
 // In the Place Between: how many wrong places to look in before the cat goes to sit by a right one.
@@ -101,6 +108,9 @@ class Play {
     private var mClock as Number = 0;
     private var mHopped as Number = 0;
     private var mMisses as Number = 0;
+    // The spot the cat sits by to show it. Negative if it has nothing to show.
+    private var mBeside as Number = -1;
+    private var mSaidEdge as Boolean = false;
     private var mTurn as Number = 0;
     private var mKeptMs as Number = 0;
 
@@ -111,6 +121,7 @@ class Play {
     private var mPickMs as Number = 0;
     private var mPainted as Boolean = true;
     private var mHourLabel as Label;
+    private var mHow as Label;
 
     private var mCount as Count?;
     private var mDawn as Dawn?;
@@ -136,6 +147,7 @@ class Play {
         mCast = new Cast(where, world.shop);
         mGoal = new Rim(width);
         mHourLabel = new Label(width * 4 / 5, Graphics.FONT_SMALL, 0xFFE9A8);
+        mHow = new Label(width * 4 / 5, Graphics.FONT_XTINY, NARRATOR);
         mToast = new Words(width, (width * TOAST_TOP).toNumber(), Graphics.FONT_XTINY);
     }
 
@@ -323,6 +335,7 @@ class Play {
     // Sends the cat to sit by what comes next. If that is at another hour, the cat looks at the sky.
     private function hint() as Void {
         mAim = null;
+        mBeside = -1;
         var start = mLife["start"] as Array<Numeric>;
         var guide = mGuide as Guide;
         if (mIndex == BETWEEN) {
@@ -387,6 +400,7 @@ class Play {
         var guide = mGuide as Guide;
         var way = guide.towards(at[0], at[1]) + 0.7;
         var step = !mInside && Math.sqrt(at[0] * at[0] + at[1] * at[1]) < 2.5 ? 2.6 : CAT_BESIDE;
+        mBeside = spot;
         guide.send((at[0] + Math.sin(way) * step).toFloat(), (at[1] + Math.cos(way) * step).toFloat());
     }
 
@@ -520,7 +534,7 @@ class Play {
     private function pickHour(way as Number) as Void {
         if (mClosing) { return; }
         if (way == 0) {
-            mPickMs = PICK_MS;
+            mPickMs = PICK_HOUR_MS;
             return;
         }
         mPicking = after(mPicking, way);
@@ -556,7 +570,8 @@ class Play {
             w.aside = ASIDE_THING;
         }
         var to = spotAt(spot) as Array<Float>;
-        w.hero.lookAt(to[0], to[1]);
+        var turn = within((Math.atan2(to[0] - w.hero.x, to[1] - w.hero.y) - w.hero.facing).toFloat()).abs();
+        if (spot < mPeople.size() || turn < 1.2 || w.hero.near(to[0], to[1]) > PAST) { w.hero.lookAt(to[0], to[1]); }
         if (mIndex == BETWEEN && spot >= mPeople.size() && mStory.knows(mId, "asked") && (beat["gives"] as Array).size() == 0) {
             mMisses++;
             if (mMisses == MISSES) { hint(); }
@@ -708,6 +723,10 @@ class Play {
             if (one.near(w.hero.x, w.hero.y) < ECHO_REACH && (one.z - w.hero.z - 0.4).abs() < 1.1) { remember(i, one); }
         }
         if (w.landed > 1) { land(w); }
+        if (w.edgeMs > EDGE_MS && !mSaidEdge && mCount == null) {
+            mSaidEdge = true;
+            toast(EDGE_SAYS, INK);
+        }
         var count = mCount;
         if (count != null) {
             count.advance(ms, w);
@@ -736,13 +755,21 @@ class Play {
 
     private function people(ms as Number, hero as Figure) as Void {
         var talking = mPanel instanceof Talk ? (mPanel as Talk).speaker() : "";
+        var by = null as Figure?;
+        var least = 99.0;
         for (var i = 0; i < mPeople.size(); i++) {
             var person = mPeople[i];
             if (!person.here || person.figure == (mGuide as Guide).cat) { continue; }
             var f = person.figure;
+            var far = f.near(hero.x, hero.y);
+            if (far < least) {
+                least = far;
+                by = f;
+            }
             f.advance(ms);
             f.pose = f.model.name.equals(talking) ? (f.clock / 450 % 3 == 0 ? 1 : 2) : f.clock / 1300 % 4 == 0 ? 1 : 0;
         }
+        (walk as Walk).person = by;
         for (var i = 0; i < mAnimals.size(); i++) {
             var a = mAnimals[i];
             a.advance(ms);
@@ -812,14 +839,25 @@ class Play {
             if (far < best && far < at[2]) {
                 best = far;
                 mNear = i;
-                mNearLabel = i < mPeople.size() ? mPeople[i].name : mPlaces[i - mPeople.size()][0] as String;
+                mNearLabel = labelOf(i);
             }
         }
         var cat = (mGuide as Guide).cat;
-        if (mNear < 0 && mIndex != BETWEEN && cat.near(x, y) < 1.2) {
-            mNear = spots;
-            mNearLabel = "The cat";
+        if (mNear < 0 && mIndex != BETWEEN && cat.near(x, y) < CAT_REACH) {
+            // By the cat is by what it shows.
+            var shown = mBeside >= 0 ? spotAt(mBeside) : null;
+            if (shown != null && cat.near(shown[0], shown[1]) < shown[2] + CAT_REACH) {
+                mNear = mBeside;
+                mNearLabel = labelOf(mBeside);
+            } else {
+                mNear = spots;
+                mNearLabel = "The cat";
+            }
         }
+    }
+
+    private function labelOf(spot as Number) as String {
+        return spot < mPeople.size() ? mPeople[spot].name : mPlaces[spot - mPeople.size()][0] as String;
     }
 
     // A thing in the middle of something solid can only be reached from farther off.
@@ -834,7 +872,7 @@ class Play {
         mToastMs = 0;
         shut("THAT ISN'T HOW IT HAPPENED");
         mPicking = LAST_HOUR;
-        mPickMs = PICK_MS;
+        mPickMs = PICK_HOUR_MS;
     }
 
     private var mCall as String = "";
@@ -911,7 +949,8 @@ class Play {
         }
         if (mPicking >= 0) {
             mPickMs += ms;
-            if (mPickMs < PICK_MS) { return; }
+            if (sign == null) { mHow.draw(dc, mWidth / 2, (mWidth * 0.64).toNumber(), "UP or DOWN to choose"); }
+            if (mPickMs < PICK_HOUR_MS) { return; }
             var hour = mPicking;
             mPicking = -1;
             if (hour == LAST_HOUR && mInside) {
@@ -976,7 +1015,8 @@ class Play {
             var x = mWidth / 2 + Math.sin(a) * mWidth * 0.34;
             var y = mWidth * 0.62 - Math.cos(a) * mWidth * 0.34;
             dc.setFill(i == hour ? (i == LAST_HOUR ? 0xFFFF7A3C : 0xFFFFE9A8) : 0xFF39446E);
-            dc.fillCircle(x, y, i == hour ? 11 : 6);
+            // It throbs, so that a long painting doesn't look like a stop.
+            dc.fillCircle(x, y, i == hour ? 11 + Math.sin(System.getTimer() / 160.0) * 2 : 6);
         }
         dc.setAntiAlias(false);
     }

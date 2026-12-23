@@ -8,6 +8,8 @@ const FACE_TOP = 0.375;
 const NARRATOR = 0xD8E4FF;
 const PANEL = 0xC40C1020;
 const PRESS_LEAST_MS = 180;
+// Whoever presses on through what is said shouldn't press on through a choice.
+const CHOOSE_LEAST_MS = 600;
 
 // Something over the picture that takes every press until it is done.
 class Panel {
@@ -131,6 +133,7 @@ class Choose extends Panel {
             picked = (picked + (key == WatchUi.KEY_UP ? count - 1 : 1)) % count;
             return false;
         }
+        if (clock < CHOOSE_LEAST_MS) { return false; }
         if (key >= 0) { return true; }
         var row = (y - mTop) / mRow;
         if (y < mTop || row >= count) { return false; }

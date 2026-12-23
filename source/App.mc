@@ -280,7 +280,7 @@ class GameView extends WatchUi.View {
             checkRoom();
             play = new Play(mWidth, mHeight, story, index, life, mFrame["song"] as Song, $.names(), sound);
             // Only for whoever comes to a life, not for whoever comes back to it.
-            if (story.place == null) { show([life["feet"]] as Array<Dictionary>, id); }
+            if (story.place == null && story.hour != LAST_HOUR) { show([life["feet"]] as Array<Dictionary>, id); }
         }
     }
 
@@ -376,6 +376,8 @@ class GameInput extends WatchUi.BehaviorDelegate {
     private var mWide as Number;
     private var mTall as Number;
     private var mSteering as Boolean = false;
+    // A finger is on the hero, and hasn't slid. It counts when it lifts, so that a drag from there still steers.
+    private var mOnHero as Boolean = false;
 
     function initialize(view as GameView) {
         BehaviorDelegate.initialize();
@@ -459,11 +461,13 @@ class GameInput extends WatchUi.BehaviorDelegate {
             if ("sky".equals(zone.identifier)) {
                 (mView.play as Play).sky();
             } else if ("hero".equals(zone.identifier)) {
-                (mView.play as Play).act();
+                mOnHero = true;
             } else {
                 steer(w, zone.locX + zone.width / 2, zone.locY + zone.height / 2);
             }
-        } else if (zone.getState() == :stateDefault) {
+        } else {
+            if (mOnHero && "hero".equals(zone.identifier)) { (mView.play as Play).act(); }
+            mOnHero = false;
             mSteering = false;
             w.letGo();
         }
@@ -474,6 +478,7 @@ class GameInput extends WatchUi.BehaviorDelegate {
     function onDrag(event as WatchUi.DragEvent) as Boolean {
         var w = walk();
         if (w == null) { return true; }
+        mOnHero = false;
         if (event.getType() == WatchUi.DRAG_TYPE_STOP) {
             mSteering = false;
             w.letGo();
