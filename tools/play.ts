@@ -7,9 +7,9 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { LIVES } from "../story/index";
 import { route } from "../story/solve";
+import { standing } from "../story/stand";
 import { HOURS } from "../story/types";
 
-const FLOOR_HALF = 20, STEP = 0.25, ACROSS = 160, UNIT = 0.06, WALKED = 0.5;
 const [id = "school", ...rest] = process.argv.slice(2);
 const flag = (name: string, other: string) => (rest.includes(name) ? rest[rest.indexOf(name) + 1]! : other);
 const index = LIVES.findIndex((l) => l.id === id);
@@ -19,26 +19,7 @@ const hide = Number(flag("--hide", "0"));
 const out = `out/play/${id}`;
 mkdirSync(out, { recursive: true });
 
-const world = await Bun.file(`resources/${id}/world.json`).json();
-const ground = Buffer.from(world.ground, "base64");
-const height = (x: number, y: number) => {
-  const i = Math.floor((x + FLOOR_HALF) / STEP), j = Math.floor((FLOOR_HALF - y) / STEP);
-  return i < 0 || j < 0 || i >= ACROSS || j >= ACROSS ? 15 : ground[j * ACROSS + i]! * UNIT;
-};
-
-/** Somewhere to stand by a spot, on the side of the world's middle if there is room. */
-function beside(x: number, y: number, reach: number, z = 0): [number, number, number] {
-  const home = Math.atan2(-x, -y);
-  for (const far of [0.75, 0.9, 0.5, 1.2, 1.5]) {
-    for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2, 3.1]) {
-      const at = [x + Math.sin(home + turn) * reach * far, y + Math.cos(home + turn) * reach * far] as const;
-      if (Math.abs(height(...at) - z) < WALKED) return [...at, home + turn + Math.PI];
-    }
-  }
-  // At the top of something thin there is only the air beside it.
-  if (z > 1) return [x - 1, y, Math.PI / 2];
-  throw new Error(`nowhere to stand by ${x}, ${y}`);
-}
+const beside = standing(id);
 
 const f = (n: number) => n.toFixed(3);
 const stand = (at: [number, number, number]) => [

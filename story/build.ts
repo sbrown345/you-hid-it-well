@@ -5,6 +5,7 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { give, keep, LIVES, opening } from "./index";
+import { chapters } from "./jumps";
 import { way } from "./solve";
 import { type Beat, HOURS, type Life, type Plate, SONG } from "./types";
 
@@ -50,6 +51,8 @@ const books: Record<string, unknown> = {
   },
 };
 for (const l of LIVES) books[l.id] = life(l);
+const jumps = chapters();
+books.jumps = jumps.map((c) => c.jumps.map((j) => [j.label, j.when, j.hour, j.gives, j.at]));
 for (const [name, book] of Object.entries(books)) writeFileSync(`${folder}${name}.json`, JSON.stringify(book));
 const names: Record<string, string> = { wren: "Wren", teague: "Teague", cat: "The cat", sael: "Sael", senbi: "Senbi", nan: "Nan" };
 for (const l of LIVES) for (const p of l.people) names[p.face] ??= p.name;
@@ -68,6 +71,11 @@ function names() as Dictionary<String, String> {
     return {
 ${Object.entries(names).map(([face, name]) => `        "${face}" => "${name}"`).join(",\n")}
     } as Dictionary<String, String>;
+}
+
+// By the story's stage.
+function chapterNames() as Array<String> {
+    return [${jumps.map((c) => `"${c.title}"`).join(", ")}] as Array<String>;
 }
 
 function lifeBook(life as String) as ResourceId {

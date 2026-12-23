@@ -54,8 +54,9 @@ class Plates {
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
 
-    function initialize(width as Number, pages as Array<Dictionary>, names as Dictionary<String, String>, song as Song, sound as Sound) {
+    function initialize(width as Number, pages as Array<Dictionary>, names as Dictionary<String, String>, song as Song, sound as Sound, from as Number) {
         mWidth = width;
+        mAt = from < pages.size() ? from - 1 : -1;
         mPages = pages;
         mNames = names;
         mSong = song;
@@ -98,6 +99,10 @@ class Plates {
         mWho = lines[mLine][0];
         mWords.write(lines[mLine][1], mWho.length() == 0 ? NARRATOR : INK);
         return true;
+    }
+
+    function at() as Number {
+        return mAt;
     }
 
     // True when the last page has gone.

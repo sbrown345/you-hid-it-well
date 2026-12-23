@@ -4,4 +4,5 @@
     <jsonData id="StoryHouse" filename="house.json"/>
     <jsonData id="StoryFell" filename="fell.json"/>
     <jsonData id="StoryBetween" filename="between.json"/>
+    <jsonData id="StoryJumps" filename="jumps.json"/>
 </resources>

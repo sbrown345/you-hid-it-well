@@ -113,9 +113,11 @@ class GameView extends WatchUi.View {
     }
 
     // Gives back the graphics memory, which an app under another one keeps otherwise (the watch never calls its onStop).
-    // What was found out is saved, so a life starts again at the hour it was left.
+    // Whoever comes back goes on from the same place.
     function pack() as Void {
         mCovered.stop();
+        if (play != null) { (play as Play).keep(); }
+        mOpening = mOpening || play != null || plates != null;
         dropLife();
         plates = null;
         title = null;
@@ -163,6 +165,16 @@ class GameView extends WatchUi.View {
         mOpening = true;
     }
 
+    function jump(chapters as Array<Array<Array>>, chapter as Number, step as Number) as Void {
+        story.jump(chapters, chapter, step);
+        begin();
+    }
+
+    function jumpBack() as Void {
+        story.jumpBack();
+        begin();
+    }
+
     private function frame(dc as Graphics.Dc, ms as Number) as Void {
         if (!mShown) {
             dc.setColor(LID, LID);
@@ -193,7 +205,10 @@ class GameView extends WatchUi.View {
         if (pictures != null) {
             pictures.draw(dc, ms);
             var ready = p == null || p.load(LOAD_MS);
-            if (!pictures.over()) { return; }
+            if (!pictures.over()) {
+                if (pictures.at() != story.page) { story.turnTo(pictures.at()); }
+                return;
+            }
             if (!ready) {
                 waiting(dc, (p as Play).loaded);
                 return;
@@ -213,9 +228,7 @@ class GameView extends WatchUi.View {
         p.draw(dc, ms);
         p.advance(ms > MAX_STEP_MS ? MAX_STEP_MS : ms);
         if (p.ending != 0) {
-            story.stage = p.ending > 0 ? p.ending : story.stage + 1;
-            story.hour = 0;
-            story.save();
+            story.enter(p.ending > 0 ? p.ending : story.stage + 1);
             dropLife();
             open();
         }
@@ -254,7 +267,8 @@ class GameView extends WatchUi.View {
             }
             checkRoom();
             play = new Play(mWidth, mHeight, story, index, life, mFrame["song"] as Song, $.names(), sound);
-            show([life["feet"]] as Array<Dictionary>, id);
+            // Only for whoever comes to a life, not for whoever comes back to it.
+            if (story.place == null) { show([life["feet"]] as Array<Dictionary>, id); }
         }
     }
 
@@ -265,24 +279,22 @@ class GameView extends WatchUi.View {
             var not = when.find("!") == 0;
             if (when.length() == 0 || story.knows(life, not ? when.substring(1, when.length()) as String : when) != not) { some.add(pages[i]); }
         }
-        plates = new Plates(mWidth, some, $.names(), mFrame["song"] as Song, mSound as Sound);
+        plates = new Plates(mWidth, some, $.names(), mFrame["song"] as Song, mSound as Sound, story.page);
     }
 
     private function nextStage() as Void {
         var stage = story.stage;
         if (stage == STAGE_KEEP) {
             // It all happens again, as far as the two doors.
-            story.stage = STAGE_LIVES + 2 * BETWEEN;
+            story.enter(STAGE_LIVES + 2 * BETWEEN);
         } else if (stage == STAGE_GIVE) {
             story.finished = true;
             story.restart();
             story.save();
             return;
         } else {
-            story.stage = stage + 1;
+            story.enter(stage + 1);
         }
-        story.hour = 0;
-        story.save();
         open();
     }
 
@@ -308,6 +320,8 @@ class Title {
     private var mItems as Array<String>;
     private var mPicked as Number = 0;
     private var mPick as Label;
+    private var mWhere as Label;
+    private var mPlace as String;
 
     function initialize(width as Number, story as Story) {
         mWidth = width;
@@ -315,6 +329,8 @@ class Title {
         mTop = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
         mLow = new Label(width * 9 / 10, Graphics.FONT_MEDIUM, 0xFFE9A8);
         mPick = new Label(width * 3 / 5, Graphics.FONT_XTINY, INK);
+        mWhere = new Label(width * 3 / 4, Graphics.FONT_XTINY, 0xA8B0D8);
+        mPlace = story.begun() ? $.chapterNames()[story.stage] : "";
         mItems = story.begun() ? ["CARRY ON", "START AGAIN"] : ["PRESS START"];
     }
 
@@ -334,6 +350,7 @@ class Title {
         mLow.draw(dc, mWidth / 2, (mWidth * 0.26).toNumber(), "IT WELL");
         if (mItems.size() > 1 || mClock / 700 % 3 != 2) { mPick.draw(dc, mWidth / 2, (mWidth * 0.88).toNumber(), mItems[mPicked]); }
         if (mItems.size() > 1) {
+            mWhere.draw(dc, mWidth / 2, (mWidth * 0.8).toNumber(), mPicked == 0 ? mPlace : "From the beginning");
             for (var i = 0; i < mItems.size(); i++) {
                 dc.setFill(i == mPicked ? 0xFFFFC94A : 0xFF6A7296);
                 dc.fillCircle(mWidth / 2 - 8 + i * 16, mWidth * 0.94, 4);
@@ -398,7 +415,13 @@ class GameInput extends WatchUi.BehaviorDelegate {
     }
 
     function onMenu() as Boolean {
+        if (mView.title != null) { $.showChapters(mView); }
         return true;
+    }
+
+    // For whoever has no buttons to hold.
+    function onHold(event as WatchUi.ClickEvent) as Boolean {
+        return onMenu();
     }
 
     // Zones say when a finger lands and lifts, and taps say exactly where: walking needs the first, panels the second.

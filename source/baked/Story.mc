@@ -24,6 +24,11 @@ function names() as Dictionary<String, String> {
     } as Dictionary<String, String>;
 }
 
+// By the story's stage.
+function chapterNames() as Array<String> {
+    return ["Marrow Street", "The Drowning School", "Tape two", "The House of Life", "Tape three", "The Countless Stones", "Tape four", "The Place Between", "Kept", "Given away"] as Array<String>;
+}
+
 function lifeBook(life as String) as ResourceId {
     if (life.equals("house")) { return Rez.JsonData.StoryHouse; }
     if (life.equals("fell")) { return Rez.JsonData.StoryFell; }

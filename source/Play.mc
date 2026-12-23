@@ -17,6 +17,10 @@ const ASIDE = -0.7;
 const ASIDE_THING = -0.01;
 const LOOK_EVERY = 3;
 const LEAVE_MS = 2500;
+// Where the hero is gets saved after a moment's rest, when a slow frame isn't noticed, or after this long without one.
+const REST_MS = 600;
+const KEEP_MS = 20000;
+const KEEP_MOVED = 0.8;
 const CALL_MS = 5200;
 const FIRE_HOT = 0.75;
 const BOUNCE = 7.4;
@@ -89,6 +93,7 @@ class Play {
     private var mHopped as Number = 0;
     private var mMisses as Number = 0;
     private var mTurn as Number = 0;
+    private var mKeptMs as Number = 0;
 
     // The curtain: how shut the eyes are, and the hour they will open on.
     private var mShut as Float = 1.0;
@@ -133,6 +138,12 @@ class Play {
         var start = mLife["start"] as Array<Numeric>;
         var hero = new Figure(mCast, mLife["hero"] as String, start[0], start[1], 0);
         hero.facing = Math.toRadians(start[2]).toFloat();
+        var place = mStory.place;
+        if (place != null && world.ground(place[0], place[1]) < OUTSIDE) {
+            hero.x = place[0];
+            hero.y = place[1];
+            hero.facing = place[2];
+        }
         var actors = world.town.actors;
         actors.add(hero);
         var people = mLife["people"] as Array<Dictionary>;
@@ -174,6 +185,30 @@ class Play {
         (mCat as Figure).shadow = 0.2;
         gather();
         if (world.shop.hour == LAST_HOUR && mId.equals("between") == false) { begin(); }
+    }
+
+    // Saves all that is needed to go on from here.
+    function keep() as Void {
+        var w = walk;
+        if (w == null) { return; }
+        mKeptMs = 0;
+        var hour = world.shop.hour;
+        if (mIndex == BETWEEN) {
+            // The sun comes up again for whoever leaves in the middle of it.
+            mStory.hour = mStory.knows(mId, "morning") ? hour : 0;
+        } else {
+            mStory.hour = hour;
+        }
+        mStory.place = mIndex != BETWEEN && hour == LAST_HOUR ? null : [w.hero.x, w.hero.y, w.hero.facing] as Array<Float>;
+        mStory.save();
+    }
+
+    private function keepNow(w as Walk, ms as Number) as Void {
+        mKeptMs += ms;
+        if (mCount != null || (w.idleMs < REST_MS && mKeptMs < KEEP_MS)) { return; }
+        var kept = mStory.place;
+        if (kept != null && (kept[0] - w.hero.x).abs() + (kept[1] - w.hero.y).abs() < KEEP_MOVED) { return; }
+        keep();
     }
 
     // Puts everybody where they are at this hour.
@@ -254,13 +289,15 @@ class Play {
         var start = mLife["start"] as Array<Numeric>;
         mCatTo = [start[0].toFloat() + 1.4, start[1].toFloat() + 2.6] as Array<Float>;
         mCatPose = CAT_SKY;
+        if (mIndex == BETWEEN) {
+            mCatTo = [0.0, -2.4] as Array<Float>;
+            mCatPose = 0;
+        }
         var way = mLife["way"] as Array<Array>;
         for (var i = 0; i < way.size(); i++) {
             var fact = way[i][2] as String;
             if (mStory.knows(mId, fact)) { continue; }
             if (mIndex == BETWEEN) {
-                mCatTo = [0.0, -2.4] as Array<Float>;
-                mCatPose = 0;
                 var tucked = i > 0 && i < 4;
                 if (!tucked || mMisses < MISSES) { return; }
                 var beats = mLife["beats"] as Array<Dictionary>;
@@ -423,6 +460,7 @@ class Play {
         var w = walk;
         if (mLeaving > 0 || w == null) { return true; }
         w.stop();
+        keep();
         mLeaving = LEAVE_MS;
         return false;
     }
@@ -534,7 +572,7 @@ class Play {
         for (var i = 0; i < facts.size(); i++) { if (!mStory.knows(mId, facts[i])) { fresh = true; } }
         if (!fresh) { return; }
         mStory.learn(mId, facts);
-        mStory.save();
+        keep();
         mSound.play(SOUND_LEARN);
         buzz(40, 60);
         mFx.celebrate();
@@ -603,6 +641,7 @@ class Play {
         }
         mTurn = (mTurn + 1) % LOOK_EVERY;
         if (mTurn == 0) { look(w); }
+        keepNow(w, ms);
         var panel = mPanel;
         if (panel != null && panel.over()) { close(panel); }
         var dawn = mDawn;
@@ -664,7 +703,7 @@ class Play {
         mEchoes[which] = null;
         world.town.actors.remove(one);
         mStory.learn(mId, ["echo" + which] as Array<String>);
-        mStory.save();
+        keep();
         mSound.play(SOUND_ECHO);
         buzz(30, 60);
         toast((mLife["echoes"] as Array<Array>)[which][3] as String, 0xBFEFFF);
@@ -778,7 +817,7 @@ class Play {
             if (mLeaving == 0) { mGoal.draw(dc, inReach(w) ? mNearLabel : count == null ? goal() : mCall); }
         }
         if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
-        if (mLeaving > 0 && mShut == 0) { mGoal.draw(dc, "AGAIN TO LEAVE"); }
+        if (mLeaving > 0 && mShut == 0) { mGoal.draw(dc, "SAVED. AGAIN TO LEAVE"); }
     }
 
     private function button(dc as Graphics.Dc, y as Number) as Void {
@@ -831,7 +870,7 @@ class Play {
                 begin();
             } else {
                 gather();
-                mStory.save();
+                keep();
             }
             return;
         }

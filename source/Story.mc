@@ -3,6 +3,8 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 const SAVE_KEY = "story";
+// The player's own game, put aside by a jump.
+const ASIDE_KEY = "aside";
 const LIFE_NAMES = ["school", "house", "fell", "between"] as Array<String>;
 const BETWEEN = 3;
 
@@ -12,35 +14,103 @@ const STAGE_LIVES = 1;
 const STAGE_KEEP = 8;
 const STAGE_GIVE = 9;
 
-// What is known, and how far the story has got. This is all that is saved.
+typedef Saved as Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>;
+
+// What is known, how far the story has got and where the hero stands. This is all that is saved.
 class Story {
     var stage as Number = STAGE_OPENING;
     var hour as Number = 0;
     var finished as Boolean = false;
+    // The picture that is shown, in a stage of pictures.
+    var page as Number = 0;
+    // East, north and the way the hero looks. Null at the start of a life, and in its last hour, which begins again.
+    var place as Array<Float>?;
     private var mFacts as Dictionary<String, Boolean> = {} as Dictionary<String, Boolean>;
+    // Started again, but not yet far enough to put it over the old game.
+    private var mFresh as Boolean = false;
 
     function initialize() {
-        var saved = Application.Storage.getValue(SAVE_KEY) as Dictionary<String, Application.Storage.ValueType>?;
+        read(Application.Storage.getValue(SAVE_KEY) as Saved?);
+    }
+
+    private function read(saved as Saved?) as Void {
         if (saved == null) { return; }
         stage = saved["stage"] as Number;
         hour = saved["hour"] as Number;
         finished = saved["finished"] as Boolean;
+        page = saved.hasKey("page") ? saved["page"] as Number : 0;
+        place = saved["place"] as Array<Float>?;
+        mFacts = {} as Dictionary<String, Boolean>;
         var facts = saved["facts"] as Array<String>;
         for (var i = 0; i < facts.size(); i++) { mFacts[facts[i]] = true; }
     }
 
+    private function written() as Saved {
+        var out = {"stage" => stage, "hour" => hour, "finished" => finished, "page" => page, "facts" => mFacts.keys()} as Saved;
+        var at = place;
+        if (at != null) { out["place"] = at; }
+        return out;
+    }
+
     function save() as Void {
-        Application.Storage.setValue(SAVE_KEY, {"stage" => stage, "hour" => hour, "finished" => finished, "facts" => mFacts.keys()} as Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>);
+        mFresh = false;
+        Application.Storage.setValue(SAVE_KEY, written());
+    }
+
+    // Goes on to the start of a stage.
+    function enter(next as Number) as Void {
+        stage = next;
+        hour = 0;
+        page = 0;
+        place = null;
+        save();
+    }
+
+    function turnTo(next as Number) as Void {
+        page = next;
+        if (!mFresh) { save(); }
+    }
+
+    // Starts from a step of a chapter, as someone who has learned all that comes before it.
+    function jump(chapters as Array<Array<Array>>, chapter as Number, step as Number) as Void {
+        if (!jumped()) { Application.Storage.setValue(ASIDE_KEY, written()); }
+        restart();
+        for (var i = 0; i <= chapter; i++) {
+            var steps = chapters[i];
+            for (var j = 0; j < steps.size() && (i < chapter || j <= step); j++) {
+                var facts = steps[j][3] as Array<String>;
+                for (var k = 0; k < facts.size(); k++) { mFacts[facts[k]] = true; }
+            }
+        }
+        enter(chapter);
+        var to = chapters[chapter][step];
+        hour = to[2] as Number;
+        var at = to[4] as Array<Numeric>?;
+        if (at != null) { place = [at[0].toFloat(), at[1].toFloat(), at[2].toFloat()] as Array<Float>; }
+        save();
+    }
+
+    function jumped() as Boolean {
+        return Application.Storage.getValue(ASIDE_KEY) != null;
+    }
+
+    function jumpBack() as Void {
+        read(Application.Storage.getValue(ASIDE_KEY) as Saved?);
+        save();
+        Application.Storage.deleteValue(ASIDE_KEY);
     }
 
     function begun() as Boolean {
-        return stage > STAGE_OPENING;
+        return stage > STAGE_OPENING || page > 0;
     }
 
     function restart() as Void {
         stage = STAGE_OPENING;
         hour = 0;
+        page = 0;
+        place = null;
         mFacts = {} as Dictionary<String, Boolean>;
+        mFresh = true;
     }
 
     function life() as Number {

@@ -32,7 +32,10 @@ There are two endings. What you teach, tell and hide changes what people say at 
 | DOWN | Step back |
 | START, or tap yourself | Talk, look or hide. With nobody near it leaps, and in the air it flaps |
 | Tap the sky | Close your eyes and pick another hour |
-| BACK twice | Leave. The game is saved as you go |
+| BACK twice | Leave |
+| Hold UP on the title, or hold a finger there | Jump to any step of the story |
+
+**It saves by itself**, whenever you learn something, change the hour or stand still for a moment. CARRY ON takes you back to where you stood. The last hour starts again from its beginning. A jump puts your own game aside, and **Back to my game** in the same menu brings it back.
 
 The songs are played on START, UP and DOWN, or by tapping the three rings.
 
@@ -46,9 +49,10 @@ mj build . --release                             # release build, bin/release/Hi
 mj web . out/you-hid-it-well.html --release      # one web page that plays the game
 bun install && bun run check                     # types, and that nothing you do can lock you out
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
+bun tools/saves.ts                               # leaves in every way, comes back, and jumps to every step
 ```
 
-`mj` needs a version from 21 December 2026 or later. Earlier ones misread wide JPEGs.
+`mj` needs a version from 21 December 2026 or later. Earlier ones misread wide JPEGs. `mj web` needs one that can store a Float on a page (23 December 2026), or the page crashes when the game saves.
 
 **It hasn't run on a watch yet.** `mj` predicts 10 to 16 frames a second while walking in the three lives, 7 to 10 in the Place Between, and 5 or 6 for the ten seconds or so of the sunrise (debug build, timings from firmware 8.26). Pictures take at most 6.7 of the 8 MB the watch has for graphics.
 
