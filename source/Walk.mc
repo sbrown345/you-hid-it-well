@@ -72,6 +72,8 @@ class Walk {
     // The hero stands still, whatever the keys and fingers do.
     var held as Boolean = false;
     var idleMs as Number = 0;
+    // How high the hero can fly.
+    var ceiling as Float = CEILING;
     // Set for a moment by a landing: how fast it came down.
     var landed as Float = 0.0;
     // How far round the camera goes from behind the hero, to see a face.
@@ -302,8 +304,8 @@ class Walk {
         mRise += (flying && mRise < 1 ? GLIDE_GRAVITY : GRAVITY) * t;
         if (flying && mRise < GLIDE_FALL) { mRise = GLIDE_FALL; }
         hero.z += mRise * t;
-        if (hero.z > CEILING) {
-            hero.z = CEILING;
+        if (hero.z > ceiling) {
+            hero.z = ceiling;
             if (mRise > 0) { mRise = 0.0; }
         }
         if (hero.z <= floor) {

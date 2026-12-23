@@ -102,7 +102,7 @@ class Cast {
         }
         // The numbers only match while the buffer has the files' own palette.
         model.numbers.setPalette(mPlain);
-        model.numbers.getDc().drawBitmap(0, 0, WatchUi.loadResource(model.ids[which]) as WatchUi.BitmapResource);
+        model.numbers.getDc().drawBitmap(0, -(which % CAST_SHEET) * model.high, WatchUi.loadResource(model.ids[which / CAST_SHEET]) as WatchUi.BitmapResource);
         model.numbers.setPalette(model.table(mShop.hour));
         out = newPicture(model.wide, model.high);
         var dc = out.getDc();

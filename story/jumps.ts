@@ -9,7 +9,7 @@ export interface Jump {
   when: string;
   hour: number;
   gives: string[];
-  at: [number, number, number] | null;
+  at: [x: number, y: number, looks: number, inside: 0 | 1] | null;
 }
 
 /** The chapters in the order of the story's stages (source/Story.mc), so a chapter's index is its stage. */
@@ -25,7 +25,7 @@ const spoken = (s: string) => s[0]!.toUpperCase() + s.slice(1).toLowerCase();
 const round = (n: number) => Math.round(n * 100) / 100;
 
 function steps(life: Life, before: string[]): { jumps: Jump[]; left: string[] } {
-  const stand = standing(life.id);
+  const outside = standing(life), inside = life.inside && standing(life, true);
   const jumps: Jump[] = [{ label: "The beginning", when: "", hour: 0, gives: before, at: null }];
   let learned: string[] = [];
   const known = new Set<string>();
@@ -33,20 +33,20 @@ function steps(life: Life, before: string[]): { jumps: Jump[]; left: string[] } 
   const take = () => { const all = learned; learned = []; return all; };
   for (const { at, hour, beat, choice } of route(life)) {
     const person = life.people.find((p) => p.id === at), place = life.places.find((p) => p.id === at);
-    const [x, y] = person ? person.at[hour]! : [place!.x, place!.y];
-    const [east, north, looks] = stand(x!, y!, person ? 1.9 : place!.reach);
+    const [x, y, , where] = person ? person.at[hour]! : [place!.x, place!.y, 0, place!.inside];
+    const [east, north, looks] = (where ? inside! : outside)(x, y, person ? 1.9 : place!.reach);
     const h = life.last ? HOURS.indexOf(hour) : 0;
     jumps.push({
       label: person?.name ?? spoken(place!.label), when: life.last ? spoken(life.hours[h]!) : "", hour: h, gives: take(),
-      at: [round(east), round(north), round(Math.atan2(Math.sin(looks), Math.cos(looks)))],
+      at: [round(east), round(north), round(Math.atan2(Math.sin(looks), Math.cos(looks))), where ? 1 : 0],
     });
     learn(beat.gives);
     learn(beat.choose?.[choice]?.gives);
   }
   if (!life.last) {
     const cat = life.people.find((p) => p.id === "cat")!.at.day!;
-    const [east, north, looks] = stand(cat[0], cat[1], 1.9);
-    jumps.push({ label: "The two doors", when: "", hour: DAWN, gives: take(), at: [round(east), round(north), round(looks)] });
+    const [east, north, looks] = outside(cat[0], cat[1], 1.9);
+    jumps.push({ label: "The two doors", when: "", hour: DAWN, gives: take(), at: [round(east), round(north), round(looks), 0] });
     return { jumps, left: [] };
   }
   // As if everything kind was done on the way, so that what comes after has it all to show.

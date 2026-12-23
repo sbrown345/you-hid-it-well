@@ -1,4 +1,10 @@
-import type { Life } from "./types";
+import type { Goes, Life } from "./types";
+
+const OUT: Goes = { to: [-41.0, 8.0, 90], as: "BACK UP" };
+const FIRST: Goes = { to: [-50, -27.2, 180, "inside"], as: "THE FIRST FLOOR" };
+const FIRST_BY_STAIRS: Goes = { to: [-50, -53.0, 0, "inside"], as: "THE FIRST FLOOR" };
+const THIRD: Goes = { to: [50, -30.6, 180, "inside"], as: "THE THIRD FLOOR" };
+const NINTH: Goes = { to: [0, 26.6, 0, "inside"], as: "THE NINTH FLOOR" };
 
 export const school: Life = {
   id: "school",
@@ -20,6 +26,29 @@ export const school: Life = {
       ["strand", "cove"], ["cove", "bend"], ["bend", "market"], ["market", "quay"], ["vault", "planks"], ["quarry", "planks"], ["planks", "landing"], ["landing", "yard"], ["yard", "nets"], ["nets", "quay"], ["quay", "jetty"], ["jetty", "pier"], ["jetty", "nets"],
     ],
   },
+  inside: {
+    id: "vault",
+    start: FIRST.to,
+    door: "door",
+    levels: [
+      { at: [-50, -40], stairs: "stairs1", out: "out", deep: 34, wet: [0, 0, 0, 0, 0] },
+      { at: [50, -40], stairs: "stairs3", deep: 24, wet: [0, 0, 0, 0, 0] },
+      { at: [0, 40], stairs: "stairs9", deep: 0.35, wet: [0.12, 0.2, 0.32, 0.5, 0.6] },
+    ],
+    ways: {
+      places: {
+        in: [-50, -27.2], nave: [-50, -33], west: [-55, -40], east: [-45, -40], back: [-50, -47.4], down: [-50, -53],
+        oil: [50, -30.6], one: [44.4, -32.0], two: [44.4, -37.4], three: [55.6, -37.4], four: [55.6, -41.8], five: [44.4, -41.8], six: [44.4, -46.6], end: [54.4, -48.6],
+        landing: [0, 26.6], south: [0, 34.0], left: [-6.0, 40], right: [6.0, 40], north: [0, 46.0], dais: [0, 51.6], pump: [-12.4, 40], wall: [13.4, 40],
+      },
+      joins: [
+        ["in", "nave"], ["nave", "west"], ["nave", "east"], ["west", "back"], ["east", "back"], ["back", "down"],
+        ["oil", "one"], ["one", "two"], ["two", "three"], ["three", "four"], ["four", "five"], ["five", "six"], ["six", "end"],
+        ["landing", "south"], ["south", "left"], ["south", "right"], ["left", "north"], ["right", "north"], ["north", "dais"], ["left", "pump"], ["right", "wall"],
+      ],
+      stairs: [["down", "oil"], ["oil", "landing"]],
+    },
+  },
   feet: {
     picture: "school",
     say: [
@@ -36,7 +65,7 @@ export const school: Life = {
   },
   people: [
     { id: "oan", model: "oan", face: "oan", name: "Mother Oan", at: { day: [0.2, 7.6, 180], gold: [2.6, 1.6, 215], dusk: [0.2, 7.6, 180], night: [-2.2, 7.8, 160], last: [0.2, 7.6, 180] } },
-    { id: "dovic", model: "dovic", face: "dovic", name: "Dovic", at: { day: [-40.6, 11.0, 120], gold: [-37.6, 5.8, 120], dusk: [-40.6, 11.0, 150], night: [-40.8, 4.8, 60] } },
+    { id: "dovic", model: "dovic", face: "dovic", name: "Dovic", at: { day: [-40.6, 11.0, 120], gold: [-37.6, 5.8, 120], dusk: [-40.6, 11.0, 150], night: [-13.4, 38.4, 60, "inside"] } },
     { id: "pim", model: "pim", face: "pim", name: "Pim", at: { day: [-2.2, -27.4, 200], gold: [23.6, -13.0, 280], dusk: [33.4, -14.6, 300] } },
     { id: "athren", model: "athren", face: "athren", name: "Warden Athren", at: { day: [-9.0, -36.8, 180], gold: [1.6, -35.4, 180], dusk: [-9.0, -36.8, 20], night: [1.6, -34.6, 340] } },
   ],
@@ -47,13 +76,28 @@ export const school: Life = {
     { id: "fig", label: "FIG TREE", x: 36.2, y: -16.0, reach: 1.9 },
     { id: "waterway", label: "THE WATERWAY", x: -23.0, y: 10.0, reach: 2.2 },
     { id: "nets", label: "THE NETS", x: 6.8, y: -36.2, reach: 1.9 },
+    { id: "out", label: "THE WAY OUT", x: -50, y: -24.2, reach: 1.9, inside: true },
+    { id: "ledger", label: "THE LEDGER", x: -45.6, y: -31.0, reach: 1.9, inside: true },
+    { id: "keeper", label: "THE FIRST KEEPER", x: -57.0, y: -40, reach: 2.2, inside: true },
+    { id: "hole", label: "THE SHAFT", x: -50, y: -40, reach: 4.4, inside: true },
+    { id: "secret", label: "SEALED SECRETS", x: -42.6, y: -40, reach: 2.0, inside: true },
+    { id: "stairs1", label: "THE STAIRS", x: -50, y: -55.8, reach: 2.0, inside: true },
+    { id: "stairs3", label: "THE STAIRS", x: 50, y: -27.9, reach: 2.0, inside: true },
+    { id: "oil", label: "BEHIND THE LAMP OIL", x: 56.0, y: -48.6, reach: 1.9, inside: true, shows: { model: "shell", z: 0.9, after: "wet", until: "line" } },
+    { id: "lamps", label: "LAMP OIL", x: 47.4, y: -39.6, reach: 2.4, inside: true },
+    { id: "stairs9", label: "THE STAIRS", x: 0, y: 24.0, reach: 2.0, inside: true },
+    { id: "plinth", label: "THE PLINTH", x: 0, y: 53.4, reach: 1.9, inside: true },
+    { id: "wheel", label: "THE WHEEL", x: -13.6, y: 43.9, reach: 1.9, inside: true },
+    { id: "hand", label: "SCRATCHES", x: 16.0, y: 40, reach: 2.2, inside: true },
   ],
   goals: [
     { needs: [], text: "FIND MOTHER OAN" },
     { needs: ["named"], text: "WHO CARRIED THE SONG?" },
     { needs: ["ammu"], text: "TRY THE VAULT" },
-    { needs: ["listened"], text: "HOW DEEP IS IT?" },
-    { needs: ["ammu", "wet"], text: "OPEN THE VAULT" },
+    { needs: ["listened"], text: "ASK THE LEDGER" },
+    { needs: ["read"], text: "DOWN TO THE NINTH FLOOR" },
+    { needs: ["gone"], text: "WHO HAS MOVED IT?" },
+    { needs: ["wet"], text: "THIRD FLOOR, LAMP OIL" },
     { needs: ["line"], text: "WHAT IS HE WAITING FOR?" },
     { needs: ["line", "burns"], text: "TELL MOTHER OAN" },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
@@ -108,46 +152,31 @@ export const school: Life = {
     { at: "carving", say: [["", "White plaster, smooth as milk. In this light there's nothing on it at all."], ["teague", "Could it be another time of day?"]] },
 
     {
-      at: "door", needs: ["ammu", "wet"], without: ["line"], gives: ["line"],
+      at: "door", needs: ["ammu"], without: ["listened"], gives: ["listened"], goes: FIRST,
       say: [
         ["sael", "Ammu."],
         ["", "The door opens, the way a door does for someone who lives there."],
-        ["", "Third floor. Behind the lamp oil. A shell, the size of a fist."],
-        ["", "It has three holes in it, and you hold it to your ear, because anybody would."],
-      ],
-      learn: {
-        then: [
-          ["", "NOTHING IS LOST."],
-          ["teague", "...Sing that again?"],
-          ["wren", "That's it. That's what I hum."],
-          ["teague", "Yes. I thought it might be."],
-        ],
-      },
-    },
-    {
-      at: "door", needs: ["ammu"], without: ["listened", "line"], gives: ["listened"],
-      say: [
-        ["sael", "Ammu."],
-        ["", "It opens. Stairs, going down. Nine floors of dark, and somewhere in it, water, breathing."],
-        ["", "You don't know how deep it goes, or where to look. You let it close."],
-        ["teague", "Who would know?"],
+        ["", "Stairs, going down. Nine floors of dark, and somewhere at the bottom of it, water, breathing."],
+        ["teague", "I'm right here. Hold the rail, if there's a rail."],
       ],
     },
-    { at: "door", needs: ["line"], say: [["", "The water's on the second step now. You leave the door open. It seems kinder."]] },
-    { at: "door", needs: ["ammu"], say: [["", "Nine floors of dark. Somebody dug this. Ask him when he isn't showing off."]] },
+    { at: "door", needs: ["line"], goes: FIRST, say: [["", "You left it open. It seems kinder."]] },
+    { at: "door", needs: ["ammu"], goes: FIRST, say: [["sael", "Ammu."]] },
     { at: "door", say: [["", "It has no handle and no keyhole. It has an ear."], ["", "You try 'please'. It isn't 'please'."]] },
 
     {
-      at: "dovic", hours: ["night"], without: ["wet"], gives: ["wet"],
+      at: "dovic", hours: ["night"], needs: ["gone"], without: ["wet"], gives: ["wet"],
       say: [
+        ["sael", "Dovic. The plinth's empty."],
         ["dovic", "Don't tell Mother Oan."],
-        ["dovic", "The ninth floor's wet. It's been wet all week. It's salt, Sael. It's warm."],
+        ["dovic", "It's been wet down here all week. It's salt, Sael. It's warm."],
         ["sael", "The sea's coming in?"],
         ["dovic", "The sea was always there. I dug down to it."],
-        ["dovic", "I moved the shell up to the third floor. Behind the lamp oil. That'll be all right, won't it?"],
+        ["dovic", "So I moved the shell. Third floor, behind the lamp oil. That'll be all right, won't it?"],
       ],
     },
-    { at: "dovic", hours: ["night"], say: [["dovic", "I can hear it. Down there. It sounds like someone asleep."]] },
+    { at: "dovic", hours: ["night"], needs: ["wet"], say: [["dovic", "Listen. There. It sounds like someone asleep."], ["", "He goes on pumping, quietly, so as not to wake it."]] },
+    { at: "dovic", hours: ["night"], say: [["dovic", "Sael! Nobody's allowed down here. I'm not down here. I'm counting the buckets."], ["dovic", "Whatever you do, don't look at the plinth."]] },
     {
       at: "dovic", hours: ["day", "gold"], without: ["dug"], gives: ["dug"], aside: true,
       say: [
@@ -205,6 +234,88 @@ export const school: Life = {
     { at: "pim", hours: ["dusk"], say: [["pim", "Ammu's calling me in. She does it with her whole chest."]] },
     { at: "pim", say: [["pim", "I'm not allowed past the well. I've been past it loads."]] },
 
+    { at: "out", goes: OUT, say: [["", "This side of the door has no ear. It never occurred to anybody that someone might be listening from in here."]] },
+    {
+      at: "ledger", needs: ["listened"], without: ["read"], gives: ["read"],
+      say: [
+        ["", "One book, for ten thousand secrets. Somebody has ruled every line by hand."],
+        ["", "'What the baker puts in it. Fourth floor. Very secret.'"],
+        ["", "'Where the last ledger is. Sixth floor. Very secret.'"],
+        ["", "'THE FIRST LINE OF THE SONG. Ninth floor, on the plinth. Do not write this down.'"],
+      ],
+    },
+    { at: "ledger", needs: ["wet"], say: [["", "You could write 'third floor'. You decide that somebody has written down enough."]] },
+    { at: "ledger", say: [["", "'The first line of the Song. Ninth floor.' After it, in smaller writing: 'Please don't.'"]] },
+    { at: "keeper", say: [["", "The First Keeper, in stone, with one finger on their lips. Nobody knows their name. That was a secret."], ["", "Somebody has hung a wet towel on the arm."]] },
+    { at: "hole", say: [["", "You lean over the rail. A long way down there's a green light, and it's going up and down."], ["teague", "Up and down?"], ["wren", "Like a chest."]] },
+    {
+      at: "secret", without: ["pears"], gives: ["pears"], aside: true,
+      say: [["", "Shells, stopped with wax, from floor to ceiling. Each one is somebody's. This one's a hundred years old."]],
+      choose: [
+        { text: "OPEN IT", say: [["", "'I was the one who ate the pears.'"], ["sael", "Is that all?"], ["", "It has been under guard for a century. It's a very small voice, and it does sound better for having said it."]] },
+        { text: "LEAVE IT", say: [["", "You put your ear to the wax. It might be the sea. It might be somebody who has been waiting a long time to be asked."]] },
+      ],
+    },
+    { at: "secret", say: [["", "'I don't like the soup.' 'I never learned the words.' 'It was me.' 'It was me.' 'It was me.'"]] },
+    {
+      at: "stairs1", say: [["", "Cut into the rock, round and round. The rail's warm from everybody else's hands."]],
+      choose: [{ text: "THIRD FLOOR", goes: THIRD, say: [] }, { text: "NINTH FLOOR", goes: NINTH, say: [] }, { text: "STAY HERE", say: [] }],
+    },
+    {
+      at: "stairs3", say: [["", "Somebody has carved a joke on the bottom step. You'd have to go right down to read the end of it."]],
+      choose: [{ text: "NINTH FLOOR", goes: NINTH, say: [] }, { text: "FIRST FLOOR", goes: FIRST_BY_STAIRS, say: [] }, { text: "STAY HERE", say: [] }],
+    },
+    {
+      at: "stairs9", needs: ["wet"], say: [["", "The water's on the second step now."]],
+      choose: [{ text: "THIRD FLOOR", goes: THIRD, say: [] }, { text: "FIRST FLOOR", goes: FIRST_BY_STAIRS, say: [] }, { text: "STAY HERE", say: [] }],
+    },
+    {
+      at: "stairs9", say: [["", "The end of the joke's under water."]],
+      choose: [{ text: "THIRD FLOOR", goes: THIRD, say: [] }, { text: "FIRST FLOOR", goes: FIRST_BY_STAIRS, say: [] }, { text: "STAY HERE", say: [] }],
+    },
+    {
+      at: "plinth", needs: ["read"], without: ["gone"], gives: ["gone"],
+      say: [
+        ["", "The deepest, holiest, most secret place in the world. There's nothing on it."],
+        ["", "Only a ring in the dust, the size of a fist."],
+        ["teague", "Has someone taken it?"],
+        ["sael", "Someone's moved it. There's a bootprint. It's Dovic's. He'll be down here, when he thinks we're all asleep."],
+      ],
+    },
+    { at: "plinth", needs: ["line"], say: [["", "It looks better without anything on it. It looks like a table."]] },
+    { at: "plinth", needs: ["gone"], say: [["", "A ring in the dust, the size of a fist. And one boot, size enormous."]] },
+    { at: "plinth", say: [["", "A plinth, with nothing on it. You'd need to know what ought to be there."]] },
+    {
+      at: "oil", needs: ["wet"], without: ["line"], gives: ["line"],
+      say: [
+        ["", "Behind the lamp oil, on a folded towel, like something he was ashamed of. A shell, the size of a fist."],
+        ["", "It has three holes in it, and you hold it to your ear, because anybody would."],
+      ],
+      learn: {
+        then: [
+          ["", "NOTHING IS LOST."],
+          ["teague", "...Sing that again?"],
+          ["wren", "That's it. That's what I hum."],
+          ["teague", "Yes. I thought it might be."],
+        ],
+      },
+    },
+    { at: "oil", needs: ["line"], say: [["", "A folded towel, with a dent in it."]] },
+    { at: "oil", say: [["", "The very back, behind the last of the jars. If you'd something to hide from Mother Oan, you'd put it here."]] },
+    { at: "lamps", say: [["", "Enough oil to light every lamp on the island for a hundred years. They've been told not to waste it, so they sit in the dark."]] },
+    { at: "wheel", needs: ["wet"], say: [["", "Bucket, up. Bucket, over. The sea goes up nine floors, along the waterway, and back into the sea."]] },
+    { at: "wheel", say: [["", "It turns all day and all night, lifting something. The something's getting higher."]] },
+    {
+      at: "hand", without: ["older"], gives: ["older"], aside: true,
+      say: [
+        ["", "Low down, where a child would reach. A boat, done with a nail, and two people in it. One's tall. One's small."],
+        ["", "Four letters over the tall one. AMMU."],
+        ["teague", "Dovic's a tidy hand."],
+        ["sael", "It isn't his. This is old stone. He dug nine floors down, and somebody had been here first."],
+      ],
+    },
+    { at: "hand", say: [["", "The small one's mouth is open. You'd always thought shouting. It could be singing."]] },
+
     { at: "pool", hours: ["night"], say: [["", "There are stars in it. The water is higher than it was, and tastes of salt."]] },
     { at: "pool", say: [["", "Sweet water, on an island in the sea. Nobody here thinks that's strange. That's strange."]] },
     { at: "waterway", needs: ["wet"], say: [["", "It carries the sea back to the sea. All day, all night. Somebody down there has been bailing out an island."]] },
@@ -232,6 +343,9 @@ export const school: Life = {
     { x: 43.0, y: -15.4, z: 0.6, say: "Building an island out of sand, and digging down to see what held it up." },
     { x: -49.6, y: 8.6, z: 3.8, say: "Asking what was under the floor, and being told not to be tiresome." },
     { x: -32.2, y: -15.0, z: 0.6, say: "Running on the planks to hear them answer." },
+    { x: -55.4, y: -47.5, z: 0.6, say: "Whispering something into a shell, and the wax still warm.", inside: true },
+    { x: 57.0, y: -33.2, z: 0.6, say: "Being sent down for oil, and stopping to sit in the only bright place in the School.", inside: true },
+    { x: -14.0, y: 36.6, z: 0.6, say: "Paddling. On the ninth floor. Not telling anyone.", inside: true },
   ],
   after: [
     { picture: "sea", say: [["", "The sea didn't come over the walls. It came up through the middle, where we'd dug."], ["wren", "It wasn't the Song that sank it. It was the hole we kept it in."]] },

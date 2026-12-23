@@ -65,6 +65,9 @@ class GameView extends WatchUi.View {
     private var mCovered as Timer.Timer = new Timer.Timer();
     private var mRetryAt as Number = 0;
     private var mLast as Number = 0;
+    // Where one is on the way to while a world is painted.
+    private var mSign as String?;
+    private var mSignLabel as Label?;
     private var mFrames as Number = 0;
     private var mFrom as Number = 0;
 
@@ -160,7 +163,8 @@ class GameView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
-    // Goes on from the title at the next frame, where running out of memory is survived.
+    // Opens what the story's stage says at the next frame, where running out of memory is survived and nothing holds on
+    // to the life before.
     function begin() as Void {
         mOpening = true;
     }
@@ -222,15 +226,23 @@ class GameView extends WatchUi.View {
             dc.setColor(LID, LID);
             dc.clear();
             waiting(dc, p.loaded);
+            var text = mSign;
+            if (text != null) { (mSignLabel as Label).draw(dc, mWidth / 2, mWidth / 2, text); }
             return;
         }
+        mSign = null;
         // The GPU draws the picture while the app works out the next one.
         p.draw(dc, ms);
         p.advance(ms > MAX_STEP_MS ? MAX_STEP_MS : ms);
-        if (p.ending != 0) {
+        if (p.moving) {
+            mSign = p.sign;
+            mSignLabel = new Label(mWidth * 4 / 5, Graphics.FONT_SMALL, 0xFFE9A8);
+            dropLife();
+            begin();
+        } else if (p.ending != 0) {
             story.enter(p.ending > 0 ? p.ending : story.stage + 1);
             dropLife();
-            open();
+            begin();
         }
     }
 

@@ -1,0 +1,199 @@
+<resources>
+<drawables>
+    <bitmap id="Vault000" filename="wayout-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault001" filename="stairs-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault002" filename="niche-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault003" filename="shelves-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault004" filename="blocks-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault005" filename="cliff-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault006" filename="scratches-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault007" filename="rib-left-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault008" filename="rib-left-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault009" filename="rib-left-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault010" filename="rib-left-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault011" filename="rib-right-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault012" filename="rib-right-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault013" filename="rib-right-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault014" filename="rib-right-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault015" filename="rib-span-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault016" filename="rib-span-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault017" filename="rib-span-under0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault018" filename="rib-span-under1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault019" filename="rib-span-under2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault020" filename="rib-span-whole.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault021" filename="stack-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault022" filename="stack-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault023" filename="stack-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault024" filename="stack-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault025" filename="rack-front.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault026" filename="rack-back.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault027" filename="rack-east.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault028" filename="rack-west.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault029" filename="rack-top.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault030" filename="rail-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault031" filename="wheel-side.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault032" filename="sprite-oillamp.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault033" filename="sprite-pendant.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault034" filename="sprite-lectern.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault035" filename="sprite-keeper.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault036" filename="sprite-crates.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault037" filename="sprite-pithos.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault038" filename="sprite-pillar.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault039" filename="sprite-plinth.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault040" filename="sprite-pump.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault041" filename="sprite-buckets.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault042" filename="sprite-jelly.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault043" filename="sprite-skiff.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault044" filename="map2000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault045" filename="floor2002.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault046" filename="floor2020.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault047" filename="floor2022.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault048" filename="stone2006.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault049" filename="stone2026.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault050" filename="stone2046.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault051" filename="stone2060.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault052" filename="stone2062.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault053" filename="stone2064.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault054" filename="stone2066.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault055" filename="map3000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault056" filename="floor3000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault057" filename="floor3020.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault058" filename="floor3022.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault059" filename="stone3000.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault060" filename="stone3020.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault061" filename="stone3040.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault062" filename="stone3060.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault063" filename="stone3062.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault064" filename="stone3064.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault065" filename="stone3066.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault066" filename="map2100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault067" filename="floor2100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault068" filename="floor2102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault069" filename="floor2122.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault070" filename="stone2100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault071" filename="stone2102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault072" filename="stone2104.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault073" filename="stone2106.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault074" filename="stone2126.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault075" filename="stone2146.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault076" filename="stone2166.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault077" filename="map3100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault078" filename="floor3100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault079" filename="floor3102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault080" filename="floor3120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault081" filename="stone3100.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault082" filename="stone3102.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault083" filename="stone3104.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault084" filename="stone3106.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault085" filename="stone3120.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault086" filename="stone3140.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault087" filename="stone3160.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault088" filename="map0400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault089" filename="floor0400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault090" filename="floor0402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault091" filename="floor0420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault092" filename="floor0422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault093" filename="stone0402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault094" filename="stone0404.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault095" filename="stone0422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault096" filename="stone0424.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault097" filename="stone0426.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault098" filename="stone0442.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault099" filename="stone0444.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault100" filename="stone0446.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault101" filename="stone0462.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault102" filename="stone0464.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault103" filename="map5400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault104" filename="floor5400.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault105" filename="floor5402.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault106" filename="floor5420.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault107" filename="floor5422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault108" filename="stone5422.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault109" filename="stone5424.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault110" filename="stone5440.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault111" filename="stone5442.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault112" filename="stone5444.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault113" filename="stone5460.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault114" filename="stone5462.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault115" filename="map0500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault116" filename="floor0500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault117" filename="floor0502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault118" filename="floor0520.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault119" filename="floor0522.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault120" filename="stone0502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault121" filename="stone0504.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault122" filename="stone0522.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault123" filename="stone0524.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault124" filename="stone0542.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault125" filename="stone0544.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault126" filename="stone0562.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault127" filename="stone0564.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault128" filename="map5500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault129" filename="floor5500.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault130" filename="floor5502.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault131" filename="floor5520.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault132" filename="floor5522.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault133" filename="stone5504.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault134" filename="stone5506.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault135" filename="stone5524.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault136" filename="stone5526.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault137" filename="stone5544.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault138" filename="stone5546.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault139" filename="far0.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault140" filename="far1.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault141" filename="far2.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault142" filename="far3.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault143" filename="far4.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault144" filename="far5.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault145" filename="far6.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="Vault146" filename="far7.png" automaticPalette="true" dithering="none"/>
+    <bitmap id="VaultLight0x0" filename="light0x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x1" filename="light0x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x2" filename="light0x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x3" filename="light0x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x4" filename="light0x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x5" filename="light0x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x6" filename="light0x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x7" filename="light0x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x8" filename="light0x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x9" filename="light0x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x10" filename="light0x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x11" filename="light0x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x12" filename="light0x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x13" filename="light0x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight0x14" filename="light0x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x0" filename="light3x0.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x1" filename="light3x1.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x2" filename="light3x2.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x3" filename="light3x3.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x4" filename="light3x4.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x5" filename="light3x5.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x6" filename="light3x6.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x7" filename="light3x7.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x8" filename="light3x8.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x9" filename="light3x9.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x10" filename="light3x10.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x11" filename="light3x11.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x12" filename="light3x12.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x13" filename="light3x13.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+    <bitmap id="VaultLight3x14" filename="light3x14.png" automaticPalette="false" dithering="none" packingFormat="png"/>
+</drawables>
+    <jsonData id="Vault" filename="world.json"/>
+    <jsonData id="VaultChunks" filename="chunks.json"/>
+    <jsonData id="VaultChunk2x0" filename="chunk2x0.json"/>
+    <jsonData id="VaultGround2x0" filename="ground2x0.json"/>
+    <jsonData id="VaultChunk3x0" filename="chunk3x0.json"/>
+    <jsonData id="VaultGround3x0" filename="ground3x0.json"/>
+    <jsonData id="VaultChunk2x1" filename="chunk2x1.json"/>
+    <jsonData id="VaultGround2x1" filename="ground2x1.json"/>
+    <jsonData id="VaultChunk3x1" filename="chunk3x1.json"/>
+    <jsonData id="VaultGround3x1" filename="ground3x1.json"/>
+    <jsonData id="VaultChunk0x4" filename="chunk0x4.json"/>
+    <jsonData id="VaultGround0x4" filename="ground0x4.json"/>
+    <jsonData id="VaultChunk5x4" filename="chunk5x4.json"/>
+    <jsonData id="VaultGround5x4" filename="ground5x4.json"/>
+    <jsonData id="VaultChunk0x5" filename="chunk0x5.json"/>
+    <jsonData id="VaultGround0x5" filename="ground0x5.json"/>
+    <jsonData id="VaultChunk5x5" filename="chunk5x5.json"/>
+    <jsonData id="VaultGround5x5" filename="ground5x5.json"/>
+</resources>

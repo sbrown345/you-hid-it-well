@@ -8,11 +8,14 @@ import { give, keep, LIVES, opening } from "./index";
 import { chapters } from "./jumps";
 import { way } from "./solve";
 import { ways } from "./ways";
-import { type Beat, HOURS, type Life, type Plate, SONG } from "./types";
+import { type Beat, type Goes, HOURS, type Life, type Plate, SONG, type Stand } from "./types";
 
 const page = (p: Plate) => ({ picture: p.picture, say: p.say, when: p.when ?? "", hum: p.hum ?? [], count: p.count ?? false });
 
 const hours = (b: Beat): number => HOURS.filter((h) => (b.hours ?? HOURS).includes(h)).map((h) => 1 << HOURS.indexOf(h)).reduce((a, bit) => a + bit, 0);
+
+const stand = ([x, y, looks, where]: Stand) => [x, y, looks, where ? 1 : 0];
+const goes = (g?: Goes) => (g ? { goes: [...stand(g.to), g.as] } : {});
 
 function life(l: Life) {
   const spot = (id: string) => [...l.people, ...l.places].findIndex((p) => p.id === id);
@@ -25,19 +28,28 @@ function life(l: Life) {
     say: b.say,
     ...(b.act ? { act: b.act.do, then: b.act.then } : {}),
     ...(b.learn ? { act: "learn", then: b.learn.then } : {}),
-    ...(b.choose ? { choose: b.choose.map((c) => ({ text: c.text, gives: c.gives ?? [], say: c.say, tune: c.tune ?? false, ends: c.ends ?? "" })) } : {}),
+    ...(b.choose ? { choose: b.choose.map((c) => ({ text: c.text, gives: c.gives ?? [], say: c.say, tune: c.tune ?? false, ends: c.ends ?? "", ...goes(c.goes) })) } : {}),
+    ...goes(b.goes),
   });
   return {
     id: l.id, number: l.number, title: l.title, hours: l.hours, hero: l.hero, start: l.start, feet: page(l.feet),
-    people: l.people.map((p) => ({ model: p.model, face: p.face, name: p.name, at: HOURS.map((h) => p.at[h] ?? null) })),
-    places: l.places.map((p) => [p.label, p.x, p.y, p.reach]),
+    people: l.people.map((p) => ({ model: p.model, face: p.face, name: p.name, at: HOURS.map((h) => (p.at[h] ? stand(p.at[h]) : null)) })),
+    places: l.places.map((p) => [p.label, p.x, p.y, p.reach, p.inside ? 1 : 0, ...(p.shows ? [p.shows.model, p.shows.z, p.shows.after, p.shows.until] : [])]),
     beats: l.beats.map(beat),
     goals: l.goals,
     way: way(l).map((b) => [spot(b.at), hours(b), b.gives?.[0] ?? b.choose!.flatMap((c) => c.gives ?? [])[0]]),
-    echoes: l.echoes.map((e) => [e.x, e.y, e.z, e.say]),
+    echoes: l.echoes.map((e) => [e.x, e.y, e.z, e.say, e.inside ? 1 : 0]),
     after: l.after.map(page),
     animals: l.animals ?? [],
-    ways: ways(l),
+    ways: l.ways && ways(l.ways),
+    ...(l.inside
+      ? {
+        inside: {
+          id: l.inside.id, start: stand(l.inside.start), door: spot(l.inside.door), ways: ways(l.inside.ways),
+          levels: l.inside.levels.map((f) => ({ at: f.at, stairs: spot(f.stairs), ...(f.out ? { out: spot(f.out) } : {}), deep: f.deep, wet: f.wet })),
+        },
+      }
+      : {}),
     ...(l.last
       ? { last: { ...l.last, hides: l.last.hides.map((h) => [h.id, h.label, h.x, h.y, h.z, h.say]) } }
       : {}),

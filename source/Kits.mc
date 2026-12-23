@@ -8,6 +8,7 @@ const SEA_MEAN = 0x4FB4D4;
 // A world's numbers, its paints, its pages of light, its chunks, their heights, and what is seen from everywhere.
 function worldKit(world as String) as Array {
     if (world.equals("school")) { return [Rez.JsonData.School, schoolPaints(), schoolLights(), schoolChunks(), schoolGrounds(), Rez.JsonData.SchoolChunks]; }
+    if (world.equals("vault")) { return [Rez.JsonData.Vault, vaultPaints(), vaultLights(), vaultChunks(), vaultGrounds(), Rez.JsonData.VaultChunks]; }
     if (world.equals("house")) { return [Rez.JsonData.House, housePaints(), houseLights(), houseChunks(), houseGrounds(), Rez.JsonData.HouseChunks]; }
     if (world.equals("fell")) { return [Rez.JsonData.Fell, fellPaints(), fellLights(), fellChunks(), fellGrounds(), Rez.JsonData.FellChunks]; }
     return [Rez.JsonData.Between, betweenPaints(), betweenLights(), betweenChunks(), betweenGrounds(), Rez.JsonData.BetweenChunks];
@@ -20,6 +21,12 @@ function under(world as String) as Under? {
         var fills = [] as Array<Number>;
         for (var i = 0; i < tints.size(); i++) { fills.add(times(SEA_MEAN, tints[i])); }
         return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 18.0, 0.5, [0.32, 0.12, -0.24, 0.26] as Array<Float>, tints, fills, 4, false);
+    }
+    if (world.equals("vault")) {
+        var tints = [0x50C8BC, 0x50C8BC, 0x48BCB4, 0x38A8A4, 0x38A8A4] as Array<Number>;
+        var fills = [] as Array<Number>;
+        for (var i = 0; i < tints.size(); i++) { fills.add(times(SEA_MEAN, tints[i])); }
+        return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 11.0, 0.35, [0.16, 0.08, -0.14, 0.12] as Array<Float>, tints, fills, 4, false);
     }
     if (world.equals("between")) {
         return new Under(Rez.Drawables.Deep, Rez.Drawables.DeepTop, 130.0, 26.0, [0.8, 0.3, -0.5, 0.9] as Array<Float>,
@@ -38,6 +45,9 @@ function times(a as Number, b as Number) as Number {
 function airOf(world as String) as Array {
     if (world.equals("school")) {
         return [[AIR_MOTES, AIR_MOTES, AIR_FIREFLIES, AIR_FIREFLIES, AIR_EMBERS], [null, [-1.8, 128, 0xFFF0C0, 1, 21, 0], [-1.8, 30, 0xFF9A6A, 1, 24, 0], [0.55, 128, 0xEAF2FF, 0, 17, 1], null], 0x1C6A6C, false];
+    }
+    if (world.equals("vault")) {
+        return [[AIR_MOTES, AIR_MOTES, AIR_MOTES, AIR_FIREFLIES, AIR_FIREFLIES], [null, null, null, null, null], 0x7A4A16, false];
     }
     if (world.equals("house")) {
         return [[AIR_SAND, AIR_SAND, AIR_FIREFLIES, AIR_FIREFLIES, AIR_EMBERS], [null, [-1.8, 110, 0xFFE8A0, 1, 24, 0], [-1.8, 22, 0xFF8A50, 1, 27, 0], [0.4, 132, 0xFFF4DC, 0, 16, 1], null], 0x7A4A16, false];

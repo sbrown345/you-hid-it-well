@@ -78,6 +78,12 @@ def put(sheet, x, y, picture):
     sheet[y - 1:y + h + 1, x - 1:x + w + 1] = np.pad(picture, ((1, 1), (1, 1), (0, 0)), mode="edge")
 
 
+def same_light(world):
+    """For each hour the first with the same light, whose pages do for both."""
+    look = [[h[key] for key in (*LIGHTS, "air")] for h in world.hours]
+    return [look.index(one) for one in look]
+
+
 def light_pages(world, light, groups, folder):
     """Lays out the light, what is near together on the same page, and saves each page for each hour."""
     pages, places = Pages(), {}
@@ -93,6 +99,9 @@ def light_pages(world, light, groups, folder):
                 places[name] = (page, x - 1, y - 1, w, h)
     sheets = []
     for k, hour in enumerate(world.hours):
+        if same_light(world)[k] < k:
+            sheets.append(sheets[same_light(world)[k]])
+            continue
         sheet = np.zeros((pages.count, PAGE[1], PAGE[0], 3))
         for name, (page, x, y, w, h) in places.items():
             lit = sum(l * np.array(hour[kind]) for l, kind in zip(light[name], LIGHTS))
@@ -315,8 +324,8 @@ def farthest(face):
 def write_resources(world, names, lands, pages, folder):
     title = world.name.capitalize()
     lines = [f'    <bitmap id="{title}{k:03d}" filename="{name}.png" automaticPalette="true" dithering="none"/>' for k, name in enumerate(names)]
-    lights = [f"light{k}x{i}" for k in range(len(world.hours)) for i in range(pages)]
-    lines += [f'    <bitmap id="{title}{name.capitalize()}" filename="{name}.png" automaticPalette="false" dithering="none" packingFormat="png"/>' for name in lights]
+    lights = [f"light{k}x{i}" for k in same_light(world) for i in range(pages)]
+    lines += [f'    <bitmap id="{title}{name.capitalize()}" filename="{name}.png" automaticPalette="false" dithering="none" packingFormat="png"/>' for name in dict.fromkeys(lights)]
     books = ["chunks", *[f"{kind}{i}x{j}" for i, j in lands for kind in ("chunk", "ground")]]
     data = [f'    <jsonData id="{title}{b.capitalize()}" filename="{b}.json"/>' for b in books]
     (folder / "world.xml").write_text("<resources>\n<drawables>\n" + "\n".join(lines) + f'\n</drawables>\n    <jsonData id="{title}" filename="world.json"/>\n' + "\n".join(data) + "\n</resources>\n")

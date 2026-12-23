@@ -25,6 +25,8 @@ class Story {
     var page as Number = 0;
     // East, north and the way the hero looks. Null at the start of a life, and in its last hour, which begins again.
     var place as Array<Float>?;
+    // In the world inside the life's own: the Vault, under the School.
+    var inside as Boolean = false;
     private var mFacts as Dictionary<String, Boolean> = {} as Dictionary<String, Boolean>;
     // Started again, but not yet far enough to put it over the old game.
     private var mFresh as Boolean = false;
@@ -40,15 +42,19 @@ class Story {
         finished = saved["finished"] as Boolean;
         page = saved.hasKey("page") ? saved["page"] as Number : 0;
         place = saved["place"] as Array<Float>?;
+        inside = saved.hasKey("inside");
         mFacts = {} as Dictionary<String, Boolean>;
         var facts = saved["facts"] as Array<String>;
         for (var i = 0; i < facts.size(); i++) { mFacts[facts[i]] = true; }
+        // Before the Vault could be walked in, the shell was behind its door.
+        if (knows("school", "line")) { learn("school", ["listened", "read", "gone"] as Array<String>); }
     }
 
     private function written() as Saved {
         var out = {"stage" => stage, "hour" => hour, "finished" => finished, "page" => page, "facts" => mFacts.keys()} as Saved;
         var at = place;
         if (at != null) { out["place"] = at; }
+        if (inside) { out["inside"] = true; }
         return out;
     }
 
@@ -63,6 +69,7 @@ class Story {
         hour = 0;
         page = 0;
         place = null;
+        inside = false;
         save();
     }
 
@@ -86,7 +93,10 @@ class Story {
         var to = chapters[chapter][step];
         hour = to[2] as Number;
         var at = to[4] as Array<Numeric>?;
-        if (at != null) { place = [at[0].toFloat(), at[1].toFloat(), at[2].toFloat()] as Array<Float>; }
+        if (at != null) {
+            place = [at[0].toFloat(), at[1].toFloat(), at[2].toFloat()] as Array<Float>;
+            inside = at[3] == 1;
+        }
         save();
     }
 
@@ -109,6 +119,7 @@ class Story {
         hour = 0;
         page = 0;
         place = null;
+        inside = false;
         mFacts = {} as Dictionary<String, Boolean>;
         mFresh = true;
     }

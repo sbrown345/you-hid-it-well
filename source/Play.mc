@@ -26,6 +26,8 @@ const FIRE_HOT = 0.75;
 const BOUNCE = 7.4;
 const BOUNCE_MS = 1100;
 const CAT_BESIDE = 1.15;
+// Indoors nobody flies over the walls.
+const INDOORS = 3.0;
 // In the Place Between: how many wrong places to look in before the cat goes to sit by a right one.
 const MISSES = 3;
 const SHEEP_WORDS = ["YAN!", "TAN!", "TETHERA!", "METHERA!", "PIMP!", "SETHERA!", "LETHERA!", "HOVERA!", "DOVERA!", "DICK!"] as Array<String>;
@@ -54,6 +56,10 @@ class Play {
     var walk as Walk?;
     // How the life went: 0 while it goes on.
     var ending as Number = 0;
+    // The story has gone on into the other of the life's two worlds, which takes a new Play.
+    var moving as Boolean = false;
+    // What is written on the lids in place of the hour.
+    var sign as String?;
     var loaded as Float = 0.0;
     private var mStory as Story;
     private var mSound as Sound;
@@ -61,6 +67,11 @@ class Play {
     private var mLife as Dictionary;
     private var mIndex as Number;
     private var mId as String;
+    // The world inside the life's own, if it has one, and whether this is it.
+    private var mInner as Dictionary?;
+    private var mInside as Boolean;
+    // Where the lids will open: east, north, the way to look, 1 for inside, and its name.
+    private var mGoing as Array?;
     private var mNames as Dictionary<String, String>;
     private var mFx as Fx;
     private var mCast as Cast;
@@ -69,6 +80,8 @@ class Play {
     private var mGuide as Guide?;
     private var mAnimals as Array<Figure> = [] as Array<Figure>;
     private var mEchoes as Array<Spinner?> = [] as Array<Spinner?>;
+    // What turns in the air at some places, and the fact that ends it.
+    private var mShown as Array<[Spinner, String]> = [] as Array<[Spinner, String]>;
     private var mWidth as Number;
     private var mGoal as Rim;
     // What there is to do, until something new is known.
@@ -112,11 +125,14 @@ class Play {
         mNames = names;
         mSound = sound;
         mPlaces = life["places"] as Array<Array>;
-        world = new World(mId, width, height, story.hour);
+        mInner = life["inside"] as Dictionary?;
+        mInside = story.inside && mInner != null;
+        var where = mInside ? (mInner as Dictionary)["id"] as String : mId;
+        world = new World(where, width, height, story.hour);
         var from = standing();
         world.face(from[0], from[1], from[2]);
-        mFx = new Fx(mId, width, world.shop);
-        mCast = new Cast(mId, world.shop);
+        mFx = new Fx(where, width, world.shop);
+        mCast = new Cast(where, world.shop);
         mGoal = new Rim(width);
         mHourLabel = new Label(width * 4 / 5, Graphics.FONT_SMALL, 0xFFE9A8);
         mToast = new Words(width, (width * 0.66).toNumber(), Graphics.FONT_XTINY);
@@ -135,8 +151,11 @@ class Play {
     private function standing() as Array<Float> {
         var place = mStory.place;
         if (place != null && world.ground(place[0], place[1]) < OUTSIDE) { return place; }
-        var start = mLife["start"] as Array<Numeric>;
-        return [start[0].toFloat(), start[1].toFloat(), Math.toRadians(start[2]).toFloat()] as Array<Float>;
+        return begins((mInside ? (mInner as Dictionary)["start"] : mLife["start"]) as Array<Numeric>);
+    }
+
+    private function begins(at as Array<Numeric>) as Array<Float> {
+        return [at[0].toFloat(), at[1].toFloat(), Math.toRadians(at[2]).toFloat()] as Array<Float>;
     }
 
     private function fill() as Void {
@@ -157,8 +176,8 @@ class Play {
         }
         if (cat == null) { cat = new Figure(mCast, "cat", start[0], start[1], 0); }
         cat.shadow = 0.2;
-        mGuide = new Guide(cat, world, mLife["ways"] as Dictionary?);
-        var animals = mLife["animals"] as Array<Array>;
+        mGuide = new Guide(cat, world, (mInside ? (mInner as Dictionary)["ways"] : mLife["ways"]) as Dictionary?);
+        var animals = mInside ? [] as Array<Array> : mLife["animals"] as Array<Array>;
         for (var i = 0; i < animals.size(); i++) {
             var a = animals[i];
             var one = new Figure(mCast, a[0] as String, a[1] as Numeric, a[2] as Numeric, 0);
@@ -169,7 +188,7 @@ class Play {
         var echoes = mLife["echoes"] as Array<Array>;
         for (var i = 0; i < echoes.size(); i++) {
             var e = echoes[i];
-            if (mStory.knows(mId, "echo" + i)) {
+            if (mStory.knows(mId, "echo" + i) || !isHere(e[4] as Number)) {
                 mEchoes.add(null);
                 continue;
             }
@@ -184,15 +203,22 @@ class Play {
                 if (at != null && mPeople[i].figure.model.name.equals("teague")) { mLamps = lampsRound(mCast, at[0].toFloat(), at[1].toFloat()); }
             }
         }
-        walk = new Walk(world, hero, mFx);
+        var w = new Walk(world, hero, mFx);
+        if (mInside) { w.ceiling = INDOORS; }
+        walk = w;
         gather();
         if (world.shop.hour == LAST_HOUR && mId.equals("between") == false) { begin(); }
+    }
+
+    // Whether something is in this one of the life's worlds, by the mark on it.
+    private function isHere(mark as Object?) as Boolean {
+        return (mark == 1) == mInside;
     }
 
     // Saves all that is needed to go on from here.
     function keep() as Void {
         var w = walk;
-        if (w == null) { return; }
+        if (w == null || moving) { return; }
         mKeptMs = 0;
         var hour = world.shop.hour;
         if (mIndex == BETWEEN) {
@@ -220,8 +246,8 @@ class Play {
         for (var i = 0; i < mPeople.size(); i++) {
             var person = mPeople[i];
             var at = person.at[mIndex == BETWEEN ? 0 : hour];
-            person.here = at != null;
-            if (at == null) { continue; }
+            person.here = at != null && isHere(at[3]);
+            if (at == null || !person.here) { continue; }
             var f = person.figure;
             f.x = at[0].toFloat();
             f.y = at[1].toFloat();
@@ -238,9 +264,24 @@ class Play {
             var one = mEchoes[i];
             if (one != null) { actors.add(one); }
         }
+        mShown = [];
+        for (var i = 0; i < mPlaces.size(); i++) {
+            var p = mPlaces[i];
+            if (p.size() < 9 || !isHere(p[4] as Number) || !mStory.knows(mId, p[7] as String) || mStory.knows(mId, p[8] as String)) { continue; }
+            var one = new Spinner(mCast, p[5] as String, p[1] as Numeric, p[2] as Numeric, p[6] as Numeric);
+            one.glow = 1.2;
+            one.glowHigh = 0.2;
+            mShown.add([one, p[8] as String]);
+            actors.add(one);
+        }
         var guide = mGuide as Guide;
         if (mIndex != BETWEEN) { actors.add(guide.cat); }
         world.town.actors = actors;
+        if (mInside) {
+            var level = levelAt((walk as Walk).hero.x, (walk as Walk).hero.y);
+            world.floor.sink((level["deep"] as Numeric).toFloat());
+            world.floor.flood = ((level["wet"] as Array<Numeric>)[hour]).toFloat();
+        }
         hint();
         if (mIndex != BETWEEN) { guide.seat((walk as Walk).hero); }
     }
@@ -252,6 +293,7 @@ class Play {
             return person.here ? [person.figure.x, person.figure.y, TALK_REACH] as Array<Float> : null;
         }
         var place = mPlaces[spot - mPeople.size()];
+        if (!isHere(place[4] as Number)) { return null; }
         return [(place[1] as Numeric).toFloat(), (place[2] as Numeric).toFloat(), (place[3] as Numeric).toFloat()] as Array<Float>;
     }
 
@@ -306,12 +348,44 @@ class Play {
         }
     }
 
-    private function beside(spot as Number) as Void {
+    // The level of the inner world that a place is on.
+    private function levelAt(x as Numeric, y as Numeric) as Dictionary {
+        var levels = (mInner as Dictionary)["levels"] as Array<Dictionary>;
+        var best = levels[0];
+        var least = 9999.0;
+        for (var i = 0; i < levels.size(); i++) {
+            var at = levels[i]["at"] as Array<Numeric>;
+            var far = (at[0] - x).abs() + (at[1] - y).abs();
+            if (far < least) {
+                least = far;
+                best = levels[i];
+            }
+        }
+        return best;
+    }
+
+    // The spot to go to first for one that may be in the other world, or on another level: a door or the stairs.
+    private function onTheWay(spot as Number) as Number {
+        var inner = mInner;
+        if (inner == null) { return spot; }
+        var person = spot < mPeople.size();
+        var at = (person ? mPeople[spot].at[world.shop.hour] : mPlaces[spot - mPeople.size()].slice(1, null)) as Array<Numeric>?;
+        if (at == null) { return spot; }
+        var deep = at[3] == 1;
+        if (!mInside) { return deep ? inner["door"] as Number : spot; }
+        var hero = (walk as Walk).hero;
+        var from = levelAt(hero.x, hero.y);
+        if (!deep) { return from[from.hasKey("out") ? "out" : "stairs"] as Number; }
+        return levelAt(at[0], at[1]) == from ? spot : from["stairs"] as Number;
+    }
+
+    private function beside(wanted as Number) as Void {
+        var spot = onTheWay(wanted);
         var at = spotAt(spot);
         if (at == null) { return; }
         var guide = mGuide as Guide;
         var way = guide.towards(at[0], at[1]) + 0.7;
-        var step = Math.sqrt(at[0] * at[0] + at[1] * at[1]) < 2.5 ? 2.6 : CAT_BESIDE;
+        var step = !mInside && Math.sqrt(at[0] * at[0] + at[1] * at[1]) < 2.5 ? 2.6 : CAT_BESIDE;
         guide.send((at[0] + Math.sin(way) * step).toFloat(), (at[1] + Math.cos(way) * step).toFloat());
     }
 
@@ -424,11 +498,17 @@ class Play {
         var w = walk;
         if (w == null || mShut > 0 || mCount != null || mIndex == BETWEEN || mPanel != null) { return; }
         w.stop();
+        shut(null);
+        mPicking = after(world.shop.hour, 1);
+        mSound.play(SOUND_HOUR);
+    }
+
+    // Closes the eyes, with this written on the lids, or the hour.
+    private function shut(text as String?) as Void {
+        sign = text;
         mClosing = true;
         mShut = 0.01;
-        mPicking = after(world.shop.hour, 1);
         mPickMs = 0;
-        mSound.play(SOUND_HOUR);
     }
 
     private function after(hour as Number, way as Number) as Number {
@@ -489,6 +569,7 @@ class Play {
         var choose = beat["choose"];
         // Leaving in the middle of a choice must not count as having made it.
         mSteps.add(choose == null ? [:give, beat["gives"]] : [:choose, choose, beat["gives"]]);
+        if (beat.hasKey("goes")) { mSteps.add([:go, beat["goes"]]); }
         start();
     }
 
@@ -513,6 +594,7 @@ class Play {
         if (choice["tune"] as Boolean) { steps.add([:recall]); }
         steps.add([:say, choice["say"]]);
         steps.add([:give, ([] as Array<String>).addAll(mChoiceGives).addAll(choice["gives"] as Array<String>)]);
+        if (choice.hasKey("goes")) { steps.add([:go, choice["goes"]]); }
         var ends = choice["ends"] as String;
         if (ends.length() > 0) { steps.add([:end, ends.equals("keep") ? STAGE_KEEP : STAGE_GIVE]); }
         mSteps = steps.addAll(mSteps);
@@ -550,6 +632,9 @@ class Play {
                 give(step[1] as Array<String>);
             } else if (what == :count) {
                 begin();
+            } else if (what == :go) {
+                mGoing = step[1] as Array;
+                shut((step[1] as Array)[4] as String);
             } else if (what == :end) {
                 ending = step[1] as Number;
             }
@@ -568,6 +653,7 @@ class Play {
         mSound.play(SOUND_LEARN);
         buzz(40, 60);
         mFx.celebrate();
+        for (var i = 0; i < mShown.size(); i++) { if (facts.indexOf(mShown[i][1]) >= 0) { world.town.actors.remove(mShown[i][0]); } }
         mMisses = 0;
         hint();
     }
@@ -613,6 +699,7 @@ class Play {
         w.advance(ms);
         people(ms, w.hero);
         (mGuide as Guide).advance(ms, w.hero);
+        for (var i = 0; i < mShown.size(); i++) { mShown[i][0].advance(ms); }
         for (var i = 0; i < mEchoes.size(); i++) {
             var one = mEchoes[i];
             if (one == null) { continue; }
@@ -744,24 +831,24 @@ class Play {
     // He got to one, and nothing was hidden.
     private function again() as Void {
         mToastMs = 0;
-        mShut = 0.01;
-        mClosing = true;
+        shut("THAT ISN'T HOW IT HAPPENED");
         mPicking = LAST_HOUR;
         mPickMs = PICK_MS;
-        mAgain = true;
     }
 
-    private var mAgain as Boolean = false;
     private var mCall as String = "";
 
     // ---- Drawing
 
     function draw(dc as Graphics.Dc, ms as Number) as Void {
         var w = walk as Walk;
-        var opening = mShut > 0 && !mClosing && mPicking < 0 && mPainted;
+        var opening = mShut > 0 && !mClosing && mPicking < 0 && mGoing == null && mPainted;
         // A long frame before the eyes open would skip the opening.
         if (opening) { mShut -= (ms > 60 ? 60 : ms).toFloat() / SHUT_MS; }
-        if (mShut < 0) { mShut = 0.0; }
+        if (mShut < 0) {
+            mShut = 0.0;
+            sign = null;
+        }
         if (mShut < 1) { w.draw(dc); }
         if (mShut > 0) {
             if (opening) {
@@ -808,17 +895,30 @@ class Play {
             return;
         }
         drawLids(dc, 0);
-        if (mAgain) {
-            mHourLabel.draw(dc, mWidth / 2, mWidth / 2, "THAT ISN'T HOW IT HAPPENED");
+        var text = sign;
+        if (text != null) {
+            mHourLabel.draw(dc, mWidth / 2, mWidth / 2, text);
         } else {
             mHourLabel.draw(dc, mWidth / 2, mWidth / 2, (mLife["hours"] as Array<String>)[mPicking >= 0 ? mPicking : world.shop.hour]);
             sundial(dc);
+        }
+        var to = mGoing;
+        if (to != null) {
+            mPickMs += ms;
+            if (mPickMs >= PICK_MS) { arrive(to); }
+            return;
         }
         if (mPicking >= 0) {
             mPickMs += ms;
             if (mPickMs < PICK_MS) { return; }
             var hour = mPicking;
             mPicking = -1;
+            if (hour == LAST_HOUR && mInside) {
+                // It begins out in the open.
+                mStory.hour = hour;
+                arrive((mLife["start"] as Array).slice(0, 3).add(0));
+                return;
+            }
             if (hour != world.shop.hour) {
                 world.shop.turnTo(hour);
                 mPainted = false;
@@ -843,7 +943,26 @@ class Play {
             return;
         }
         mPainted = !(walk as Walk).repaint(REPAINT_MS);
-        if (mPainted) { mAgain = false; }
+    }
+
+    // Puts the hero in another place while the eyes are shut.
+    private function arrive(to as Array) as Void {
+        mGoing = null;
+        var at = begins(to as Array<Numeric>);
+        mStory.place = at;
+        mStory.inside = (to[3] as Number) == 1;
+        mStory.save();
+        if (mStory.inside != mInside) {
+            moving = true;
+            return;
+        }
+        var w = walk as Walk;
+        w.hero.x = at[0];
+        w.hero.y = at[1];
+        w.hero.facing = at[2];
+        w.settle();
+        mPainted = false;
+        gather();
     }
 
     // The hours as lamps on an arc, with the one that is chosen lit.

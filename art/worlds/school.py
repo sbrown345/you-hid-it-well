@@ -466,26 +466,9 @@ def paved(x, y):
     return any(off(x, y, *line) < 1.75 for line in PATHS) or (math.hypot(x - 41, y - 27.6) < 4.4)
 
 
-def land(kit, paint, least, z, step=0.5):
-    """Everything that lies more than `least` metres from the sea, cut cleanly along that line."""
-    n = round(2 * HALF / step)
-    at = lambda k: -HALF + k * step
-    high = [[shore(at(i), at(j)) - least for i in range(n + 1)] for j in range(n + 1)]
-    for j in range(n):
-        for i in range(n):
-            round_it = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-            values = [high[b][a] for a, b in round_it]
-            if max(values) <= 0:
-                continue
-            verts = []
-            for k in range(4):
-                (a, b), (c, d), p, q = round_it[k], round_it[(k + 1) % 4], values[k], values[(k + 1) % 4]
-                if p > 0:
-                    verts.append((at(a), at(b), z))
-                if (p > 0) != (q > 0):
-                    t = p / (p - q)
-                    verts.append((at(a) + t * (c - a) * step, at(b) + t * (d - b) * step, z))
-            kit.add(paint, verts, [tuple(range(len(verts)))])
+def land(kit, paint, least, z):
+    """Everything that lies more than `least` metres from the sea."""
+    K.cut_out(kit, paint, lambda x, y: shore(x, y) - least, (-HALF, -HALF, HALF, HALF), z)
 
 
 def far_hut(kit):

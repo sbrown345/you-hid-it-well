@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "out"
-WORLDS = ("school", "house", "fell", "between")
+WORLDS = ("school", "vault", "house", "fell", "between")
 
 FOCAL = 320
 SCREEN = 466

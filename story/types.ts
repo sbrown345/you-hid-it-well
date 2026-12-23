@@ -11,8 +11,14 @@ export type Face =
 /** Who says it, and what. "" is the narrator. */
 export type Line = [Face | "", string];
 
-/** East, north, and which way it looks in degrees clockwise from north. */
-export type Stand = [x: number, y: number, looks: number];
+/** East, north, and which way it looks in degrees clockwise from north, in the life's own world or the one inside it. */
+export type Stand = [x: number, y: number, looks: number, where?: "inside"];
+
+/** The eyes shut, and open again somewhere else. `as` is written on the lids. */
+export interface Goes {
+  to: Stand;
+  as: string;
+}
 
 export interface Person {
   id: string;
@@ -31,6 +37,9 @@ export interface Place {
   x: number;
   y: number;
   reach: number;
+  inside?: true;
+  /** A model that turns in the air here from when one fact is known until another is. */
+  shows?: { model: string; z: number; after: string; until: string };
 }
 
 export interface Choice {
@@ -39,6 +48,7 @@ export interface Choice {
   say: Line[];
   /** Plays the life's tune from memory before `say`. */
   tune?: boolean;
+  goes?: Goes;
   /** Leads to an ending. */
   ends?: "keep" | "give";
 }
@@ -59,6 +69,7 @@ export interface Beat {
   /** Teaches the life's line of the song after `say`, then goes on with `then`. */
   learn?: { then: Line[] };
   choose?: [Choice, Choice] | [Choice, Choice, Choice];
+  goes?: Goes;
   /** The life can be finished without it. */
   aside?: boolean;
 }
@@ -90,6 +101,27 @@ export interface Echo {
   y: number;
   z: number;
   say: string;
+  inside?: true;
+}
+
+export interface Ways {
+  places: Record<string, [x: number, y: number]>;
+  joins: [string, string][];
+  /** Pairs that are only joined by going from one level to another. */
+  stairs?: [string, string][];
+}
+
+/** A second world that one goes into from the first without leaving the life. */
+export interface Inside {
+  id: string;
+  /** Where one is if nothing else says so. */
+  start: Stand;
+  /** The place in the outer world that leads in. */
+  door: string;
+  /** Parts of it that can't be walked between: their middles, the places that lead to the others and out, how far down the
+   *  water is, and how much of it washes over the floor at each hour, from 0 to 1. */
+  levels: { at: [x: number, y: number]; stairs: string; out?: string; deep: number; wet: [number, number, number, number, number] }[];
+  ways: Ways;
 }
 
 export interface Life {
@@ -122,7 +154,8 @@ export interface Life {
   animals?: [model: "sheep" | "goose", x: number, y: number][];
   start: Stand;
   /** How the cat gets about in a world that is too big or too broken up to cross in a straight line. The first is where one starts. */
-  ways?: { places: Record<string, [x: number, y: number]>; joins: [string, string][] };
+  ways?: Ways;
+  inside?: Inside;
   after: Plate[];
 }
 

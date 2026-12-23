@@ -19,7 +19,7 @@ const hide = Number(flag("--hide", "0"));
 const out = `out/play/${id}`;
 mkdirSync(out, { recursive: true });
 
-const beside = standing(id);
+const outside = standing(life), within = life.inside && standing(life, true);
 
 const f = (n: number) => n.toFixed(3);
 const stand = (at: [number, number, number]) => [
@@ -40,6 +40,9 @@ interface Part {
   hour: number;
   facts: string[];
   steps: (shot: (name: string) => string) => string[];
+  /** Where to start from, if it isn't the life's own start. */
+  from?: [number, number, number];
+  inside?: true;
 }
 const parts: Part[] = [];
 const known = [...before];
@@ -54,15 +57,16 @@ if (life.last) {
 }
 for (const step of route(life)) {
   const spot = spots.find((s) => s.id === step.at)! as { person?: (typeof life.people)[0]; place?: (typeof life.places)[0] };
-  const at = spot.person ? spot.person.at[step.hour]! : [spot.place!.x, spot.place!.y];
+  const [x, y, , where] = spot.person ? spot.person.at[step.hour]! : [spot.place!.x, spot.place!.y, 0, spot.place!.inside];
   const reach = spot.person ? 1.9 : spot.place!.reach;
   const ends = step.beat.choose?.some((c) => c.ends) ?? false;
+  const at = (where ? within! : outside)(x, y, reach);
   parts.push({
-    name: step.at, hour: life.last ? HOURS.indexOf(step.hour) : 0, facts: [...known],
+    name: step.at, hour: life.last ? HOURS.indexOf(step.hour) : 0, facts: [...known], ...(where ? { from: at, inside: true } : {}),
     steps: (shot) => [
-      ...stand(beside(at[0]!, at[1]!, reach)), `set view.choice ${ends ? choice : step.choice}`, shot("by"), "press enter", "wait 1200ms", shot("says"),
+      ...stand(at), `set view.choice ${ends ? choice : step.choice}`, shot("by"), "press enter", "wait 1200ms", shot("says"),
       ...(step.beat.learn || step.beat.act ? [`until view.${step.beat.act?.do === "countUp" ? "play.mDawn" : "play.mPanel.mRings"} != null 40s`, "wait 1500ms", shot("tune")] : []),
-      ...(ends ? ["until view.play == null 60s", "wait 2s", shot("ends")] : [...quiet, "wait 300ms", shot("then")]),
+      ...(ends ? ["until view.play == null 60s", "wait 2s", shot("ends")] : [...quiet, ...(step.beat.goes ? ["wait 600ms", shot("on-the-way"), "until view.play.mInside == true 30s", ...shut] : []), "wait 300ms", shot("then")]),
       ...[...full(step.beat.gives), ...full(step.beat.choose?.[step.choice]?.gives)].map((x) => `expect storage /${x}/`),
     ],
   });
@@ -73,7 +77,7 @@ for (const [i, spot] of (life.last?.hides ?? []).entries()) {
     name: `hide-${spot.id}`, hour: 3, facts: [...known],
     steps: (shot) => [
       "tap 233 20", "wait 700ms", "press enter", "wait 300ms", ...shut, "wait 1500ms", shot("last"), `wait ${8 + i * 9}s`, shot("fires"),
-      ...stand(beside(spot.x, spot.y, 1.8, spot.z > 1 ? spot.z : 0)), ...(spot.z > 1 ? [`set view.play.walk.up true`, `set view.play.walk.flying true`, `set view.play.walk.hero.z ${f(spot.z + 0.4)}`, "wait 150ms"] : []), shot("hide"), "press enter", "wait 600ms", shot("hidden"),
+      ...stand(outside(spot.x, spot.y, 1.8, spot.z > 1 ? spot.z : 0)), ...(spot.z > 1 ? [`set view.play.walk.up true`, `set view.play.walk.flying true`, `set view.play.walk.hero.z ${f(spot.z + 0.4)}`, "wait 150ms"] : []), shot("hide"), "press enter", "wait 600ms", shot("hidden"),
       "until view.play == null 60s", "wait 1500ms", shot("after"), `expect storage /${id}:hid:${spot.id}/`,
     ],
   });
@@ -87,7 +91,7 @@ if (asking) {
   parts.push({
     name: "left-asking", hour: 0, facts,
     steps: (shot) => [
-      ...stand(beside(at[0], at[1], 1.9)), "press enter", "until view.play.mPanel.picked == 0 40s", "set view.pilot false", "wait 500ms", "press back", "wait 300ms", shot("back"),
+      ...stand(outside(at[0], at[1], 1.9)), "press enter", "until view.play.mPanel.picked == 0 40s", "set view.pilot false", "wait 500ms", "press back", "wait 300ms", shot("back"),
       "relaunch", `expect storage /^(?!.*${id}:${asking.gives![0]}\\b)/`,
     ],
   });
@@ -95,9 +99,30 @@ if (asking) {
   parts.push({
     name: "touch", hour: 0, facts,
     steps: (shot) => [
-      ...stand(beside(at[0], at[1], 1.9)), "press enter", "until view.play.mPanel.picked == 0 40s", "set view.pilot false", "wait 700ms", shot("asked"),
+      ...stand(outside(at[0], at[1], 1.9)), "press enter", "until view.play.mPanel.picked == 0 40s", "set view.pilot false", "wait 700ms", shot("asked"),
       "tap 233 390", "wait 900ms", shot("tapped"), "set view.pilot true", ...quiet, `expect storage /${id}:${asking.gives![0]}/`,
     ],
+  });
+}
+// Every door and stair, and the last hour chosen from inside.
+for (const [i, b] of life.beats.entries()) {
+  const place = life.places.find((p) => p.id === b.at);
+  for (const [k, goes] of (b.choose?.map((c) => c.goes) ?? [b.goes]).entries()) {
+    if (!goes || !place?.inside || b.needs) continue;
+    const from = within!(place.x, place.y, place.reach);
+    parts.push({
+      name: `go-${b.at}-${k}`, hour: i % 4, facts: [...known], from, inside: true,
+      steps: (shot) => [
+        ...stand(from), `set view.choice ${k}`, "press enter", "wait 1s", shot("asked"), `until view.play.mInside == ${Boolean(goes.to[3])} 60s`, `until view.play.walk.hero.x > ${goes.to[0] - 0.5} 60s`, `until view.play.walk.hero.x < ${goes.to[0] + 0.5} 60s`, ...shut, "wait 800ms", shot("there"),
+        `expect view.play.walk.hero.y > ${goes.to[1] - 0.5}`, `expect view.play.walk.hero.y < ${goes.to[1] + 0.5}`, `expect ${goes.to[3] ? "" : "no "}storage /inside/`,
+      ],
+    });
+  }
+}
+if (life.inside) {
+  parts.push({
+    name: "last-from-inside", hour: 3, facts: [...known], from: [life.inside.start[0], life.inside.start[1], (life.inside.start[2] * Math.PI) / 180], inside: true,
+    steps: (shot) => ["tap 233 20", "wait 700ms", "press enter", "until view.play.mInside == false 30s", "until view.play.mCount != null 30s", ...shut, "wait 1s", shot("out"), `expect view.play.walk.hero.x < ${life.start[0] + 1}`, "expect view.plates == null", "expect no storage /inside/"],
   });
 }
 if (life.last?.mercy) {
@@ -113,7 +138,7 @@ const todo = parts.map((p, i) => ({ ...p, tag: `${String(i + 1).padStart(2, "0")
 const failed: string[] = [];
 async function play(part: (typeof todo)[0]) {
   const seed = `${out}/${part.tag}.json`;
-  writeFileSync(seed, JSON.stringify({ story: { stage: 1 + 2 * index, hour: part.hour, finished: false, facts: part.facts } }));
+  writeFileSync(seed, JSON.stringify({ story: { stage: 1 + 2 * index, hour: part.hour, finished: false, facts: part.facts, ...(part.from ? { place: part.from } : {}), ...(part.inside ? { inside: true } : {}) } }));
   const steps = [...start, ...part.steps((name) => `shot ${out}/${part.tag}-${name}.png`)];
   const run = Bun.spawn([...mj, "run", ".", steps.join("; "), "--seed", seed], { stdout: "pipe", stderr: "pipe" });
   const text = (await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text()])).join("");

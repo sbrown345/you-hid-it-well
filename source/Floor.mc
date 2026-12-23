@@ -105,6 +105,12 @@ class Floor {
         }
     }
 
+    // How far down what lies under it is, in metres.
+    function sink(deep as Float) as Void {
+        var under = mUnder;
+        if (under != null) { under.deep = deep; }
+    }
+
     function advance(ms as Number) as Void {
         var under = mUnder;
         if (under != null) { under.advance(ms); }

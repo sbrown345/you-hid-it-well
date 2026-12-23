@@ -25,8 +25,10 @@ from develop import blocks, gamma, read
 
 GROUPS = ("sky", "key", "rim", "fire", "glow")
 CELL, FOOT, SUPER, PAINTS = 128, 116, 3, 255
+# Pictures to a sheet, one below another: an app can have 2047 bitmaps.
+SHEET = 4
 WORLD_OF = dict(
-    sael=("school", "between"), oan=("school",), dovic=("school",), pim=("school",), athren=("school",),
+    sael=("school", "vault", "between"), oan=("school",), dovic=("school", "vault"), pim=("school",), athren=("school",),
     senbi=("house", "between"), iput=("house",), hori=("house",), meret=("house",), setna=("house",), goose=("house",),
     nan=("fell", "between"), wat=("fell",), tamsin=("fell",), pell=("fell",), crale=("fell",), sheep=("fell",),
     wren=("between",), teague=("between",))
@@ -51,7 +53,7 @@ def cell(path):
 
 def lit(paints, got, glow, hour):
     """The colours of paints under one hour: the shade, the sun or moon from one side, an edge of light, and fire."""
-    sun = np.array(hour["morning"]) + np.array(hour["evening"])
+    sun = np.array(hour["key"]) if "key" in hour else np.array(hour["morning"]) + np.array(hour["evening"])
     sky = np.array(hour["sky"])
     fire = FIRE * hour["lamps"] * (0.9 if hour["name"] == "last" else 0.28)
     light = got[:, :1] * sky * 1.15 + got[:, 1:2] * (sun * 0.72 + sky * 0.1) + got[:, 2:3] * (sun * 0.55 + sky * 0.75) + got[:, 3:4] * fire
@@ -86,13 +88,15 @@ def bake(job):
     colour, lights, shine = linear(mean(paints)), mean(got), linear(mean(glow))
     out = T.ROOT / "resources" / "cast"
     table = np.array([number_colour(i) for i in range(256)], np.uint8)
-    at = 0
-    for k, s in enumerate(solid):
+    at, pictures = 0, []
+    for s in solid:
         index = np.zeros(s.shape, np.uint8)
         n = s.sum()
         index[s] = which[at:at + n] + 1
         at += n
-        Image.fromarray(table[index]).save(out / f"{name}-{k:02d}.png", optimize=True)
+        pictures.append(table[index])
+    for k in range(0, len(pictures), SHEET):
+        Image.fromarray(np.concatenate(pictures[k:k + SHEET])).save(out / f"{name}-{k // SHEET:02d}.png", optimize=True)
     light = {}
     for world, days in hours.items():
         rows_ = []
@@ -106,7 +110,7 @@ def bake(job):
             break
     views = 1 if folder.parent.name == "props" else len({f.stem.split("-")[0] for f in files})
     (out / f"{name}.json").write_text(json.dumps(dict(box=[2 * half, int(low - top), FOOT - int(top), half], poses=len(files) // views, light=light), separators=(",", ":")))
-    return name, len(files), 2 * half * int(low - top) * len(files)
+    return name, len(range(0, len(files), SHEET)), 2 * half * int(low - top) * len(files)
 
 
 def main():
@@ -143,7 +147,7 @@ def main():
     (out / "cast.xml").write_text("<resources>\n<drawables>\n" + "\n".join(f'    <bitmap id="{ident(n)}" filename="{n}.png" dithering="none"><palette disableTransparency="true">{colours}</palette></bitmap>' for n in names)
         + "\n</drawables>\n" + "\n".join(f'    <jsonData id="Cast{n.capitalize()}" filename="{n}.json"/>' for n, _, _ in done) + "\n</resources>\n")
     case = lambda n, many: f'    if (name.equals("{n}")) {{ return [Rez.JsonData.Cast{n.capitalize()}, [' + ", ".join(f"Rez.Drawables.{ident(f'{n}-{k:02d}')}" for k in range(many)) + "] as Array<ResourceId>]; }"
-    (T.ROOT / "source" / "baked" / "Cast.mc").write_text("// Written by art/bake_cast.py.\nimport Toybox.Lang;\n\n// A model's numbers and its pictures, by view and then by pose.\nfunction castKit(name as String) as Array<ResourceId or Array<ResourceId>> {\n"
+    (T.ROOT / "source" / "baked" / "Cast.mc").write_text("// Written by art/bake_cast.py.\nimport Toybox.Lang;\n\nconst CAST_SHEET = " + str(SHEET) + ";\n\n// A model's numbers and its sheets of pictures, by view and then by pose.\nfunction castKit(name as String) as Array<ResourceId or Array<ResourceId>> {\n"
         + "\n".join(case(n, many) for n, many, _ in done) + '\n    throw new Lang.InvalidValueException("no model " + name);\n}\n')
     print(", ".join(f"{n} {many}" for n, many, _ in done), "-", sum(size for _, _, size in done), "pixels")
 

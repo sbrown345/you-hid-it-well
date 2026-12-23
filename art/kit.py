@@ -235,6 +235,29 @@ def flagstones(kit, inside, box=(-19, -19, 19, 19), paint="slab", under="mortar"
         y += d
 
 
+def cut_out(kit, paint, high, box, z, step=0.5):
+    """All of a box, from west and south to east and north, where `high` is above 0, cut cleanly along that line."""
+    x0, y0, x1, y1 = box
+    wide, tall = round((x1 - x0) / step), round((y1 - y0) / step)
+    at = lambda i, j: (x0 + i * step, y0 + j * step)
+    level = [[high(*at(i, j)) for i in range(wide + 1)] for j in range(tall + 1)]
+    for j in range(tall):
+        for i in range(wide):
+            corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            values = [level[b][a] for a, b in corners]
+            if max(values) <= 0:
+                continue
+            verts = []
+            for k in range(4):
+                a, b, p, q = at(*corners[k]), at(*corners[(k + 1) % 4]), values[k], values[(k + 1) % 4]
+                if p > 0:
+                    verts.append((*a, z))
+                if (p > 0) != (q > 0):
+                    t = p / (p - q)
+                    verts.append((a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]), z))
+            kit.add(paint, verts, [tuple(range(len(verts)))])
+
+
 def flag(kit, paint, x, y, w, d, tones=(0.74, 1.08)):
     j = lambda: kit.rng.uniform(-0.035, 0.035)
     c = min(w, d) * 0.12

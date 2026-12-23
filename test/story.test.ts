@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { give, keep, LIVES, opening } from "../story/index";
 import { heights } from "../story/stand";
-import { HOURS } from "../story/types";
+import { type Echo, type Hide, HOURS, type Place, type Stand, type Ways } from "../story/types";
 import { happens, traps, visits, way } from "../story/solve";
 
 for (const life of LIVES) {
@@ -29,39 +29,69 @@ for (const life of LIVES) {
   test(`${life.id} keeps people out of each other's way`, () => {
     for (const hour of ["day", "gold", "dusk", "night", "last"] as const) {
       const there = life.people.flatMap((p) => (p.at[hour] ? [p.at[hour]] : []));
-      for (const [i, a] of there.entries()) for (const b of there.slice(i + 1)) expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(1.2);
+      for (const [i, a] of there.entries()) for (const b of there.slice(i + 1)) if (a[3] === b[3]) expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(1.2);
     }
   });
 
   // In the Place Between one flies.
   if (life.last) test(`${life.id} can be walked to every place in it`, () => {
-    const STEP = 0.25, UP = 0.5, height = heights(life.id);
-    const cell = (x: number, y: number) => `${Math.round(x / STEP)},${Math.round(y / STEP)}`;
-    const been = new Map([[cell(life.start[0], life.start[1]), 0]]);
-    const todo: [number, number][] = [[Math.round(life.start[0] / STEP) * STEP, Math.round(life.start[1] / STEP) * STEP]];
-    for (let at = todo.pop(); at; at = todo.pop()) {
-      const from = height(...at);
-      for (const [dx, dy] of [[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]] as const) {
-        const x = at[0] + dx, y = at[1] + dy;
-        if (been.has(cell(x, y)) || height(x, y) > from + UP) continue;
-        been.set(cell(x, y), 0);
-        todo.push([x, y]);
+    walkable(heights(life.id), life.start, life.ways, {
+      people: life.people.flatMap((p) => HOURS.flatMap((h) => (p.at[h] && !p.at[h][3] ? [[`${p.id} at ${h}`, p.at[h][0], p.at[h][1], 1] as const] : []))),
+      places: life.places.filter((p) => !p.inside), echoes: life.echoes.filter((e) => !e.inside), hides: life.last?.hides ?? [],
+    });
+  });
+  const inner = life.inside;
+  if (inner) test(`${inner.id} can be walked to every place in it, a level at a time`, () => {
+    const height = heights(inner.id);
+    const level = (x: number, y: number) => inner.levels.reduce((a, b) => (Math.hypot(b.at[0] - x, b.at[1] - y) < Math.hypot(a.at[0] - x, a.at[1] - y) ? b : a));
+    const goes = life.beats.flatMap((b) => [b.goes, ...(b.choose ?? []).map((c) => c.goes)]).flatMap((g) => (g ? [g.to] : []));
+    for (const g of goes) if (!g[3]) expect(heights(life.id)(g[0], g[1])).toBeLessThan(0.5);
+    for (const one of inner.levels) {
+      const here = (x: number, y: number) => level(x, y) === one;
+      const into = goes.filter((g) => g[3] && here(g[0], g[1]));
+      expect(into.length).toBeGreaterThan(0);
+      for (const start of into) {
+        walkable(height, start, {
+          places: Object.fromEntries(Object.entries(inner.ways.places).filter(([, at]) => here(...at))),
+          joins: inner.ways.joins.filter(([a]) => here(...inner.ways.places[a]!)),
+        }, {
+          people: life.people.flatMap((p) => HOURS.flatMap((h) => (p.at[h]?.[3] && here(p.at[h][0], p.at[h][1]) ? [[`${p.id} at ${h}`, p.at[h][0], p.at[h][1], 1] as const] : []))),
+          places: life.places.filter((p) => p.inside && here(p.x, p.y)), echoes: life.echoes.filter((e) => e.inside && here(e.x, e.y)), hides: [],
+        });
       }
     }
-    const near = (x: number, y: number, reach: number) => {
-      for (let dx = -reach; dx <= reach; dx += STEP) for (let dy = -reach; dy <= reach; dy += STEP) if (Math.hypot(dx, dy) < reach && been.has(cell(x + dx, y + dy))) return true;
-      return false;
-    };
-    for (const p of life.people) for (const h of HOURS) if (p.at[h]) expect(near(p.at[h][0], p.at[h][1], 1), `${p.id} at ${h}`).toBe(true);
-    for (const p of life.places) expect(near(p.x, p.y, p.reach - 0.3), p.id).toBe(true);
-    for (const e of life.echoes) if (e.z < 1) expect(near(e.x, e.y, 0.7), e.say).toBe(true);
-    for (const h of life.last?.hides ?? []) expect(near(h.x, h.y, h.z > 1 ? 4 : 2.6), h.id).toBe(true);
-    for (const [name, [x, y]] of Object.entries(life.ways?.places ?? {})) expect(near(x, y, 0.4), name).toBe(true);
-    for (const [a, b] of life.ways?.joins ?? []) {
-      const [ax, ay] = life.ways!.places[a]!, [bx, by] = life.ways!.places[b]!, n = Math.ceil(Math.hypot(bx - ax, by - ay) / STEP);
-      for (let k = 0; k <= n; k++) expect(height(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n), `from ${a} to ${b}, ${k} of ${n}`).toBeLessThan(UP);
-    }
   });
+}
+
+type Spots = { people: (readonly [string, number, number, number])[]; places: Place[]; echoes: Echo[]; hides: readonly Hide[] };
+
+function walkable(height: (x: number, y: number) => number, start: Stand, ways: Ways | undefined, spots: Spots) {
+  const STEP = 0.25, UP = 0.5;
+  const cell = (x: number, y: number) => `${Math.round(x / STEP)},${Math.round(y / STEP)}`;
+  const been = new Map([[cell(start[0], start[1]), 0]]);
+  const todo: [number, number][] = [[Math.round(start[0] / STEP) * STEP, Math.round(start[1] / STEP) * STEP]];
+  for (let at = todo.pop(); at; at = todo.pop()) {
+    const from = height(...at);
+    for (const [dx, dy] of [[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]] as const) {
+      const x = at[0] + dx, y = at[1] + dy;
+      if (been.has(cell(x, y)) || height(x, y) > from + UP) continue;
+      been.set(cell(x, y), 0);
+      todo.push([x, y]);
+    }
+  }
+  const near = (x: number, y: number, reach: number) => {
+    for (let dx = -reach; dx <= reach; dx += STEP) for (let dy = -reach; dy <= reach; dy += STEP) if (Math.hypot(dx, dy) < reach && been.has(cell(x + dx, y + dy))) return true;
+    return false;
+  };
+  for (const [name, x, y, reach] of spots.people) expect(near(x, y, reach), name).toBe(true);
+  for (const p of spots.places) expect(near(p.x, p.y, p.reach - 0.3), p.id).toBe(true);
+  for (const e of spots.echoes) if (e.z < 1) expect(near(e.x, e.y, 0.7), e.say).toBe(true);
+  for (const h of spots.hides) expect(near(h.x, h.y, h.z > 1 ? 4 : 2.6), h.id).toBe(true);
+  for (const [name, [x, y]] of Object.entries(ways?.places ?? {})) expect(near(x, y, 0.4), name).toBe(true);
+  for (const [a, b] of ways?.joins ?? []) {
+    const [ax, ay] = ways!.places[a]!, [bx, by] = ways!.places[b]!, n = Math.ceil(Math.hypot(bx - ax, by - ay) / STEP);
+    for (let k = 0; k <= n; k++) expect(height(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n), `from ${a} to ${b}, ${k} of ${n}`).toBeLessThan(UP);
+  }
 }
 
 test("what there is to do fits along the rim", () => {

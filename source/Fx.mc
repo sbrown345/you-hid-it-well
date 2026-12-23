@@ -348,22 +348,23 @@ class Under {
     private var mAlways as Boolean;
     private var mTints as Array<Number>;
     private var mFills as Array<Number>;
-    // Metres that a tile covers, how far down it lies, and how fast each of the two layers drifts in metres a second.
+    // Metres that it lies below the floor.
+    var deep as Float;
+    // Metres that a tile covers, and how fast each of the two layers drifts in metres a second.
     private var mTile as Float;
-    private var mDeep as Float;
     private var mDrift as Array<Float>;
     private var mClock as Number = 0;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as Look;
 
-    function initialize(skin as ResourceId, top as ResourceId, tile as Float, deep as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>, repeat as Number, always as Boolean) {
+    function initialize(skin as ResourceId, top as ResourceId, tile as Float, down as Float, drift as Array<Float>, tints as Array<Number>, fills as Array<Number>, repeat as Number, always as Boolean) {
         mRepeat = repeat;
         mAlways = always;
         mSkin = copied(skin);
         mTop = copied(top);
         mFar = newPicture(FAR_SHEET, FAR_SHEET);
         mTile = tile;
-        mDeep = deep;
+        deep = down;
         mDrift = drift;
         mTints = tints;
         mFills = fills;
@@ -392,7 +393,7 @@ class Under {
         dc.setColor(mFills[hour], mFills[hour]);
         dc.fillRectangle(0, 0, PLAN_WIDE, PLAN_HIGH);
         mLook[:tintColor] = mTints[hour];
-        if (mAlways || farthest * (eye.z + mDeep) > mTile * FAR_FROM) {
+        if (mAlways || farthest * (eye.z + deep) > mTile * FAR_FROM) {
             cover(dc, eye, mFar, mTile * mRepeat, scale, zero, nearest, farthest, 0, 0.0);
         } else {
             cover(dc, eye, mSkin, mTile, scale, zero, nearest, farthest, 0, 0.0);
@@ -410,7 +411,7 @@ class Under {
     }
 
     private function cover(dc as Graphics.Dc, eye as Eye, skin as Picture, tile as Float, scale as Array<Float>, zero as Float, nearest as Float, farthest as Float, drift as Number, off as Float) as Void {
-        var high = eye.z + mDeep;
+        var high = eye.z + deep;
         var across = scale[0] / high;
         var along = scale[1] / high;
         var s = eye.sin;

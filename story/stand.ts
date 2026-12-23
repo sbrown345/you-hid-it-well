@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import type { Life } from "./types";
 
 const CHUNK = 20, STEP = 0.25, ACROSS = 80, UNIT = 0.06, WALKED = 0.5, OUTSIDE = 15;
 
@@ -19,12 +20,14 @@ export function heights(id: string) {
   };
 }
 
-/** Finds places to stand in a world. */
-export function standing(id: string) {
-  const height = heights(id);
-  /** Somewhere to stand by a spot, on the side of the world's middle if there is room, and which way to look in radians. */
+/** Finds places to stand in a life's world, or in the one inside it. */
+export function standing(life: Life, inside = false) {
+  const height = heights(inside ? life.inside!.id : life.id);
+  const middles = inside ? life.inside!.levels.map((l) => l.at) : [[0, 0] as const];
+  /** Somewhere to stand by a spot, on the side of the middle if there is room, and which way to look in radians. */
   return (x: number, y: number, reach: number, z = 0): [number, number, number] => {
-    const home = Math.atan2(-x, -y);
+    const [mx, my] = middles.reduce((a, b) => (Math.hypot(b[0] - x, b[1] - y) < Math.hypot(a[0] - x, a[1] - y) ? b : a));
+    const home = Math.atan2(mx - x, my - y);
     for (const far of [0.75, 0.9, 0.5, 1.2, 1.5]) {
       for (const turn of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2, 3.1]) {
         const at = [x + Math.sin(home + turn) * reach * far, y + Math.cos(home + turn) * reach * far] as const;
