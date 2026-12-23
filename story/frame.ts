@@ -13,15 +13,15 @@ export const opening: Plate[] = [
     ["", "Wren had never hidden anything in her life. Not in this one, anyway."],
   ] },
   { picture: "p3", say: [
-    ["", "So she went to see Ambrose Teague. He used to mend radios."],
-    ["", "Now he helped people remember who they had been before they were born."],
+    ["", "So she went to see Winifred Teague, who used to mend radios."],
+    ["", "Now Winifred helped people remember who they'd been before they were born."],
     ["teague", "Sorry about the cold. I don't keep matches in the house. Are you nervous?"],
     ["wren", "No."],
     ["teague", "You're humming."],
   ] },
   { picture: "p3", hum: [0], say: [
     ["wren", "Oh. I do that. It's only four notes. I don't know where I got them."],
-    ["", "He wrote something down, and underlined it twice."],
+    ["", "Teague wrote something down, and underlined it twice."],
     ["teague", "Then let's find out. The notes, and the tag. Lie back, and close your eyes."],
     ["teague", "I'll count down from ten. When I get to one, you'll be somebody else, a long time ago."],
     ["wren", "What about your cat?"],
@@ -46,7 +46,7 @@ export const give: Plate[] = [
     ["", "FREE TO A GOOD HOME. By four o'clock only the owl was left, and it was holding the door."],
   ] },
   { picture: "tapes", say: [
-    ["", "He posted the tapes back. All two hundred and thirteen, with a note."],
+    ["", "Teague posted the tapes back. All two hundred and thirteen, with a note."],
     ["", "It said: I believe this is yours. So does everybody else."],
   ] },
   { picture: "platform", hum: [0], say: [["", "And on platform four the chime went, as it did every eleven minutes."]] },

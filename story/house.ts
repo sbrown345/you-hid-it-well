@@ -241,8 +241,8 @@ export const house: Life = {
     { picture: "jars", when: "taught", hum: [1], say: [["", "At the back, a girl with a goose was moving her lips. She had all of it by the end."]] },
     { picture: "jars", when: "!taught", say: [["", "At the back, a girl with a goose was listening very hard."]] },
     { picture: "tapes", say: [
-      ["wren", "Same burn. Same count. He gave me a date, Ambrose. He was nice."],
-      ["", "Teague had stopped the tape. He never stops the tape."],
+      ["wren", "Same burn. Same count. He gave me a date, Winifred. He was nice."],
+      ["", "Teague had stopped the tape. She never stops the tape."],
       ["teague", "I want to play you something."],
     ] },
     { picture: "tapes", hum: [0], say: [

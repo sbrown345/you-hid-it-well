@@ -714,9 +714,9 @@ def pell(k, pose):
 def teague(k, pose):
     b = Build(hip=0.40, shoulder=0.735, across=0.150, stance=0.10, neck=0.79, head=0.975, skull=(0.186, 0.178, 0.194), arm=0.345, arms=(0.050, 0.044), foot=(0.066, 0.108, 0.050))
     p = Person(k, b, pose)
-    skin, blush, white, red, deep, shirt, tie, trouser, brown = 0xF0B78F, 0xE26E50, 0xF1ECEA, 0xA62A24, 0x741A1A, 0xEFE6D4, 0x2F5A4C, 0x6A5C50, 0x6A4028
-    p.skin(skin, blush, ears=0.062, jaw=((0, 0.030, -0.085), (0.168, 0.145, 0.110)))
-    p.face(0xF6F2EE, blush, brows=(4, 4), brow_high=25, brow_thick=0.0165, mouth=(5, 12), nose=(0.041, 0.041, 0.038), eyes=(0.019, 0.028), low=-31, cheeks=0.044)
+    skin, blush, white, red, deep, blouse, ribbon, tweed, stocking, brown = 0xF0B78F, 0xE26E50, 0xF1ECEA, 0xA62A24, 0x741A1A, 0xEFE6D4, 0x2F5A4C, 0x7A5A40, 0xB08A70, 0x6A4028
+    p.skin(skin, blush, ears=0.046, jaw=((0, 0.030, -0.085), (0.168, 0.145, 0.110)))
+    p.face(0xC9BFC0, blush, brows=(4, 4), brow_high=25, brow_thick=0.0105, mouth=(6, 13), mouth_paint=0xA03C34, nose=(0.034, 0.035, 0.032), eyes=(0.020, 0.030), low=-31, cheeks=0.048)
     for side in SIDES:
         at = p.on(side * 25, 3, 0.022)
         k.tube(0x5A3322, [(0.052 * math.cos(q), 0, 0.050 * math.sin(q)) for q in (2 * math.pi * i / 24 for i in range(24))], 0.0068, at, closed=True, out=lambda v: (v.x, 0, v.z), sides=8)
@@ -727,11 +727,20 @@ def teague(k, pose):
         a = math.radians(120 * n + 180)
         k.rod(0x7E5430, (0.112 * math.sin(a), 0.112 * math.cos(a) - 0.010, 0), (0.095 * math.sin(a), 0.095 * math.cos(a) - 0.015, 0.255), 0.019, 0.024, p.ground)
     for side in SIDES:
-        p.leg(side, trouser, (0.074, 0.060))
+        p.leg(side, stocking, (0.062, 0.050))
         p.shoe(side, brown, 0x3A241A)
-        p.arm(side, skin, red, to=0.82, fat=0.020, flare=1.05, cuff=shirt)
-    k.ball(trouser, 1, p.torso @ Move((0, 0.01, 0.385)), (0.178, 0.165, 0.085), sides=24)
-    p.trunk(shirt, [(0.06, 0.815), (0.100, 0.795), (0.155, 0.735), (0.172, 0.60), (0.180, 0.48), (0.170, 0.39)], depth=0.92)
+        p.arm(side, skin, red, to=0.82, fat=0.020, flare=1.05, cuff=blouse)
+    p.trunk(blouse, [(0.06, 0.815), (0.100, 0.795), (0.155, 0.735), (0.172, 0.60), (0.180, 0.48), (0.170, 0.39)], depth=0.92)
+    # Her skirt over her lap and down past her knees.
+    k.ball(tweed, 1, p.torso @ Move((0, 0.01, 0.385)), (0.172, 0.160, 0.080), sides=24)
+    hems = [p.knees[side].lerp(p.ankles[side], 0.50) for side in SIDES]
+    for side, hem in zip(SIDES, hems):
+        k.limb(tweed, p.hips[side], p.knees[side], 0.084, 0.080)
+        k.limb(tweed, p.knees[side], hem, 0.080, 0.086)
+    for t in (0.35, 0.7, 1.0):
+        k.limb(tweed, p.hips[LEFT].lerp(p.knees[LEFT], t), p.hips[RIGHT].lerp(p.knees[RIGHT], t), 0.080, 0.080)
+    for t in (0.35, 0.7, 1.0):
+        k.limb(tweed, p.knees[LEFT].lerp(hems[0], t), p.knees[RIGHT].lerp(hems[1], t), 0.080 + 0.006 * t, 0.080 + 0.006 * t)
     knit = [(0.092, 0.822), (0.122, 0.800), (0.176, 0.740), (0.192, 0.60), (0.202, 0.47), (0.198, 0.345)]
     k.drape(red, knit, p.torso, gap=lambda t: mix(12, 24, math.sin(math.pi * min(t * 1.5, 1))) if t < 0.62 else 9, depth=0.93)
     k.drape(deep, [(0.202, 0.385), (0.206, 0.335)], p.torso, gap=lambda t: 8, depth=0.93, rows=3)
@@ -739,13 +748,21 @@ def teague(k, pose):
         k.tube(deep, curve([(side * 0.050, -0.105, 0.825), (side * 0.105, 0.010, 0.822), (side * 0.080, 0.118, 0.765), (side * 0.076, 0.176, 0.64), (side * 0.028, 0.194, 0.50), (side * 0.024, 0.194, 0.385)], 5), 0.017, p.torso)
         k.box(WHITE, 0.055, 0.014, 0.045, p.torso @ Move((side * 0.040, 0.112, 0.785)) @ spin(side * 28, "Y") @ spin(-25, "X"))
     k.tube(deep, curve([(-0.05, -0.105, 0.825), (0, -0.115, 0.825), (0.05, -0.105, 0.825)], 3), 0.017, p.torso)
-    k.tube(tie, curve([(0, 0.122, 0.775), (0, 0.155, 0.70), (0, 0.176, 0.60), (0, 0.186, 0.53)], 4), [0.018, 0.014, 0.018, 0.021, 0.024, 0.026, 0.028, 0.030, 0.031, 0.032, 0.031, 0.024, 0.004], p.torso, out=lambda q: (0, 1, 0), flat=0.35)
+    bow = p.torso @ Move((0, 0.150, 0.765)) @ spin(-18, "X")
+    for side in SIDES:
+        k.ball(ribbon, 1, bow @ Move((side * 0.040, 0, 0.004)) @ spin(side * -14, "Y"), (0.040, 0.016, 0.025), sides=14)
+        k.tube(ribbon, curve([(side * 0.006, 0.004, 0), (side * 0.022, 0.010, -0.045), (side * 0.030, 0.012, -0.095)], 4), 0.012, bow, out=lambda q: (0, 1, 0), flat=0.4)
+    k.ball(ribbon, 1, bow @ Move((0, 0.008, 0)), (0.015, 0.014, 0.017), sides=12)
     for z in (0.44, 0.52):
         k.ball(0xD8964A, 0.0165, p.torso @ Move((0.026, 0.204, z)), (1, 0.6, 1), sides=12)
-    # White hair combed flat from a parting on his left.
-    p.hair(white, [(0.002, 0.206), (0.088, 0.196), (0.154, 0.140), (0.189, 0.050), (0.191, -0.03), (0.178, -0.10)], lambda a: mix(0.105 + 0.045 * math.sin(math.radians(min(max(-a - 5, -50), 50) * 1.6)), -0.10, ease((abs(a) - 56) / 40)) if abs(a) < 78 or abs(a) > 108 else 0.02, back=0.006, thick=0.02)
-    for x, y in ((-0.02, 0.06), (0.02, 0.0), (0.04, -0.07)):
-        k.tube(0xD5CDD0, curve([(-0.095, y + 0.02, 0.182), (x, y + 0.02, 0.210 - abs(y) * 0.12), (0.105, y - 0.01, 0.170)], 4), 0.0075, p.head, sides=8)
+    # White hair drawn back into a bun.
+    p.hair(white, [(0.002, 0.204), (0.088, 0.196), (0.154, 0.144), (0.190, 0.056), (0.192, -0.03), (0.176, -0.105)], parted(0.098, -0.10, 74, 34), back=0.008, thick=0.02)
+    k.ball(white, 1, p.head @ Move((0, -0.182, 0.105)), (0.088, 0.074, 0.080), sides=24)
+    k.tube(0xD5CDD0, [(0.066 * math.cos(q), -0.128 - 0.010 * math.sin(q), 0.092 + 0.062 * math.sin(q)) for q in (2 * math.pi * i / 24 for i in range(24))], 0.010, p.head, closed=True, sides=8)
+    for x in (-0.10, -0.05, 0.0, 0.05, 0.10):
+        k.tube(0xD5CDD0, curve([(x * 1.25, 0.150 - x * x * 3, 0.120), (x, 0.055, 0.203 - x * x * 2.4), (x * 0.55, -0.075, 0.190 - x * x * 1.2)], 4), 0.006, p.head, sides=8)
+    for side in SIDES:
+        k.tube(white, curve([(side * 0.168, 0.066, 0.035), (side * 0.190, 0.080, -0.030), (side * 0.182, 0.084, -0.090)], 4), [0.012] * 6 + [0.009, 0.006, 0.003], p.head, sides=8)
 
 
 # Animals

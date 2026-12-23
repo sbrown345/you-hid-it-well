@@ -264,7 +264,7 @@ export const fell: Life = {
       ["teague", "No. I haven't got a... I never had a..."],
       ["teague", "Three."],
       ["", "The tape goes round."],
-      ["wren", "Ambrose?"],
+      ["wren", "Winifred?"],
       ["", "Nobody is counting."],
     ] },
   ],

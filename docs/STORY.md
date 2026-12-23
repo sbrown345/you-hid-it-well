@@ -32,7 +32,7 @@ The secret is a lullaby. The keepers split it into three lines and hid one in ea
 
 **Wren Calder**, 34, lost property clerk at Marrow Street Station. Dry, exact, kind when nobody is looking. Has spent eleven years giving people back their umbrellas, and owns nothing she'd miss. Hums four notes when nervous and doesn't know where they came from. Yellow raincoat.
 
-**Ambrose Teague**, 71. Mended radios for forty years, and now puts people under and records it on tape. Gentle, precise, over-generous with biscuits. Counts his clients down from ten. There isn't a match in his house. He has a mark round his left wrist like an old burn, and has had it since he was born.
+**Winifred Teague**, 71. Used to mend radios, and now puts people under and records it on tape. White hair in a bun, a red cardigan. Gentle, precise, over-generous with biscuits. Counts her clients down from ten. There isn't a match in her house. She has a mark round her left wrist like an old burn, and has had it since she was born.
 
 **Biscuit**, a grey cat with one white ear. Came in with Wren. Isn't Wren's.
 
@@ -80,11 +80,11 @@ The secret is a lullaby. The keepers split it into three lines and hid one in ea
 
 ### The one who burns
 
-Athren, Setna, Crale and Ambrose Teague are the same soul. In every life he counts down from ten, so that people can get out. In every life he has a burn on the left wrist and stands away from the fire. In every life he has a reason, and it's a fair one.
+Athren, Setna, Crale and Winifred Teague are the same soul: three men, and now a woman. In every life they count down from ten, so that people can get out. In every life they have a burn on the left wrist and stand away from the fire. In every life they have a reason, and it's a fair one.
 
-He has spent this life bringing people back from the past, one at a time, with a count, and has never known why. He finds out while he's counting.
+Winifred has spent this life bringing people back from the past, one at a time, with a count, and has never known why. She finds out while she's counting.
 
-The player should work it out a little before he does. The clues, in order: no matches in the house; counts from ten; the Warden counts from ten; Teague pulls his cuff down; Setna has "always been afraid of fire, ridiculous in my line"; Teague smells smoke; Crale says *Ellen*, and the counting stops.
+The player should work it out a little before she does. The clues, in order: no matches in the house; counts from ten; the Warden counts from ten; Teague pulls her cuff down; Setna has "always been afraid of fire, ridiculous in my line"; Teague smells smoke; Crale says *Ellen*, and the counting stops.
 
 ### The cat
 
@@ -108,14 +108,14 @@ When you have the line and know who is coming, the last hour opens. He counts fr
 
 1. **Marrow Street.** The office under platform four. The tag, in Wren's own handwriting. The sofa, and four hummed notes. "I'll count down from ten."
 2. **The Drowning School.** The door to the Vault opens for the name of whoever first carried the Song here. The name was plastered over on the bell tower, and only low sun shows it: AMMU. Down past the sealed secrets and the lamp oil, the ninth floor is letting the sea in, and there is the shell. *Nothing is lost.* The Warden burns the boats.
-3. **Tape two.** Teague asks whether the man really counted. He pulls down his cuff.
+3. **Tape two.** Teague asks whether the man really counted. She pulls down her cuff.
 4. **The House of Life.** The second line was never catalogued. The mason said his obelisk would point to it once a day, and the goose girl knows when. A clay whistle, stopped with wax. *Until it is kept.* Setna burns the jars.
-5. **Tape three.** Teague plays Wren his other tapes. Two hundred and twelve clients, forty years, all humming the same four notes.
+5. **Tape three.** Teague plays Wren her other tapes. Two hundred and twelve clients, forty years, all humming the same four notes.
 6. **The Countless Stones.** Nine by day, ten by moonlight. The tenth stone has an ear, and Nan doesn't know the word it wants. You do. *So give it away.* Crale tells Nan about Ellen, and Nan can tell him what was in the cure.
 7. **The counting stops.** Teague hears *willow bark* and can't go on. Nobody is left to bring Wren back.
 8. **The Place Between.** Pieces of all three lives, adrift under stars. The cat can talk here, and has been waiting to. Find the three things where *you* put them. Play the whole song. AMMU isn't a name: it's what the baby called her. The great secret was a lullaby, and every child you taught it to taught it on.
-9. **Counting up.** Teague is there, sleeves rolled, among the lamps he put out. He only knows how to count down. Wat knew better. Wren counts him up, one lamp at a time, and night turns to dawn.
-10. **Two doors.** KEEP IT, and it starts again: "Ten. Nine. Eight." GIVE IT AWAY, and Wren wakes. Teague strikes the first match of his life. Marrow Street's lost property is free to a good home. And the chime on platform four, which has played four notes every eleven minutes for as long as anyone remembers, turns out to be the one thing in the world that was never lost.
+9. **Counting up.** Teague is there, sleeves rolled, among the lamps she put out. She only knows how to count down. Wat knew better. Wren counts her up, one lamp at a time, and night turns to dawn.
+10. **Two doors.** KEEP IT, and it starts again: "Ten. Nine. Eight." GIVE IT AWAY, and Wren wakes. Teague strikes the first match of her life. Marrow Street's lost property is free to a good home. And the chime on platform four, which has played four notes every eleven minutes for as long as anyone remembers, turns out to be the one thing in the world that was never lost.
 
 ## What your choices change
 

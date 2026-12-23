@@ -15,7 +15,7 @@ Head and shoulders, three-quarter view, filling a circle. The eyes sit on the up
 | Name | Who |
 | --- | --- |
 | wren | Woman of 34, straight dark-brown bob, tired amused eyes, mustard-yellow raincoat. Background: slate blue |
-| teague | Man of 71, white hair combed flat, big ears, soft jowls, round spectacles, deep red cardigan over a shirt and tie. Listening. Slate blue |
+| teague | Woman of 71, silver-white hair in a soft bun with loose wisps, soft jowls, round spectacles, deep red cardigan over a cream blouse with a green ribbon bow. Listening. Slate blue |
 | cat | Grey tabby cat, **left ear white** (on the right of the picture when it faces us), one gold eye and one green. Unimpressed. Deep violet |
 | sael | Girl of 12, short wet black hair, brown skin, sea-green tunic, mustard cord round her neck. Worried. Turquoise |
 | oan | Woman of 85, blind with pale eyes, very wrinkled, brown skin, white shawl, coral beads. Private joke. Turquoise |
@@ -42,16 +42,16 @@ A full picture cut to a circle. **Keep the lowest third calm and dark**, because
 | title | Wren in the yellow raincoat, small, from behind, with the grey cat beside her, before a huge half-open door standing alone in a dark violet night full of soft stars. Through the gap: sea light, desert light and snow light, in three bands. Leave the upper quarter as empty night for the title |
 | p1 | A railway station's lost property office at night. Shelves to the ceiling: umbrellas, one accordion, a stuffed owl, a single boot. Wren behind the counter under one lamp |
 | p2 | Close: Wren's two hands hold a very old, frayed luggage tag over an open wooden box. Handwritten on the tag, and exactly this: YOU HID IT WELL |
-| p3 | Ambrose Teague's front room: Wren lies on a sagging sofa, Teague sits beside her with a reel-to-reel tape recorder, the grey cat is on the recorder. One floor lamp. The fireplace is empty and swept clean, with a vase of dried flowers in it |
+| p3 | Winifred Teague's front room: Wren lies on a sagging sofa, Teague sits beside her with a reel-to-reel tape recorder, the grey cat is on the recorder. One floor lamp. The fireplace is empty and swept clean, with a vase of dried flowers in it |
 | sea | A white-stone island school goes down in a green stormy sea at night, seen from above and behind. In front, one small fishing boat rows away with a lantern and a little girl in blue standing up in it |
-| cuff | Close: Teague's hands in the red cardigan pull his left shirt cuff down over a red burn scar round the wrist. Behind them, out of focus, the reels of the tape recorder turn |
+| cuff | Close: Teague's hands in the red cardigan pull her left cuff down over a red burn scar round the wrist. Behind them, out of focus, the reels of the tape recorder turn |
 | jars | Egypt at night: a great library burns behind. In front, a severe old woman (iput) sits in the road and recites, and a crowd sits on the ground round her listening, faces lit by the fire |
 | tapes | A wall of hundreds of tape boxes on shelves from floor to ceiling in Teague's house, with Wren small in front of it, one box in her hand |
 | snow | A man in a tall black hat and red coat walks away alone up a snowy lane at night, his torch thrown down and smoking in the snow. One lit window far off |
 | fire | A ring of villagers with torches in heavy snow at night, seen from behind. Between them, small and calm, a woman in a white coif and mustard shawl looks up at the falling snow. No violence, no fire near her |
 | reel | Teague's armchair, empty, a cardigan sleeve over its arm. The tape recorder runs with nobody there. Cold blue light |
 | keep | The old tag on its string, hanging alone in total darkness, turning. No words on it |
-| match | Teague kneels at his fireplace and holds up one lit match, amazed. The first fire is catching. Wren sits up on the sofa in a blanket, watching |
+| match | Teague kneels at her fireplace and holds up one lit match, amazed. The first fire is catching. Wren sits up on the sofa in a blanket, watching |
 | free | The lost property office by day, door wedged open with the stuffed owl. People walk off with umbrellas, the accordion, the boot. Wren leans in the doorway, coat off for once, laughing |
 | platform | A station platform in the morning with a big round clock and a loudspeaker on a pole. Twenty different commuters, all humming, none of them aware of it. Among them one child in sky blue conducts with a finger |
 | nine | The grey cat asleep, curled in an open wooden box on the lost property counter, the old tag tied round its middle like a parcel. A radiator behind |
