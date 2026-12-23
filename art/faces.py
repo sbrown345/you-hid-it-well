@@ -87,7 +87,7 @@ def main():
         if faces:
             out.append(dict(name=t.name, head=t.head, x=t.x, y=t.y, faces=faces))
     for s in world.sprites:
-        x, y, scale, z = (*s.at[0], 1, 0)[:4] if len(s.at[0]) < 4 else s.at[0]
+        x, y, scale, z = (*s.at[0], *(1, 0)[len(s.at[0]) - 2:])
         w, h = s.wide * scale, s.tall * scale
         name = f"sprite-{s.kind}"
         jobs.append(dict(name=name, paint=name, o=(x - w / 2, y, z + h), u=(w, 0, 0), v=(0, 0, -h), part=f"{name}@0", reach=(w, w), size=(round(s.wide * s.px), round(s.tall * s.px))))
