@@ -53,6 +53,11 @@ class GameView extends WatchUi.View {
     // For Pilot.
     var pilot as Boolean = false;
     var choice as Number = 0;
+    var reading as Boolean = false;
+    var walking as Boolean = false;
+    var toX as Float = 0.0;
+    var toY as Float = 0.0;
+    var near as Float = 1.0;
     private var mSound as Sound?;
     private var mFrame as Dictionary = {} as Dictionary;
     private var mWidth as Number = 0;

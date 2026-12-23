@@ -58,6 +58,8 @@ const WORK_MS = 5;
 const HURRY_MS = 40;
 // Seconds ahead that the list of what is seen has to last.
 const LIST_LEAD = 0.17;
+// A group takes this many lists to change from its picture to itself.
+const LISTS = 3;
 
 const HERO_STEPS = 6;
 const POSE_IDLE = 6;
@@ -88,6 +90,9 @@ class Walk {
     private var mSlipSide as Number = 1;
     private var mSlipMs as Number = 0;
     private var mSlip as Float = 0.0;
+    // On the way to somewhere else: not there until it is loaded.
+    var carried as Boolean = false;
+    private var mCarry as Number = 0;
     // How high the hero can fly.
     var ceiling as Float = CEILING;
     // Set for a moment by a landing: how fast it came down.
@@ -129,8 +134,37 @@ class Walk {
         settle();
     }
 
+    // Puts the hero somewhere else while nobody can see. It all happens in repaint, a bit at a time: to load what is
+    // there at once is more code than the watch allows for one frame.
+    function carry(x as Float, y as Float, way as Float) as Void {
+        hero.x = x;
+        hero.y = y;
+        hero.facing = way;
+        carried = true;
+        mCarry = 0;
+        mPiece = 0;
+    }
+
+    // The next bit of getting there.
+    private function land(ms as Number) as Void {
+        if (mCarry == 0 && world.gather(hero.x, hero.y, ms)) { return; }
+        if (mCarry == 1) { stand(); }
+        if (mCarry > 1 && mCarry <= 1 + LISTS) { world.town.list(eye, 0.0); }
+        if (mCarry > 1 + LISTS) {
+            see();
+            carried = false;
+        }
+        mCarry++;
+    }
+
     // Puts the camera behind the hero at once, after the hero was put somewhere.
     function settle() as Void {
+        stand();
+        for (var i = 0; i < LISTS; i++) { world.town.list(eye, 0.0); }
+        see();
+    }
+
+    private function stand() as Void {
         world.arrive(hero.x, hero.y);
         hero.z = world.ground(hero.x, hero.y);
         if (hero.z >= OUTSIDE) { hero.z = 0.0; }
@@ -141,8 +175,9 @@ class Walk {
         stop();
         eye.turn(hero.facing);
         look(1000);
-        // A group takes three lists to change from its picture to itself.
-        for (var i = 0; i < 3; i++) { world.town.list(eye, 0.0); }
+    }
+
+    private function see() as Void {
         world.floor.look(eye);
         world.floor.follow(eye);
         world.floor.plan(eye);
@@ -403,6 +438,10 @@ class Walk {
 
     // Repaints the floor, the sky and what the camera sees of the world, while nobody can see it. False when it is done.
     function repaint(ms as Number) as Boolean {
+        if (carried) {
+            land(ms);
+            return true;
+        }
         var until = System.getTimer() + ms;
         var town = world.town;
         var floor = world.floor;

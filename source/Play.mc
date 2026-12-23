@@ -710,6 +710,7 @@ class Play {
 
     function advance(ms as Number) as Void {
         var w = walk as Walk;
+        if (w.carried) { return; }
         mClock += ms;
         mLeaving -= mLeaving > ms ? ms : mLeaving;
         mToastMs -= mToastMs > ms ? ms : mToastMs;
@@ -971,12 +972,9 @@ class Play {
             world.floor.flood = 0.0;
             mFx.shake = 0.0;
             if (hour == LAST_HOUR) {
-                var start = mLife["start"] as Array<Numeric>;
-                var hero = (walk as Walk).hero;
-                hero.x = start[0].toFloat();
-                hero.y = start[1].toFloat();
-                hero.facing = Math.toRadians(start[2]).toFloat();
-                (walk as Walk).settle();
+                var at = begins(mLife["start"] as Array<Numeric>);
+                (walk as Walk).carry(at[0], at[1], at[2]);
+                mPainted = false;
                 gather();
                 begin();
             } else {
@@ -1000,10 +998,7 @@ class Play {
             return;
         }
         var w = walk as Walk;
-        w.hero.x = at[0];
-        w.hero.y = at[1];
-        w.hero.facing = at[2];
-        w.settle();
+        w.carry(at[0], at[1], at[2]);
         mPainted = false;
         gather();
     }

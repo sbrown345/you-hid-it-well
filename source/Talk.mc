@@ -71,6 +71,11 @@ class Talk extends Panel {
         return true;
     }
 
+    (:debug)
+    function words() as Words {
+        return mWords;
+    }
+
     function speaker() as String {
         return mWho;
     }

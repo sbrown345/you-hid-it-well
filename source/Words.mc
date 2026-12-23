@@ -111,6 +111,11 @@ class Words {
         return mRest.size() > 0 && !ends(words[words.size() - mRest.size() - 1], ".?!");
     }
 
+    (:debug)
+    function rows() as Number {
+        return mShown;
+    }
+
     // True when all of the page is there.
     function whole() as Boolean {
         return mMs >= mShown * ROW_MS;

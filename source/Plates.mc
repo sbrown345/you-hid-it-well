@@ -117,6 +117,11 @@ class Plates {
         return mCount >= 0;
     }
 
+    (:debug)
+    function words() as Words {
+        return mWords;
+    }
+
     function press() as Void {
         if (mOver) { return; }
         if (mCount >= 0) {

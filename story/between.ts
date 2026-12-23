@@ -3,7 +3,7 @@ import type { Beat, Life, Place } from "./types";
 /** The nine places where something could have been hidden, set down again on three pieces of the lives they came from. */
 const SPOTS: { life: string; hide: string; label: string; x: number; y: number; reach: number; cold: string }[] = [
   { life: "school", hide: "bell", label: "THE BELL", x: -13.6, y: 3.4, reach: 1.9, cold: "The bell. It's empty, and a bit offended." },
-  { life: "school", hide: "well", label: "THE WELL", x: -11.4, y: 0.2, reach: 1.9, cold: "The well. Stars, all the way down. No shell." },
+  { life: "school", hide: "well", label: "THE WELL", x: -11.4, y: 0.2, reach: 2.7, cold: "The well. Stars, all the way down. No shell." },
   { life: "school", hide: "fig", label: "THE FIG TREE", x: -14.2, y: -2.8, reach: 1.9, cold: "The fig tree. Roots, and a snail who'd like to be left out of it." },
   { life: "house", hide: "pond", label: "THE GOOSE POND", x: 11.6, y: 3.2, reach: 1.9, cold: "The goose pond. A goose looks at you. It knows something. It isn't this." },
   { life: "house", hide: "paws", label: "THE SPHINX", x: 14.2, y: 0.2, reach: 2.0, cold: "The sphinx. Sand between the paws, and nothing in the sand." },
@@ -62,7 +62,7 @@ export const between: Life = {
   },
   people: [
     { id: "cat", model: "cat", face: "cat", name: "The Cat", at: { day: [0, -2.4, 180] } },
-    { id: "sael", model: "sael", face: "sael", name: "Sael", at: { day: [-7.4, 0.6, 100] } },
+    { id: "sael", model: "sael", face: "sael", name: "Sael", at: { day: [-6.6, 1.6, 100] } },
     { id: "senbi", model: "senbi", face: "senbi", name: "Senbi", at: { day: [7.4, 0.6, 260] } },
     { id: "nan", model: "nan", face: "nan", name: "Nan", at: { day: [0.4, 7.6, 180] } },
     { id: "teague", model: "teague", face: "teague", name: "Winifred Teague", at: { day: [0, -14.4, 0] } },
