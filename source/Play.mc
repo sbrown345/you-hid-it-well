@@ -446,6 +446,7 @@ class Play {
             turnSound();
             return;
         }
+        if (uncover()) { return; }
         if (mPanel != null) {
             tell(key, 0, 0);
             return;
@@ -493,11 +494,20 @@ class Play {
         } else if (mPicking >= 0) {
             // By touch alone, the last hour is begun on its name.
             pickHour(mPicking == LAST_HOUR && y > mWidth * 0.4 && y < mWidth * 0.75 ? 0 : 1);
+        } else if (uncover()) {
+            return;
         } else if (mPanel != null) {
             tell(-1, x, y);
         } else if (mDawn != null) {
             (mDawn as Dawn).press();
         }
+    }
+
+    // True if BACK's message hid something that takes presses. This one only takes the message away.
+    private function uncover() as Boolean {
+        if (mLeaving == 0 || (mPanel == null && mDawn == null)) { return false; }
+        mLeaving = 0;
+        return true;
     }
 
     // One press of whatever is over the picture.
@@ -970,19 +980,21 @@ class Play {
         }
         var count = mCount;
         var dawn = mDawn;
-        if (dawn != null) { dawn.draw(dc); }
+        var asks = mLeaving > 0 && mShut == 0;
+        if (dawn != null && !asks) { dawn.draw(dc); }
         var panel = mPanel;
-        if (panel != null) {
+        if (asks) {
+            leaving(dc);
+        } else if (panel != null) {
             panel.draw(dc, ms);
         } else if (mToastMs > 0) {
             mToast.draw(dc, ms);
         } else if (dawn == null && mShut == 0) {
-            if (inReach(w) && mLeaving == 0) { button(dc, mWidth - 66); }
-            if (mLeaving == 0) { mGoal.draw(dc, inReach(w) ? mNearLabel : count == null ? goal() : mCall); }
+            if (inReach(w)) { button(dc, mWidth - 66); }
+            mGoal.draw(dc, inReach(w) ? mNearLabel : count == null ? goal() : mCall);
         }
         if (mIndex != BETWEEN && count == null && panel == null && dawn == null && mShut == 0) { (mGuide as Guide).mark(dc, w.eye, mWidth); }
-        if (count != null && panel == null) { count.draw(dc, w.eye, mWidth); }
-        if (mLeaving > 0 && mShut == 0) { leaving(dc); }
+        if (count != null && panel == null && !asks) { count.draw(dc, w.eye, mWidth); }
     }
 
     private function leaving(dc as Graphics.Dc) as Void {
