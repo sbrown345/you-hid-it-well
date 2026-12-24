@@ -489,7 +489,7 @@ def far_cloister(kit):
     Roof(0, 0).model(kit)
     for x in (-4.0, -1.4, 1.4, 4.0):
         for y in (-1.9, 1.9):
-            column_at(kit, x, y, 0, 1.08)
+            column_at(kit, x, y, 0, 1.124)
 
 
 def moved(kit, model, x, y, z, scale):
@@ -636,7 +636,7 @@ def world():
     ]
     huts = [(x, y, 1.0, 2.95) for x, y, _ in HUTS]
     sprites = [
-        T.Sprite("column", 0.9, 3.7, column, [*[(x, y, 1, 0.45) for x, y in COLUMNS], *[(east + s * 1.9, north + k, 1.08, 0) for s in (-1, 1) for k in (-4.0, -1.4, 1.4, 4.0)]], 40, 0.3, solid=(0.32, 4.0)),
+        T.Sprite("column", 0.9, 3.7, column, [*[(x, y, 1, 0.45) for x, y in COLUMNS], *[(east + s * 1.9, north + k, 1.124, 0) for s in (-1, 1) for k in (-4.0, -1.4, 1.4, 4.0)]], 40, 0.3, solid=(0.32, 4.0)),
         T.Sprite("greatdome", 3.8, 2.2, dome, [(0, 12.5, 1.25, 5.1)], 34),
         T.Sprite("dome", 3.8, 2.2, dome, huts, 34),
         T.Sprite("bell", 2.7, 2.3, bell, [(43.0, 29.0, 1, 6.2)], 40),

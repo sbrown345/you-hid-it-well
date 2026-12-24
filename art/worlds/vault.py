@@ -737,7 +737,7 @@ def world():
         "vault", pieces, sprites, HOURS, ground, far, lamps,
         paints=dict(
             lime=(0xD9D0BE, 0.12, 2.2, 1), coral=(0xE39A80, 0.14, 5, 1), deep=(0x5E7086, 0.18, 4, 1), rockface=(0x8D93A0, 0.16, 3, 1), chalkmark=(0xFFF1D6, 0.04, 5, 1), warmstone=(0xA98468, 0.16, 4, 1),
-            verdigris=(0x3E9C8E, 0.18, 5, 1), terracotta=(0xC46A42, 0.14, 5, 1), brick=(0xA8573C, 0.18, 5, 1), brickbed=(0x4A2A22, 0.1, 5, 1), oilstain=(0x2A1A18, 0.1, 5, 1),
+            verdigris=(0x3E9C8E, 0.18, 5, 1), terracotta=(0xC46A42, 0.14, 5, 1), brick=(0xA8573C, 0.18, 5, 1), brickbed=(0x4A2A22, 0.1, 5, 1), oilstain=(0x7A3E2C, 0.1, 5, 1),
             floorstone=(0x6E7F9C, 0.14, 2.6, 1), deepfloor=(0x2C3548, 0.12, 4, 1), wetstone=(0x51788A, 0.2, 2.6, 1), weed=(0x2F6E50, 0.24, 5, 1), deepwater=(0x1E6E96, 0.14, 3, 1), jelly=(0xD9A6E8, 0.05, 5, 1), daylight=(0xBFE0F0, 0.0, 2, 1),
         ),
         grounds=[(-50, -28, 4), (-50, -33, 3), (-55, -40, 4), (-45, -40, 4), (-50, -51, 5), (-56, -32.6, 2), (-55, -47.4, 3), (-45, -47.4, 3), (-45, -30, 3),

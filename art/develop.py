@@ -1,9 +1,11 @@
 """Splits a picture from Blender into its paint and its light."""
 import numpy as np
 import OpenEXR
-from scipy.ndimage import gaussian_filter, zoom
+from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 LIGHTS = ("morning", "evening", "sky", "lamps")
+# Less than this part of all the light together reaches only what something stands on. The deepest shade gets more.
+COVERED = 0.1
 
 linear = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 gamma = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - 0.055)
@@ -26,9 +28,21 @@ def shrink(a, h, w):
     return np.stack([zoom(a[..., c], (h / a.shape[0], w / a.shape[1]), order=1, grid_mode=True, mode="nearest") for c in range(a.shape[-1])], -1)
 
 
+def uncover(paint, lights, soft):
+    """Lights a surface under what stands on it as it is beside it. The watch draws the two a little apart."""
+    grey = paint.mean(-1)
+    covered = (sum(lights).mean(-1) < COVERED * grey) & (grey > 0)
+    if not covered.any() or covered.all():
+        return lights
+    blur = lambda c: gaussian_filter(np.where(covered[..., None], 0, c), (soft, soft, 0), mode="nearest")
+    beside = tuple(distance_transform_edt(covered, return_distances=False, return_indices=True))
+    under = np.maximum(blur(paint), 1e-4)
+    return [np.where(covered[..., None], (blur(l) / under)[beside] * paint, l) for l in lights]
+
+
 def develop(job):
     """The paint in sRGB with its alpha, and a small picture of each light."""
-    name, path, step, by, day = job
+    name, path, step, by, day, level = job
     paint, alpha, lights = read(path)
     if name == "far":
         half = -paint.shape[1] // 2
@@ -39,6 +53,8 @@ def develop(job):
     h, w = a.shape
     lh, lw = max(round(h / step), 2), max(round(w / step), 2)
     soft = step * 0.45
+    if level:
+        full = uncover(p, full, soft)
     blur = lambda c, s: gaussian_filter(c, (s, s, 0) if c.ndim == 3 else s, mode="nearest")
     trust = np.clip((blur(p.mean(-1), soft) + 1e-5) / 0.02, 0, 1)[..., None]
     under = [np.maximum(blur(p, s), 1e-4) for s in (soft, soft * 5)]

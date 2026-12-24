@@ -147,8 +147,8 @@ def main():
     things = json.loads((out / "things.json").read_text())
     jobs = json.loads((out / "faces.json").read_text())
     step = lambda name: FLOOR_LIGHT_STEP if name.startswith("floor") else SPRITE_LIGHT_STEP if name.startswith("sprite") else LIGHT_STEP
-    work = [(j["name"], str(out / "raw" / f"{j['name']}.exr"), step(j["name"]), j.get("super", 3), world.hours[0]) for j in jobs]
-    work.append(("far", str(out / "far.exr"), FAR_LIGHT_STEP, 2, world.hours[0]))
+    work = [(j["name"], str(out / "raw" / f"{j['name']}.exr"), step(j["name"]), j.get("super", 3), world.hours[0], j["u"][2] == j["v"][2] == 0) for j in jobs]
+    work.append(("far", str(out / "far.exr"), FAR_LIGHT_STEP, 2, world.hours[0], False))
     with ProcessPoolExecutor(12) as pool:
         done = {name: rest for name, *rest in pool.map(develop, work)}
 
