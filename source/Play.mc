@@ -993,7 +993,7 @@ class Play {
             if (inReach(w)) { button(dc, mWidth - 66); }
             mGoal.draw(dc, inReach(w) ? mNearLabel : count == null ? goal() : mCall);
         }
-        if (mIndex != BETWEEN && count == null && panel == null && dawn == null && mShut == 0) { (mGuide as Guide).mark(dc, w.eye, mWidth); }
+        if (mIndex != BETWEEN && count == null && panel == null && dawn == null && mShut == 0 && !asks) { (mGuide as Guide).mark(dc, w.eye, mWidth); }
         if (count != null && panel == null && !asks) { count.draw(dc, w.eye, mWidth); }
     }
 
