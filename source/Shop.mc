@@ -242,7 +242,7 @@ class Shop {
                 begin(town.wanted as Face, town.wantedLarge);
                 town.wanted = null;
             } else if (!floor.sharpen() && !floor.relay()) {
-                face = town.stale();
+                face = town.stale(false);
                 if (face == null) { return; }
                 begin(face, false);
             }

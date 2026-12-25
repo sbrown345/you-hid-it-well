@@ -84,11 +84,11 @@ bun tools/film.ts                                # films the picture at the top 
 | --- | --- |
 | The Drowning School | 8 |
 | The Vault | 11 on the first floor, 15 on the third, 6.5 on the flooded ninth |
-| The House of Life (release build) | 8 on the way of the sphinxes, 9.5 to 12 elsewhere, 6.5 at night and 6 in the last hour |
+| The House of Life (release build) | 8 on the way of the sphinxes, 9.5 to 12 elsewhere, 7 at night and 6 in the last hour |
 | The Countless Stones | 7.5 to 9 |
 | The Place Between | 8, and 5 or 6 for the ten seconds or so of the sunrise |
 
-It uses at most about 700 of the 764 KB an app gets, and its pictures 6.4 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 57 MB, so pushing it over USB takes a while.
+It uses at most about 700 of the 764 KB an app gets, and its pictures 6.4 of the 8 MB the watch has for graphics. A place takes 6 to 8 seconds to open. The app is 57 MB, so pushing it over USB takes a while.
 
 ### Debug panels
 

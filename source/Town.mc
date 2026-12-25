@@ -474,11 +474,11 @@ class Town {
     }
 
     // Something that isn't painted yet, or still has an earlier hour's light.
-    function stale() as Face? {
+    // Of what there is no room for, or what isn't in view as the eyes open, it says nothing.
+    function stale(opening as Boolean) as Face? {
         var stamp = mShop.stamp;
         for (var i = 0; i < shapes.size(); i++) { if (shapes[i].smallStamp != stamp && !shapes[i].oneSided) { return shapes[i]; } }
-        // What there is no room for waits until it is seen.
-        if (mSmallBytes > SMALL_BYTES * 3 / 4) { return null; }
+        if (mSmallBytes > (opening && listed() ? SMALL_BYTES / 2 : SMALL_BYTES * 3 / 4)) { return null; }
         for (; mStale[0] < mChunks.size(); mStale[0]++) {
             var things = mChunks[mStale[0]].things;
             for (; mStale[1] < things.size(); mStale[1]++) {

@@ -254,7 +254,7 @@ class World {
                 sky.hang(k - first);
             } else {
                 var next = town.dull();
-                if (next == null) { next = town.stale(); }
+                if (next == null) { next = town.stale(true); }
                 if (next == null) { return 1.0; }
                 shop.sketch(next);
             }
