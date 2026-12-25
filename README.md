@@ -8,6 +8,8 @@ A 3D story about three past lives, one lullaby and a cat, for the Garmin fēnix 
 
 </div>
 
+> This branch is a tech demo. The House of Life has a tower to climb and firelight, and its rooms are painted from a baked list of what shows from each spot. It averages about 8 frames a second in the way of sphinxes, by mj's prediction. The finished game is on `main`.
+
 Wren Calder runs a lost property office. One Tuesday a box is handed in, and the four-thousand-year-old tag inside says **YOU HID IT WELL**, in Wren's own handwriting. So Wren lies down on a hypnotist's sofa and goes back to find out what it was, who it was hidden from, and whether it should have been hidden at all.
 
 It takes at least 35 minutes, for somebody who reads everything once and always knows where to go next. The game saves itself as you play.
