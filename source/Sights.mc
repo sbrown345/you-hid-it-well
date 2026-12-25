@@ -16,10 +16,13 @@ const NO_SIGHT = -1;
 // In cells, and in headings.
 const SIGHT_SLACK = 0.09;
 
+// Gives the resources for a row of blocks.
+typedef SightRows as Method(row as Number) as Array<ResourceId?>;
+
 // What is seen from every spot of a world, baked, farthest first. An entry has a bit for each heading, then which of its
 // chunk's faces or sprites it is, which chunk, whether it is near, and whether it belongs to a group.
 class Sights {
-    private var mIds as Array<ResourceId?>;
+    private var mRows as SightRows;
     private var mHalf as Float;
     private var mAcross as Number;
     // The cell and heading that `spot` said last.
@@ -30,8 +33,8 @@ class Sights {
     private var mKeys as Array<Number> = [] as Array<Number>;
     private var mBlocks as Array<Array<Array<Number>>> = [] as Array<Array<Array<Number>>>;
 
-    function initialize(ids as Array<ResourceId?>, half as Float) {
-        mIds = ids;
+    function initialize(rows as SightRows, half as Float) {
+        mRows = rows;
         mHalf = half;
         mAcross = Math.round(2 * half / SIGHT_METRES / SIGHT_BLOCK).toNumber();
     }
@@ -86,10 +89,14 @@ class Sights {
     private function fetch(key as Number) as Array<Array<Number>>? {
         var at = mKeys.indexOf(key);
         if (at == 0) { return mBlocks[0]; }
-        var id = mIds[key];
-        if (id == null) { return null; }
-        var block = at < 0 ? WatchUi.loadResource(id) as Array<Array<Number>> : mBlocks[at];
-        if (at >= 0) {
+        var block;
+        if (at < 0) {
+            var across = mAcross * SIGHT_LEVELS;
+            var id = mRows.invoke(key / across)[key % across];
+            if (id == null) { return null; }
+            block = WatchUi.loadResource(id) as Array<Array<Number>>;
+        } else {
+            block = mBlocks[at];
             mKeys.remove(key);
             mBlocks.remove(block);
         }

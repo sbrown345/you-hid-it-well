@@ -430,54 +430,80 @@
     <jsonData id="SchoolChunks" filename="chunks.json"/>
     <jsonData id="SchoolChunk0x1" filename="chunk0x1.json"/>
     <jsonData id="SchoolGround0x1" filename="ground0x1.json"/>
+    <jsonData id="SchoolRoomy0x1" filename="roomy0x1.json"/>
     <jsonData id="SchoolChunk1x1" filename="chunk1x1.json"/>
     <jsonData id="SchoolGround1x1" filename="ground1x1.json"/>
+    <jsonData id="SchoolRoomy1x1" filename="roomy1x1.json"/>
     <jsonData id="SchoolChunk2x1" filename="chunk2x1.json"/>
     <jsonData id="SchoolGround2x1" filename="ground2x1.json"/>
+    <jsonData id="SchoolRoomy2x1" filename="roomy2x1.json"/>
     <jsonData id="SchoolChunk3x1" filename="chunk3x1.json"/>
     <jsonData id="SchoolGround3x1" filename="ground3x1.json"/>
+    <jsonData id="SchoolRoomy3x1" filename="roomy3x1.json"/>
     <jsonData id="SchoolChunk4x1" filename="chunk4x1.json"/>
     <jsonData id="SchoolGround4x1" filename="ground4x1.json"/>
+    <jsonData id="SchoolRoomy4x1" filename="roomy4x1.json"/>
     <jsonData id="SchoolChunk5x1" filename="chunk5x1.json"/>
     <jsonData id="SchoolGround5x1" filename="ground5x1.json"/>
+    <jsonData id="SchoolRoomy5x1" filename="roomy5x1.json"/>
     <jsonData id="SchoolChunk0x2" filename="chunk0x2.json"/>
     <jsonData id="SchoolGround0x2" filename="ground0x2.json"/>
+    <jsonData id="SchoolRoomy0x2" filename="roomy0x2.json"/>
     <jsonData id="SchoolChunk1x2" filename="chunk1x2.json"/>
     <jsonData id="SchoolGround1x2" filename="ground1x2.json"/>
+    <jsonData id="SchoolRoomy1x2" filename="roomy1x2.json"/>
     <jsonData id="SchoolChunk2x2" filename="chunk2x2.json"/>
     <jsonData id="SchoolGround2x2" filename="ground2x2.json"/>
+    <jsonData id="SchoolRoomy2x2" filename="roomy2x2.json"/>
     <jsonData id="SchoolChunk3x2" filename="chunk3x2.json"/>
     <jsonData id="SchoolGround3x2" filename="ground3x2.json"/>
+    <jsonData id="SchoolRoomy3x2" filename="roomy3x2.json"/>
     <jsonData id="SchoolChunk4x2" filename="chunk4x2.json"/>
     <jsonData id="SchoolGround4x2" filename="ground4x2.json"/>
+    <jsonData id="SchoolRoomy4x2" filename="roomy4x2.json"/>
     <jsonData id="SchoolChunk5x2" filename="chunk5x2.json"/>
     <jsonData id="SchoolGround5x2" filename="ground5x2.json"/>
+    <jsonData id="SchoolRoomy5x2" filename="roomy5x2.json"/>
     <jsonData id="SchoolChunk0x3" filename="chunk0x3.json"/>
     <jsonData id="SchoolGround0x3" filename="ground0x3.json"/>
+    <jsonData id="SchoolRoomy0x3" filename="roomy0x3.json"/>
     <jsonData id="SchoolChunk1x3" filename="chunk1x3.json"/>
     <jsonData id="SchoolGround1x3" filename="ground1x3.json"/>
+    <jsonData id="SchoolRoomy1x3" filename="roomy1x3.json"/>
     <jsonData id="SchoolChunk2x3" filename="chunk2x3.json"/>
     <jsonData id="SchoolGround2x3" filename="ground2x3.json"/>
+    <jsonData id="SchoolRoomy2x3" filename="roomy2x3.json"/>
     <jsonData id="SchoolChunk3x3" filename="chunk3x3.json"/>
     <jsonData id="SchoolGround3x3" filename="ground3x3.json"/>
+    <jsonData id="SchoolRoomy3x3" filename="roomy3x3.json"/>
     <jsonData id="SchoolChunk4x3" filename="chunk4x3.json"/>
     <jsonData id="SchoolGround4x3" filename="ground4x3.json"/>
+    <jsonData id="SchoolRoomy4x3" filename="roomy4x3.json"/>
     <jsonData id="SchoolChunk5x3" filename="chunk5x3.json"/>
     <jsonData id="SchoolGround5x3" filename="ground5x3.json"/>
+    <jsonData id="SchoolRoomy5x3" filename="roomy5x3.json"/>
     <jsonData id="SchoolChunk1x4" filename="chunk1x4.json"/>
     <jsonData id="SchoolGround1x4" filename="ground1x4.json"/>
+    <jsonData id="SchoolRoomy1x4" filename="roomy1x4.json"/>
     <jsonData id="SchoolChunk2x4" filename="chunk2x4.json"/>
     <jsonData id="SchoolGround2x4" filename="ground2x4.json"/>
+    <jsonData id="SchoolRoomy2x4" filename="roomy2x4.json"/>
     <jsonData id="SchoolChunk3x4" filename="chunk3x4.json"/>
     <jsonData id="SchoolGround3x4" filename="ground3x4.json"/>
+    <jsonData id="SchoolRoomy3x4" filename="roomy3x4.json"/>
     <jsonData id="SchoolChunk4x4" filename="chunk4x4.json"/>
     <jsonData id="SchoolGround4x4" filename="ground4x4.json"/>
+    <jsonData id="SchoolRoomy4x4" filename="roomy4x4.json"/>
     <jsonData id="SchoolChunk5x4" filename="chunk5x4.json"/>
     <jsonData id="SchoolGround5x4" filename="ground5x4.json"/>
+    <jsonData id="SchoolRoomy5x4" filename="roomy5x4.json"/>
     <jsonData id="SchoolChunk1x5" filename="chunk1x5.json"/>
     <jsonData id="SchoolGround1x5" filename="ground1x5.json"/>
+    <jsonData id="SchoolRoomy1x5" filename="roomy1x5.json"/>
     <jsonData id="SchoolChunk2x5" filename="chunk2x5.json"/>
     <jsonData id="SchoolGround2x5" filename="ground2x5.json"/>
+    <jsonData id="SchoolRoomy2x5" filename="roomy2x5.json"/>
     <jsonData id="SchoolChunk3x5" filename="chunk3x5.json"/>
     <jsonData id="SchoolGround3x5" filename="ground3x5.json"/>
+    <jsonData id="SchoolRoomy3x5" filename="roomy3x5.json"/>
 </resources>

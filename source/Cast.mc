@@ -18,6 +18,7 @@ const FIGURE_AWAY = 3.7;
 const SMOKE_AWAY = 13;
 const BREATH_AWAY = 6;
 const MOUTH = 1.0;
+const WARM_EVERY = 12;
 
 // A model's pictures hold numbers of paints, and a table for each hour says how the light colours each paint.
 class Model {
@@ -52,12 +53,17 @@ class Model {
         held = new Array<Painted?>[2 * ids.size() * CAST_SHEET];
     }
 
-    function table(hour as Number) as Array<Number> {
+    // `bright` says what each level of red, then of green and then of blue becomes.
+    function table(hour as Number, bright as ByteArray) as Array<Number> {
         var out = mTable;
         if (out == null || hour != mTableHour) {
             out = new Array<Number>[PALETTE];
-            var at = (mLight.size() > PALETTE * 3 ? hour : 0) * PALETTE * 3;
-            for (var i = 0; i < PALETTE; i++) { out[i] = mLight[at + i * 3] << 16 | mLight[at + i * 3 + 1] << 8 | mLight[at + i * 3 + 2]; }
+            var light = mLight;
+            var at = (light.size() > PALETTE * 3 ? hour : 0) * PALETTE * 3;
+            for (var i = 0; i < PALETTE; i++) {
+                out[i] = bright[light[at]] << 16 | bright[256 + light[at + 1]] << 8 | bright[512 + light[at + 2]];
+                at += 3;
+            }
             out[0] = Graphics.COLOR_TRANSPARENT;
             mTable = out;
             mTableHour = hour;
@@ -152,7 +158,7 @@ class Cast {
         // The numbers only match while the buffer has the files' own palette.
         model.numbers.setPalette(mPlain);
         model.numbers.getDc().drawBitmap(0, -(which % CAST_SHEET) * model.high, WatchUi.loadResource(model.ids[which / CAST_SHEET]) as WatchUi.BitmapResource);
-        model.numbers.setPalette(model.table(shop.hour));
+        model.numbers.setPalette(model.table(shop.hour, shop.bright));
         if (!small) {
             var out = newPicture(model.wide, model.high);
             var dc = out.getDc();
@@ -222,7 +228,11 @@ class Figure extends Actor {
     private var mPictureKey as Number = -1;
     private var mPictureStamp as Number = 0;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
-    protected var mLook as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
+    protected var mLook as Look;
+    // How much the fires light it, and in how many more frames to ask again.
+    private var mWarm as Number = 0;
+    private var mWarmIn as Number = 0;
+    private var mTint as Number = 0xFFFFFF;
 
     function initialize(cast as Cast, name as String, atX as Numeric, atY as Numeric, atZ as Numeric) {
         Actor.initialize(atX, atY, atZ);
@@ -248,6 +258,17 @@ class Figure extends Actor {
                 dc.fillEllipse(across, horizon + down * metre, wide, wide * down.abs() / ahead);
             }
         }
+        var lights = fx.lights;
+        if (lights.on) {
+            if (mWarmIn == 0) {
+                mWarmIn = WARM_EVERY;
+                mWarm = lights.around(x, y, z + 0.8);
+            }
+            mWarmIn--;
+            tint(lights.tints[lights.now(mWarm, lights.carried ? near(lights.lampX, lights.lampY) : LAMP_REACH)]);
+        } else {
+            tint(0xFFFFFF);
+        }
         // From the side the camera is on, not from where it looks: a figure near the edge of the screen would turn along.
         var turn = Math.round((facing - Math.atan2(x - eye.x, y - eye.y)) / FULL_TURN * VIEWS).toNumber() % VIEWS;
         if (turn < 0) { turn += VIEWS; }
@@ -255,6 +276,12 @@ class Figure extends Actor {
         if (mirrored) { turn = VIEWS - turn; }
         show(dc, turn * model.poses + pose, mirrored, across, horizon + above * metre, metre / FOCAL * FIGURE_AWAY * size);
         if (breathes && ahead < BREATH_AWAY && turn > 0) { fx.breath(dc, across + (mirrored ? -0.14 : 0.14) * metre, horizon + (above - MOUTH) * metre, metre, clock); }
+    }
+
+    private function tint(colour as Number) as Void {
+        if (colour == mTint) { return; }
+        mTint = colour;
+        mLook[:tintColor] = colour;
     }
 
     // Draws a picture with its foot at this place on the screen.
@@ -307,7 +334,7 @@ class Spinner extends Figure {
         var clock = self.clock + fx.clock;
         var up = z + (bob > 0 ? Math.sin(clock / 300.0) * bob : 0.0);
         var foot = (eye.horizon + (eye.z - up) * metre).toFloat();
-        if (warm) { fx.pool(dc, across, eye.horizon + (eye.z - z) * metre, glow * 1.4 * metre); }
+        if (warm) { fx.pool(dc, across, eye.horizon + (eye.z - z) * metre, glow * (fx.lights.on ? 3.2 : 1.4) * metre); }
         show(dc, clock / every % model.poses, false, across, foot, (metre / FOCAL * FIGURE_AWAY * size).toFloat());
         if (warm && ahead < SMOKE_AWAY) { fx.smoke(dc, across, foot - glowHigh * 2 * metre, metre * size, clock); }
         if (glow > 0) {

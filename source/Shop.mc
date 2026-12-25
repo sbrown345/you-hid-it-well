@@ -7,6 +7,7 @@ const FLOORS_HELD = 2;
 const TEMP_SIDE = 200;
 // The part of a seam, at each end, over which its two triangles come to overlap in full.
 const SEAM_END = 0.04;
+const PLAIN_GAIN = [1.0, 1.0, 1.0] as Array<Numeric>;
 
 // Paints things: their own colours times the light of the hour, a little in every frame.
 class Shop {
@@ -17,6 +18,10 @@ class Shop {
     var tint as Number = 0;
     var border as Number = 0;
     var lamps as Float = 0.0;
+    // How much brighter this hour's light is baked than it is. See Lights.
+    var gain as Array<Numeric> = PLAIN_GAIN;
+    // What each level of a colour is times that.
+    var bright as ByteArray = new [768]b;
     var paints as Array<ResourceId>;
     // The floor has holes in it, with something else to see through them.
     var holes as Boolean;
@@ -115,6 +120,11 @@ class Shop {
         tint = (mBook["tint"] as Array<Number>)[hour];
         border = (mBook["border"] as Array<Number>)[hour];
         lamps = (mBook["lamps"] as Array<Numeric>)[hour].toFloat();
+        gain = mBook.hasKey("gain") ? (mBook["gain"] as Array<Array<Numeric>>)[hour] : PLAIN_GAIN;
+        for (var i = 0; i < bright.size(); i++) {
+            var level = ((i & 255) * gain[i >> 8]).toNumber();
+            bright[i] = level > 255 ? 255 : level;
+        }
         stamp++;
     }
 
@@ -247,7 +257,9 @@ class Shop {
         // Of a single picture at its full size nothing else is needed.
         var direct = large && face.whole;
         var wide = face.columns * face.cell;
-        var l = face.light;
+        var at = face.light;
+        var across = face.lightSize >> 8;
+        var down = face.lightSize & 255;
         if (direct) {
             mOut = newPicture(wide, face.high);
             mOutDc = (mOut as Picture).getDc();
@@ -255,7 +267,7 @@ class Shop {
         var dc = direct ? mOutDc as Graphics.Dc : mTempDc;
         var picture = WatchUi.loadResource(paints[face.paint]) as WatchUi.BitmapResource;
         if (!direct) { dc.setClip(0, 0, wide, face.high); }
-        light(face.solid ? dc : mLitDc, l[0], l[1], l[2], l[3], l[4], 0.0, 0.0, wide.toFloat() / l[3], face.high.toFloat() / l[4]);
+        light(face.solid ? dc : mLitDc, at >> 16, at >> 8 & 255, at & 255, across, down, 0.0, 0.0, wide.toFloat() / across, face.high.toFloat() / down);
         if (face.solid) {
             dc.setBlendMode(Graphics.BLEND_MODE_MULTIPLY);
             dc.drawBitmap(0, 0, picture);

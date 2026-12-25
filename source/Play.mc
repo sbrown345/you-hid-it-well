@@ -100,6 +100,7 @@ class Play {
     private var mPeopleTurn as Boolean = false;
     private var mEchoes as Array<Spinner?> = [] as Array<Spinner?>;
     // What turns in the air at some places, and the fact that ends it.
+    private var mHandLamp as HandLamp?;
     private var mShown as Array<[Spinner, String]> = [] as Array<[Spinner, String]>;
     private var mWidth as Number;
     private var mGoal as Rim;
@@ -156,7 +157,7 @@ class Play {
         world = new World(where, width, height, story.hour);
         var from = standing();
         world.face(from[0], from[1], from[2]);
-        mFx = new Fx(where, width, world.shop);
+        mFx = new Fx(where, width, world.shop, world.lights);
         mCast = new Cast(where, world.shop);
         mGoal = new Rim(width);
         mHourLabel = new Label(width * 19 / 20, Graphics.FONT_SMALL, 0xFFE9A8);
@@ -292,6 +293,11 @@ class Play {
         for (var i = 0; i < mEchoes.size(); i++) {
             var one = mEchoes[i];
             if (one != null) { actors.add(one); }
+        }
+        mHandLamp = null;
+        if (world.shop.gain[1] > 1 && hour == NIGHT_HOUR) {
+            mHandLamp = new HandLamp((walk as Walk).hero);
+            actors.add(mHandLamp as Actor);
         }
         mShown = [];
         for (var i = 0; i < mPlaces.size(); i++) {
@@ -768,6 +774,8 @@ class Play {
         world.floor.advance(ms);
         w.advance(ms);
         var hero = w.hero;
+        var lamp = mHandLamp;
+        if (lamp != null) { lamp.follow(); }
         // The people and the echoes take turns: neither is missed in one frame.
         mPeopleMs += ms;
         mPeopleTurn = !mPeopleTurn;

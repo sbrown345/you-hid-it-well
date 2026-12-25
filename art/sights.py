@@ -31,6 +31,8 @@ BINS = 64
 WINDOW = round((36.1 + 180 / HEADINGS + 2) / 360 * BINS)
 # Less than this many pixels, four times as many on the watch, is nothing.
 LEAST = 4
+# The upward part of a normal from which on somebody can stand on a face.
+LEVEL = 0.6
 # A thing this narrow may be left out by the watch when it is this near, so it hides nothing.
 POST_WIDE, POST_NEAR = 2.8, 4.6
 # Heights of the camera for each list of a cell: on the ground, in a leap or on a wall, and flying. A list serves up to
@@ -69,16 +71,16 @@ def load(name):
                 u, v = f[13:16], f[16:19]
                 plane = np.array([u[2] * v[1] - u[1] * v[2], u[0] * v[2] - u[2] * v[0], u[1] * v[0] - u[0] * v[1]])
                 plane /= np.linalg.norm(plane)
-                faces.append(dict(ref=(c, n), o=f[10:13], u=u, v=v, plane=[*plane, plane @ np.array(f[10:13])], both=f[4] % 2, sprite=0, until=f[19], at=t[:3], group=t[5], alpha=alpha(f[0]), wide=math.hypot(u[0], u[1])))
+                faces.append(dict(ref=(c, n), o=f[10:13], u=u, v=v, plane=[*plane, plane @ np.array(f[10:13])], both=f[4] % 2, sprite=0, until=f[19], at=t[:3], group=t[5], alpha=alpha(f[0]), wide=math.hypot(u[0], u[1]), view=[]))
                 n += 1
         for k, x, y, scale, z, group in chunk["standing"]:
             s = book["sprites"][k]
             wide, tall, until = s[3] * scale, s[4] * scale, s[11]
             if not s[15] and s[3] < 2 * s[4]:
                 until = min(until, int(s[4] * (20 if s[13] > 0 else 16)))
-            faces.append(dict(ref=(c, n), o=[x, y, z + tall], u=[wide, 0, 0], v=[0, 0, -tall], plane=[0, 0, 0, 0], both=1, sprite=1, until=until if z < 2 else 99, at=[x, y, 0], group=group, alpha=alpha(s[0]), wide=wide))
+            faces.append(dict(ref=(c, n), o=[x, y, z + tall], u=[wide, 0, 0], v=[0, 0, -tall], plane=[0, 0, 0, 0], both=1, sprite=1, until=until if z < 2 else 99, at=[x, y, 0], group=group, alpha=alpha(s[0]), wide=wide, view=s[16:18]))
             n += 1
-        assert n <= 64 and c < 32
+        assert n <= 128 and c < 32, (file, n)
     return book, across, faces, np.stack([a for _, a in sorted(alphas.values(), key=lambda a: a[0])])
 
 
@@ -193,7 +195,7 @@ def arrange(start, weight):
 
 
 @njit(parallel=True, cache=True)
-def look(cells, spots, many, o, u, v, plane, both, sprite, until, at, alpha, masks, group, groups, wide, masked, places, wrong):
+def look(cells, bars, spots, many, o, u, v, plane, both, sprite, until, at, alpha, masks, group, groups, wide, masked, places, wrong):
     """For each cell the headings each face shows at, its place in the order, and the pixels that are wrong before and after."""
     n = o.shape[0]
     everything = np.arange(n)
@@ -205,7 +207,7 @@ def look(cells, spots, many, o, u, v, plane, both, sprite, until, at, alpha, mas
             eye = spots[c, e]
             loose = np.zeros(n, np.bool_)
             for f in range(n):
-                sure = shows(eye, f, plane, both, until, at, group, groups)
+                sure = 0 if bars[c, f] else shows(eye, f, plane, both, until, at, group, groups)
                 some[f] = sure == 2
                 far = math.hypot(at[f, 0] - eye[0], at[f, 1] - eye[1])
                 if sure == 1 or (sure == 2 and wide[f] < POST_WIDE and far < POST_NEAR + wide[f] / 2):
@@ -242,6 +244,9 @@ def look(cells, spots, many, o, u, v, plane, both, sprite, until, at, alpha, mas
         key = np.empty(len(listed))
         for k in range(len(listed)):
             key[k] = -math.hypot(at[listed[k], 0] - cells[c, 0], at[listed[k], 1] - cells[c, 1]) + k * 1e-6
+            # A floor or a flight of stairs comes before what stands on it, or the watch would paint it over people there.
+            if plane[listed[k], 2] > LEVEL:
+                key[k] -= at[listed[k], 2]
         start = np.argsort(key)
         order, best, least = start.copy(), start.copy(), 1e18
         weight = np.zeros((len(listed), len(listed)))
@@ -252,7 +257,7 @@ def look(cells, spots, many, o, u, v, plane, both, sprite, until, at, alpha, mas
                 eye = spots[c, e]
                 in_order = listed[order]
                 for k in range(len(listed)):
-                    shown[k] = shows(eye, in_order[k], plane, both, until, at, group, groups) == 2
+                    shown[k] = not bars[c, in_order[k]] and shows(eye, in_order[k], plane, both, until, at, group, groups) == 2
                 paint(o, u, v, sprite, alpha, masks, in_order, shown, eye, False, ids, depth)
                 paint(o, u, v, sprite, alpha, masks, in_order, shown, eye, True, ids2, depth2)
                 for side in range(4):
@@ -280,9 +285,10 @@ def eyes(name, book, across):
     maps = dict(ground=np.full((across * n, across * n), 15.0), roomy=np.zeros((across * n, across * n)))
     for j in range(across):
         for i in range(across):
-            path = T.ROOT / "resources" / name / f"ground{i}x{j}.json"
-            if path.exists():
-                for key, bytes_ in json.loads(path.read_text()).items():
+            for key in maps:
+                path = T.ROOT / "resources" / name / f"{key}{i}x{j}.json"
+                if path.exists():
+                    bytes_ = json.loads(path.read_text())[key]
                     maps[key][j * n:(j + 1) * n, i * n:(i + 1) * n] = np.frombuffer(base64.b64decode(bytes_), np.uint8).reshape(n, n) * 0.06
     each = round(CELL / step)
     many = across * n // each
@@ -297,20 +303,31 @@ def eyes(name, book, across):
     out = []
     for level in HEIGHTS:
         middles, spots = [], []
+        # Higher up everything is farther off, so fewer places show the same.
+        around = [(dx, dy) for dx in (-1.2, 0, 1.2) for dy in (-1.2, 0, 1.2) if level is HEIGHTS[0] or abs(dx) == abs(dy)]
         for i, j in cells:
             x, y = (i + 0.5) * CELL - half, half - (j + 0.5) * CELL
             middles.append((x, y))
             some = []
             for z in level:
-                for dx in (-1.2, 0, 1.2):
-                    for dy in (-1.2, 0, 1.2):
-                        a, b = min(max(int((half - y - dy) / step), 0), across * n - 1), min(max(int((x + dx + half) / step), 0), across * n - 1)
-                        if maps["roomy"][a, b] <= z:
-                            some.append((x + dx, y + dy, z))
-            spots.append(some or [(x + dx, y + dy, level[1]) for dx in (-1.2, 0, 1.2) for dy in (-1.2, 0, 1.2)])
+                for dx, dy in around:
+                    a, b = min(max(int((half - y - dy) / step), 0), across * n - 1), min(max(int((x + dx + half) / step), 0), across * n - 1)
+                    if maps["roomy"][a, b] <= z:
+                        some.append((x + dx, y + dy, z))
+            spots.append(some or [(x + dx, y + dy, level[1]) for dx, dy in around])
         most = max(map(len, spots))
         out.append((np.array(middles), np.array([s + [s[0]] * (most - len(s)) for s in spots], float), np.array([len(s) for s in spots])))
     return cells, many, out
+
+
+def turned_away(middles, faces):
+    """Which pictures that are only right from one side are of another than each cell's."""
+    out = np.zeros((len(middles), len(faces)), bool)
+    for f, one in enumerate(faces):
+        if one["view"]:
+            way = np.degrees(np.arctan2(middles[:, 0] - one["at"][0], one["at"][1] - middles[:, 1]))
+            out[:, f] = abs((way - one["view"][0] + 540) % 360 - 180) > one["view"][1]
+    return out
 
 
 def main():
@@ -322,7 +339,7 @@ def main():
     blocks = {}
     for level, (middles, spots, count) in enumerate(levels):
         masked, places, wrong = np.zeros((len(cells), len(faces)), np.int64), np.zeros((len(cells), len(faces)), np.int64), np.zeros((len(cells), 2))
-        look(middles, spots, count, get("o"), get("u"), get("v"), get("plane"), get("both", bool), get("sprite", bool), get("until"), get("at"), get("alpha", np.int64), masks, get("group", np.int64), groups, get("wide"), masked, places, wrong)
+        look(middles, turned_away(middles, faces), spots, count, get("o"), get("u"), get("v"), get("plane"), get("both", bool), get("sprite", bool), get("until"), get("at"), get("alpha", np.int64), masks, get("group", np.int64), groups, get("wide"), masked, places, wrong)
         long = (masked > 0).sum(1)
         seen = np.array([[(masked[c] >> h & 1).sum() for h in range(HEADINGS)] for c in range(len(cells))])
         print(f"{name}, eye up to {HEIGHTS[level][-1]}: {len(cells)} cells of {long.mean():.0f} on average and {long.max()} at most, {seen.mean():.0f} a heading and {seen.max()} at most, pixels in the wrong order {wrong[:, 0].mean():.0f} before and {wrong[:, 1].mean():.0f} after, {np.percentile(wrong[:, 1], 95):.0f} at p95", flush=True)
@@ -332,7 +349,7 @@ def main():
             for f in order:
                 one = faces[f]
                 far = math.hypot(one["at"][0] - middles[c][0], one["at"][1] - middles[c][1]) - one["at"][2]
-                row.append(int(one["group"] != 0) << 28 | int(far < LARGE_REACH + 1.8) << 27 | one["ref"][0] << 22 | one["ref"][1] << 16 | int(masked[c, f]))
+                row.append(int(one["group"] != 0) << 29 | int(far < LARGE_REACH + 1.8) << 28 | one["ref"][0] << 23 | one["ref"][1] << 16 | int(masked[c, f]))
             blocks.setdefault((i // BLOCK, j // BLOCK), [[[] for _ in range(BLOCK * BLOCK)] for _ in HEIGHTS])[level][j % BLOCK * BLOCK + i % BLOCK] = row
     write(name, blocks, many // BLOCK)
 
@@ -347,16 +364,21 @@ def write(name, blocks, across):
     title = name.capitalize()
     names = [f"{i}x{j}x{level}" for i, j in sorted(blocks) for level in range(len(HEIGHTS))]
     (folder / "sights.xml").write_text("<resources>\n" + "\n".join(f'    <jsonData id="{title}Sights{n}" filename="sights{n}.json"/>' for n in names) + "\n</resources>\n")
-    ids = [f"Rez.JsonData.{title}Sights{i}x{j}x{level}" if (i, j) in blocks else "null" for j in range(across) for i in range(across) for level in range(len(HEIGHTS))]
-    rows = ",\n    ".join(", ".join(ids[k:k + 6]) for k in range(0, len(ids), 6))
+    rows = []
+    for j in range(across):
+        ids = [f"Rez.JsonData.{title}Sights{i}x{j}x{level}" if (i, j) in blocks else "null" for i in range(across) for level in range(len(HEIGHTS))]
+        rows.append(f"        case {j}: return [\n            " + ",\n            ".join(", ".join(ids[k:k + 6]) for k in range(0, len(ids), 6)) + "\n        ] as Array<ResourceId?>;")
+    lines = "\n".join(rows)
     (T.ROOT / "source" / "baked" / f"{title}Sights.mc").write_text(f"""// Written by art/sights.py.
 import Toybox.Lang;
 
-// By row from the north, each for the eye at every height in turn. Where nobody can be it is null.
-function {name}Sights() as Array<ResourceId?> {{
-    return [
-    {rows}
-    ] as Array<ResourceId?>;
+// A row, counted from the north, from west to east, each for the eye at every height in turn. Where nobody can be it is
+// null.
+function {name}Sights(row as Number) as Array<ResourceId?> {{
+    switch (row) {{
+{lines}
+    }}
+    return [];
 }}
 """)
 

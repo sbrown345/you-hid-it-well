@@ -34,7 +34,7 @@ def standing(world):
             p = (x + q * math.cos(a), y + q * math.sin(a))
             if not inside(p, tall, 0.5):
                 out += [(*p, T.EYE), (*p, 7.0)]
-    return out
+    return out + world.lookouts
 
 
 def nearest(face, places):
@@ -87,6 +87,11 @@ def main():
         if faces:
             out.append(dict(name=t.name, head=t.head, x=t.x, y=t.y, faces=faces))
     for s in world.sprites:
+        if s.of:
+            a, w = math.radians(s.view), s.wide
+            right = (math.cos(a), math.sin(a))
+            jobs.append(dict(name=f"sprite-{s.kind}", paint=f"sprite-{s.kind}", o=(s.around[0] - right[0] * w / 2, s.around[1] - right[1] * w / 2, s.tall), u=(right[0] * w, right[1] * w, 0), v=(0, 0, -s.tall), part=s.of, reach=(max(w, 9), max(w, 9)), size=(round(w * s.px), round(s.tall * s.px))))
+            continue
         at = world.stands(s)[0]
         x, y, scale, z = (*at, *(1, 0)[len(at) - 2:])
         w, h = s.wide * scale, s.tall * scale

@@ -36,6 +36,10 @@ TRUNK = 0.6
 EYE_ROOM = 0.5
 # How much of the sky's light gets into the darkest corner.
 SHADE = 0.12
+KNEE = 0.75
+# As in source/Lights.mc.
+FIRE_REACH = 7.0
+WARMTHS = 24
 OUTSIDE = 15.0
 # The most things and sprites that a chunk can have: what source/Town.mc sorts by.
 CHUNK_THINGS = 63
@@ -84,6 +88,15 @@ def same_light(world):
     return [look.index(one) for one in look]
 
 
+def brighter(lit, gain):
+    """By so much, but for what is bright already: that comes ever nearer to white. The watch darkens all of it again
+    wherever no fire is (source/Lights.mc)."""
+    if np.max(gain) == 1:
+        return lit
+    out = lit * np.array(gain)
+    return np.where(out < KNEE, out, KNEE + (1 - KNEE) * (1 - np.exp((KNEE - out) / (1 - KNEE))))
+
+
 def light_pages(world, light, groups, folder):
     """Lays out the light, what is near together on the same page, and saves each page for each hour."""
     pages, places = Pages(), {}
@@ -116,6 +129,8 @@ def light_pages(world, light, groups, folder):
             else:
                 lit = lit + SHADE * np.array(hour["sky"]) * np.exp(-lit.mean(-1, keepdims=True) / SHADE)
             lit = gamma(np.clip(lit, 0, 1))
+            if not name.startswith("far"):
+                lit = brighter(lit, hour.get("gain", 1))
             if name.startswith("floor"):
                 sheet[page, y:y + h, x:x + w] = lit
             else:
@@ -196,6 +211,7 @@ def main():
         sharers.setdefault(j["paint"], []).append(j["name"])
     for kind, copies in sharers.items():
         if kind != "floor":
+            assert done[copies[0]][1].max() > 0.5, f"nothing shows in {copies[0]}"
             paint(kind, np.mean([done[n][0] for n in copies], 0), done[copies[0]][1])
             opaque[kind] = done[copies[0]][1].min() > 0.99
 
@@ -244,7 +260,8 @@ def main():
         chunk["solid"] = [int(solid[b * tile:(b + 1) * tile, a * tile:(a + 1) * tile].min() > 0.97) for b in range(round(T.CHUNK / T.FLOOR_TILE)) for a in range(round(T.CHUNK / T.FLOOR_TILE))]
         fine += sum(t >= 0 for t in chunk["tiles"])
         cut = np.s_[j * cells:(j + 1) * cells, i * cells:(i + 1) * cells]
-        (folder / f"ground{i}x{j}.json").write_text(json.dumps(dict(ground=packed(ground[cut]), roomy=packed(roomy[cut])), separators=(",", ":")))
+        for kind, heights_ in (("ground", ground), ("roomy", roomy)):
+            (folder / f"{kind}{i}x{j}.json").write_text(json.dumps({kind: packed(heights_[cut])}, separators=(",", ":")))
 
     part = far.shape[1] // FAR_PIECES
     first_far = len(names)
@@ -274,14 +291,18 @@ def main():
     for k, s in enumerate(world.sprites):
         name = f"sprite-{s.kind}"
         hours = sum(1 << h for h in s.hours)
-        kinds.append([index[name], round(s.wide * s.px), round(s.tall * s.px), s.wide, s.tall, *places[name], s.foot, s.until, *s.glow, hours, int(not s.at)])
+        kinds.append([index[name], round(s.wide * s.px), round(s.tall * s.px), s.wide, s.tall, *places[name], s.foot, s.until, *s.glow, hours, int(not s.at), *([s.view, s.within] if s.of else [])])
         for at in s.at:
             x, y, scale, z = (*at, *(1, 0)[len(at) - 2:])
             chunk = always if s.kind in world.landmarks else chunks[world.chunk(x, y)]
             chunk["standing"].append([k, round(x, 3), round(y, 3), scale, z, world.group(s.kind, x, y)])
     order = [s.kind for s in world.sprites]
-    # What stands in for a group is always held, so that far places show before their chunks are there.
-    always["standing"] += [[order.index(g.stand_in), g.x, g.y, 1, 0, -n - 1] for n, g in enumerate(world.groups)]
+    # What stands in for a building is always held, so that far places show before their chunks are there.
+    for n, g in enumerate(world.groups):
+        views = [g.stand_in] if isinstance(g.stand_in, str) else g.stand_in
+        chunk = always if isinstance(g.stand_in, str) or set(g.kinds) & set(world.landmarks) else chunks[world.chunk(g.x, g.y)]
+        chunk["standing"] += [[order.index(view), g.x, g.y, 1, 0, -n - 1] for view in views]
+    fires = [[x, y, round((up[1] if len(up) > 1 else 0) + s.glow[0], 2), min(s.glow[1] / 1.7, 1)] for s in world.sprites if s.glow[1] > 0 for x, y, *up in s.at] if any("gain" in h for h in world.hours) else []
     for at, chunk in [(None, always), *chunks.items()]:
         many = len(chunk["things"]) + len(chunk["standing"])
         assert many <= CHUNK_THINGS, f"{many} things in chunk {at}"
@@ -290,14 +311,45 @@ def main():
         chunk["at"] = [x, y, round(max(reaches, default=0), 2)]
         spots = [t[:2] for t in chunk["things"]] + [t[1:3] for t in chunk["standing"]]
         assert all(abs(a - x) < PLACE_HALF and abs(b - y) < PLACE_HALF for a, b in spots), f"chunk {at} reaches too far"
+        if fires:
+            chunk["warm"] = [warmth(fires, f) for t in chunk["things"] for f in t[3]] + [warmth_round(fires, t, kinds[t[0]]) for t in chunk["standing"]]
         (folder / f"chunk{'s' if at is None else f'{at[0]}x{at[1]}'}.json").write_text(json.dumps(chunk, separators=(",", ":")))
     book = dict(
         sprites=kinds, groups=[[g.x, g.y, g.until] for g in world.groups], holes=holes, overview=overview, half=world.half, away=world.away, far=first_far, farLight=[places[f"far{i}"] for i in range(FAR_PIECES)], sky=places["sky"], border=grounds,
         tint=[word(np.array(h["hero"]) / 255) for h in world.hours], lamps=[h["lamps"] for h in world.hours], air=[h["air"][2] for h in world.hours])
+    if fires:
+        book["gain"] = [h.get("gain", (1, 1, 1)) for h in world.hours]
+        book["fires"] = fires
     (folder / "world.json").write_text(json.dumps(book, separators=(",", ":")))
     write_resources(world, names, lands, pages, folder)
     write_shared()
     print(world.name, len(lands), "chunks,", len(names), "paints,", fine, "fine tiles,", pages, "pages of light")
+
+
+def warmed(fires, off):
+    """How much the nearest fire lights something, and which way it flickers, packed as Lights.near packs it. `off` says how far that is from a fire."""
+    strength, which = max((1 - off(fire) / (FIRE_REACH * fire[3]), -k) for k, fire in enumerate(fires))
+    return (int(strength * strength * 1.25 * WARMTHS) if strength > 0 else 0) << 3 | (-which % 8 if strength > 0 else 0)
+
+
+def warmth(fires, face):
+    o, u, v = (np.array(face[k:k + 3]) for k in (10, 13, 16))
+    if abs(u[2]) + abs(v[0]) + abs(v[1]) >= 0.001:
+        middle = o + (u + v) / 2
+        return warmed(fires, lambda fire: math.dist(middle, fire[:3]))
+
+    def off(fire):
+        dx, dy = fire[0] - o[0], fire[1] - o[1]
+        if not face[4] % 2 and u[0] * dy - u[1] * dx > 0:
+            return math.inf
+        part = min(max((dx * u[0] + dy * u[1]) / (u[0] ** 2 + u[1] ** 2), 0), 1)
+        return math.hypot(dx - u[0] * part, dy - u[1] * part, max(abs(fire[2] - (o[2] + v[2] / 2)) - abs(v[2]) / 2, 0))
+    return warmed(fires, off)
+
+
+def warmth_round(fires, at, kind):
+    middle = (at[1], at[2], at[4] + kind[4] * at[3] / 2)
+    return warmed(fires, lambda fire: math.dist(middle, fire[:3]))
 
 
 def walked(world, ground, x, y):
@@ -348,12 +400,12 @@ def write_resources(world, names, lands, pages, folder):
     lines = [f'    <bitmap id="{title}{k:03d}" filename="{name}.png" automaticPalette="true" dithering="none"/>' for k, name in enumerate(names)]
     lights = [f"light{k}x{i}" for k in same_light(world) for i in range(pages)]
     lines += [f'    <bitmap id="{title}{name.capitalize()}" filename="{name}.png" automaticPalette="false" dithering="none" packingFormat="png"/>' for name in dict.fromkeys(lights)]
-    books = ["chunks", *[f"{kind}{i}x{j}" for i, j in lands for kind in ("chunk", "ground")]]
+    books = ["chunks", *[f"{kind}{i}x{j}" for i, j in lands for kind in ("chunk", "ground", "roomy")]]
     data = [f'    <jsonData id="{title}{b.capitalize()}" filename="{b}.json"/>' for b in books]
     (folder / "world.xml").write_text("<resources>\n<drawables>\n" + "\n".join(lines) + f'\n</drawables>\n    <jsonData id="{title}" filename="world.json"/>\n' + "\n".join(data) + "\n</resources>\n")
     table = lambda ids: ",".join((chr(10) + "    " if k and k % 8 == 0 else " " if k else "") + i for k, i in enumerate(ids))
     every = [(i, j) for j in range(world.across) for i in range(world.across)]
-    squares = lambda kind: table([f"Rez.JsonData.{title}{kind}{i}x{j}" if (i, j) in lands else "null" for i, j in every])
+    squares = lambda *kinds: table([f"Rez.JsonData.{title}{kind}{i}x{j}" if (i, j) in lands else "null" for kind in kinds for i, j in every])
     source = T.ROOT / "source" / "baked"
     source.mkdir(parents=True, exist_ok=True)
     (source / f"{title}.mc").write_text(f"""// Written by art/bake.py.
@@ -378,9 +430,10 @@ function {world.name}Chunks() as Array<ResourceId?> {{
     ] as Array<ResourceId?>;
 }}
 
+// The heights to stand at, and then those for the camera.
 function {world.name}Grounds() as Array<ResourceId?> {{
     return [
-    {squares("Ground")}
+    {squares("Ground", "Roomy")}
     ] as Array<ResourceId?>;
 }}
 """)

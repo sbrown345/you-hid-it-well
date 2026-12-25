@@ -26,10 +26,11 @@ async function time([walk, [x, y, way, hour]]: (typeof todo)[0]): Promise<Row> {
   writeFileSync(seed, JSON.stringify({ story: { stage: 3, hour, finished: false, facts: ["school:taught", "school:hid:bell"], place: [x, y, way] } }));
   const shot = (k: number) => (shots ? [`shot ${shots}/${walk}-${k}.png`] : []);
   // The jars of the last hour take a while to burn.
-  const steps = ["wait 800ms", "press enter", "wait 14s", ...(hour === 4 ? ["wait 24s"] : []), ...shot(0), "press up", "wait 2s", ...shot(1), "wait 3s", ...shot(2), "wait 3s", ...shot(3), "perf"];
+  const steps = ["wait 800ms", "press enter", "wait 14s", ...(hour === 4 ? ["wait 24s"] : []), "expect view.play.mShut == 0", ...shot(0), "press up", "wait 2s", ...shot(1), "wait 3s", ...shot(2), "wait 3s", ...shot(3), "perf"];
   const run = Bun.spawn([...mj, "run", prg, steps.join("; "), "--seed", seed, "--timeline", line], { stdout: "pipe", stderr: "pipe" });
   const text = (await Promise.all([new Response(run.stdout).text(), new Response(run.stderr).text()])).join("");
   writeFileSync(`${out}/${walk}.log`, text);
+  if (await run.exited) throw new Error(`${walk}: ${text.split("\n").filter((l) => l.startsWith("mj:")).join(" ") || "mj failed"}`);
   const n = (re: RegExp) => Number(re.exec(text)?.[1] ?? NaN);
   const all = readFileSync(line, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { t: number; kind: string; label?: string; us: number });
   const since = all.findLast((e) => e.label === "onKeyPressed")!.t;

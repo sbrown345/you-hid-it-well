@@ -167,10 +167,14 @@
     <jsonData id="BetweenChunks" filename="chunks.json"/>
     <jsonData id="BetweenChunk0x0" filename="chunk0x0.json"/>
     <jsonData id="BetweenGround0x0" filename="ground0x0.json"/>
+    <jsonData id="BetweenRoomy0x0" filename="roomy0x0.json"/>
     <jsonData id="BetweenChunk1x0" filename="chunk1x0.json"/>
     <jsonData id="BetweenGround1x0" filename="ground1x0.json"/>
+    <jsonData id="BetweenRoomy1x0" filename="roomy1x0.json"/>
     <jsonData id="BetweenChunk0x1" filename="chunk0x1.json"/>
     <jsonData id="BetweenGround0x1" filename="ground0x1.json"/>
+    <jsonData id="BetweenRoomy0x1" filename="roomy0x1.json"/>
     <jsonData id="BetweenChunk1x1" filename="chunk1x1.json"/>
     <jsonData id="BetweenGround1x1" filename="ground1x1.json"/>
+    <jsonData id="BetweenRoomy1x1" filename="roomy1x1.json"/>
 </resources>

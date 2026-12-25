@@ -51,12 +51,17 @@ function vaultChunks() as Array<ResourceId?> {
     ] as Array<ResourceId?>;
 }
 
+// The heights to stand at, and then those for the camera.
 function vaultGrounds() as Array<ResourceId?> {
     return [
     null, null, Rez.JsonData.VaultGround2x0, Rez.JsonData.VaultGround3x0, null, null, null, null,
     Rez.JsonData.VaultGround2x1, Rez.JsonData.VaultGround3x1, null, null, null, null, null, null,
     null, null, null, null, null, null, null, null,
     Rez.JsonData.VaultGround0x4, null, null, null, null, Rez.JsonData.VaultGround5x4, Rez.JsonData.VaultGround0x5, null,
-    null, null, null, Rez.JsonData.VaultGround5x5
+    null, null, null, Rez.JsonData.VaultGround5x5, null, null, Rez.JsonData.VaultRoomy2x0, Rez.JsonData.VaultRoomy3x0,
+    null, null, null, null, Rez.JsonData.VaultRoomy2x1, Rez.JsonData.VaultRoomy3x1, null, null,
+    null, null, null, null, null, null, null, null,
+    null, null, null, null, Rez.JsonData.VaultRoomy0x4, null, null, null,
+    null, Rez.JsonData.VaultRoomy5x4, Rez.JsonData.VaultRoomy0x5, null, null, null, null, Rez.JsonData.VaultRoomy5x5
     ] as Array<ResourceId?>;
 }

@@ -72,6 +72,7 @@ mj test .                                        # every line of the story fits 
 bun tools/play.ts school                         # plays every step of a life: school, house, fell or between
 bun tools/run.ts                                 # plays the whole game in one go, walking and reading
 bun tools/saves.ts                               # leaves in every way, comes back, and jumps to every step
+bun tools/walks.ts                               # times eleven walks through the House of Life in the release build
 bun tools/film.ts                                # films the picture at the top of this page
 ```
 
@@ -83,11 +84,11 @@ bun tools/film.ts                                # films the picture at the top 
 | --- | --- |
 | The Drowning School | 8 |
 | The Vault | 11 on the first floor, 15 on the third, 6.5 on the flooded ninth |
-| The House of Life | 6.5 on the way of the sphinxes, 7 to 9.5 elsewhere |
+| The House of Life (release build) | 8 on the way of the sphinxes, 9.5 to 12 elsewhere, 6.5 at night and 6 in the last hour |
 | The Countless Stones | 7.5 to 9 |
 | The Place Between | 8, and 5 or 6 for the ten seconds or so of the sunrise |
 
-It uses at most about 600 of the 764 KB an app gets, and its pictures 6.4 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 52 MB, so pushing it over USB takes a while.
+It uses at most about 700 of the 764 KB an app gets, and its pictures 6.4 of the 8 MB the watch has for graphics. A place takes 6 to 7 seconds to open. The app is 57 MB, so pushing it over USB takes a while.
 
 ### Debug panels
 
@@ -118,6 +119,8 @@ The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared i
 
 - **Streaming.** A world is cut into 20 metre squares. The watch holds the squares within 40 metres of you and fetches the next ones a small step each frame, so a world can be any size. Light comes and goes in pages the same way. The floor is kept at three sizes: sharp underfoot, coarser out to about 17 metres, and one small map of everything beyond.
 - **Far buildings.** A temple 27 metres away is one picture. The real one takes its place once all of it is painted.
+- **What is seen from where.** For the House of Life, [`art/sights.py`](art/sights.py) works out beforehand what shows from every spot, in the order to paint it, so the watch needn't search or sort.
+- **Firelight.** At dusk, at night and in the last hour the House's light is baked brighter than it is, and a tint takes that back wherever no fire is near. So a fire brightens and warms the walls, things and people round it, and they flicker with it. At night the scribe carries a lamp.
 - **Going inside.** The Vault is a world of its own. Its door closes your eyes, lets go of the island and opens the cellar, and the stairs move you between its floors.
 - **Light.** Blender renders each world once for its paint and once for each of five hours of light. The watch multiplies a small sheet of light into the paint, so a whole afternoon costs one extra small picture.
 - **The last hours.** The sea comes up over the island, jars burn, and snow falls through torchlight. Fires, lamps, rays, bolts and the aurora are added to the picture as light.
@@ -127,7 +130,7 @@ The watch has no 3D API. Every wall is a bitmap cut into triangles and sheared i
 
 [docs/STORY.md](docs/STORY.md) is the whole story. It gives away everything.
 
-To change the art, edit a world in `art/worlds/`, render it with `art/render.py` and pack it with `art/bake.py`. Each script's first lines say how to run it. `art/maps.py` makes the maps above. Portraits and story pictures were made with OpenAI's Codex from the brief in `art/images/BRIEF.md`. Every sound, the lullaby included, is synthesised by [`art/sound.py`](art/sound.py).
+To change the art, edit a world in `art/worlds/`, render it with `art/render.py` and pack it with `art/bake.py`, and for the House of Life run `art/sights.py` after that. Each script's first lines say how to run it. `art/maps.py` makes the maps above. Portraits and story pictures were made with OpenAI's Codex from the brief in `art/images/BRIEF.md`. Every sound, the lullaby included, is synthesised by [`art/sound.py`](art/sound.py).
 
 ## Where it comes from
 

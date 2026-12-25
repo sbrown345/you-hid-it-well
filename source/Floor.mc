@@ -24,6 +24,7 @@ const PLAN_HIGH = NEAR_ROWS + FAR_ROWS;
 // nothing is moved. Copying a map onto itself with a clear() between left it empty on the watch (firmware 8.26).
 class Floor {
     private var mShop as Shop;
+    private var mLights as Lights;
     private var mWorld as World?;
     // For each chunk its paint in the coarse map and where its light is, or null.
     private var mOverview as Array<Array<Number>?>;
@@ -64,17 +65,20 @@ class Floor {
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
     private var mSlice as { :bitmapX as Number, :bitmapY as Number, :bitmapWidth as Number, :bitmapHeight as Number, :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
-    private var mStrips as Array<{ :bitmapX as Number, :bitmapY as Number, :bitmapWidth as Number, :bitmapHeight as Number, :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode }>;
+    private var mStrips as Array<{ :bitmapX as Number, :bitmapY as Number, :bitmapWidth as Number, :bitmapHeight as Number, :transform as Graphics.AffineTransform, :tintColor as Graphics.ColorType, :filterMode as Graphics.FilterMode }>;
     private var mStripNumbers as Array<Six> = [] as Array<Six>;
     private var mHorizon as Float = -1.0;
     // How far below the horizon each strip begins, and how many of them begin on the screen: the nearest often don't.
     private var mStripTops as Array<Float> = [] as Array<Float>;
     private var mStripsSeen as Number = 0;
+    private var mFarTint as Number = 0xFFFFFF;
+    private var mNearTint as Number = 0xFFFFFF;
     private var mWidth as Number;
     private var mHeight as Number;
 
-    function initialize(width as Number, height as Number, shop as Shop, book as Dictionary, under as Under?, soft as Number, across as Number) {
+    function initialize(width as Number, height as Number, shop as Shop, lights as Lights, book as Dictionary, under as Under?, soft as Number, across as Number) {
         mShop = shop;
+        mLights = lights;
         mOverview = book["overview"] as Array<Array<Number>?>;
         mAcross = across;
         mHalf = across * CHUNK_METRES / 2;
@@ -448,9 +452,22 @@ class Floor {
             plan.setClip(0, 0, PLAN_WIDE, NEAR_ROWS);
             maps(plan, eye, NEAR_SCALE, PLAN_MIDDLE * NEAR_SCALE[1], PLAN_NEAREST, PLAN_MIDDLE);
         }
+        var lights = mLights;
+        // Up on something, the lamp in the hero's hand doesn't light the ground.
+        var pool = lights.carried && eye.z < PATCH_HIGHEST;
+        if (pool) { lights.pool(plan, ((PLAN_MIDDLE - ((lights.lampX - eye.x) * eye.sin + (lights.lampY - eye.y) * eye.cos) / eye.z) * NEAR_SCALE[1]).toFloat()); }
+        dim(lights.plain, pool ? 0xFFFFFF : lights.plain);
         plan.setClip(0, NEAR_ROWS, PLAN_WIDE, FAR_ROWS);
         maps(plan, eye, FAR_SCALE, NEAR_ROWS + PLAN_FARTHEST * FAR_SCALE[1], PLAN_MIDDLE, PLAN_FARTHEST);
         plan.clearClip();
+    }
+
+    // Tints the far strips and the near ones.
+    private function dim(far as Number, near as Number) as Void {
+        if (far == mFarTint && near == mNearTint) { return; }
+        mFarTint = far;
+        mNearTint = near;
+        for (var k = 0; k < mStrips.size(); k++) { mStrips[k][:tintColor] = k < FAR_STRIPS.size() - 1 ? far : near; }
     }
 
     // The water and the land that lie under the maps, in some rows of the plan.

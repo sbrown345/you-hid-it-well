@@ -158,6 +158,7 @@ class Count {
         fire.warm = true;
         mLit.add(fire);
         mWorld.town.actors.add(fire);
+        mWorld.town.kindle(at[0], at[1], 0.9 + 0.35 * at[2]);
         mSound.play(SOUND_FIRE);
     }
 

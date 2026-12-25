@@ -128,6 +128,12 @@ class Sprite:
     glow: tuple = (0.0, 0.0)
     # The hours it is there, or all.
     hours: tuple = (0, 1, 2, 3, 4)
+    # Or a picture of things that stand in the world: their names, the middle of them, and the side it is taken from, in
+    # degrees from the south by way of the east. It stands in for them within so many degrees of that.
+    of: tuple = ()
+    around: tuple = (0.0, 0.0)
+    view: float = 0.0
+    within: float = 180.0
 
 
 @dataclass
@@ -140,8 +146,8 @@ class Group:
     # The kinds of pieces and sprites in it, and how far from the spot they can be.
     kinds: tuple
     radius: float
-    # The sprite that takes their place. It has nowhere of its own to stand.
-    stand_in: str
+    # The sprite that takes their place, or one for each side. It has nowhere of its own to stand.
+    stand_in: str | tuple
 
     def has(self, kind, x, y):
         return kind in self.kinds and math.dist((x, y), (self.x, self.y)) < self.radius
@@ -163,6 +169,8 @@ class World:
     grounds: list = field(default_factory=list)
     # The same where the floor is also kept at its finest, if that isn't everywhere the camera can be.
     fine: list = field(default_factory=list)
+    # High places that one can climb to, as x, y and the camera's height.
+    lookouts: list = field(default_factory=list)
     # The suns of morning and evening, as directions to them.
     suns: dict = field(default_factory=lambda: dict(morning=(0.62, -0.68, 0.95), evening=(-0.92, -0.22, 0.42)))
     # True where nothing can be stood on, for floors with a sea or a sky under them.

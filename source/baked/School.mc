@@ -76,12 +76,17 @@ function schoolChunks() as Array<ResourceId?> {
     ] as Array<ResourceId?>;
 }
 
+// The heights to stand at, and then those for the camera.
 function schoolGrounds() as Array<ResourceId?> {
     return [
     null, null, null, null, null, null, Rez.JsonData.SchoolGround0x1, Rez.JsonData.SchoolGround1x1,
     Rez.JsonData.SchoolGround2x1, Rez.JsonData.SchoolGround3x1, Rez.JsonData.SchoolGround4x1, Rez.JsonData.SchoolGround5x1, Rez.JsonData.SchoolGround0x2, Rez.JsonData.SchoolGround1x2, Rez.JsonData.SchoolGround2x2, Rez.JsonData.SchoolGround3x2,
     Rez.JsonData.SchoolGround4x2, Rez.JsonData.SchoolGround5x2, Rez.JsonData.SchoolGround0x3, Rez.JsonData.SchoolGround1x3, Rez.JsonData.SchoolGround2x3, Rez.JsonData.SchoolGround3x3, Rez.JsonData.SchoolGround4x3, Rez.JsonData.SchoolGround5x3,
     null, Rez.JsonData.SchoolGround1x4, Rez.JsonData.SchoolGround2x4, Rez.JsonData.SchoolGround3x4, Rez.JsonData.SchoolGround4x4, Rez.JsonData.SchoolGround5x4, null, Rez.JsonData.SchoolGround1x5,
-    Rez.JsonData.SchoolGround2x5, Rez.JsonData.SchoolGround3x5, null, null
+    Rez.JsonData.SchoolGround2x5, Rez.JsonData.SchoolGround3x5, null, null, null, null, null, null,
+    null, null, Rez.JsonData.SchoolRoomy0x1, Rez.JsonData.SchoolRoomy1x1, Rez.JsonData.SchoolRoomy2x1, Rez.JsonData.SchoolRoomy3x1, Rez.JsonData.SchoolRoomy4x1, Rez.JsonData.SchoolRoomy5x1,
+    Rez.JsonData.SchoolRoomy0x2, Rez.JsonData.SchoolRoomy1x2, Rez.JsonData.SchoolRoomy2x2, Rez.JsonData.SchoolRoomy3x2, Rez.JsonData.SchoolRoomy4x2, Rez.JsonData.SchoolRoomy5x2, Rez.JsonData.SchoolRoomy0x3, Rez.JsonData.SchoolRoomy1x3,
+    Rez.JsonData.SchoolRoomy2x3, Rez.JsonData.SchoolRoomy3x3, Rez.JsonData.SchoolRoomy4x3, Rez.JsonData.SchoolRoomy5x3, null, Rez.JsonData.SchoolRoomy1x4, Rez.JsonData.SchoolRoomy2x4, Rez.JsonData.SchoolRoomy3x4,
+    Rez.JsonData.SchoolRoomy4x4, Rez.JsonData.SchoolRoomy5x4, null, Rez.JsonData.SchoolRoomy1x5, Rez.JsonData.SchoolRoomy2x5, Rez.JsonData.SchoolRoomy3x5, null, null
     ] as Array<ResourceId?>;
 }

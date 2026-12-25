@@ -28,6 +28,7 @@ enum { AIR_NONE, AIR_MOTES, AIR_FIREFLIES, AIR_SNOW, AIR_SAND, AIR_EMBERS }
 class Fx {
     // How far the picture shakes, in pixels. It dies down by itself.
     var shake as Float = 0.0;
+    var lights as Lights;
     private var mShop as Shop;
     private var mGlows as Array<Picture> = [] as Array<Picture>;
     private var mFires as Array<Picture> = [] as Array<Picture>;
@@ -43,7 +44,8 @@ class Fx {
     private var mSparksMs as Number = 0;
     private var mSpark as Number = 0;
 
-    function initialize(world as String, width as Number, shop as Shop) {
+    function initialize(world as String, width as Number, shop as Shop, fires as Lights) {
+        lights = fires;
         mShop = shop;
         mWorld = world;
         mWidth = width;
@@ -93,8 +95,11 @@ class Fx {
     }
 
     private function fit(side as Numeric) as Number {
+        var sides = GLOW_SIDES;
+        var last = sides.size() - 1;
+        side *= 0.85;
         var i = 0;
-        while (i < GLOW_SIDES.size() - 1 && GLOW_SIDES[i] < side * 0.85) { i++; }
+        while (i < last && sides[i] < side) { i++; }
         return i;
     }
 
@@ -108,6 +113,7 @@ class Fx {
 
     function advance(ms as Number) as Void {
         clock += ms;
+        lights.advance(clock);
         mSparksMs -= mSparksMs > ms ? ms : mSparksMs;
         shake -= shake * ms / 400;
         if (shake < 0.3) { shake = 0.0; }

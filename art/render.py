@@ -47,7 +47,7 @@ def pictures(world, shard, shards, only):
         if n % shards != shard or (only and job["name"] not in only) or (not only and path.exists()):
             continue
         for name, obj in solid:
-            obj.visible_camera = name == job["part"]
+            obj.visible_camera = name in job["part"] if isinstance(job["part"], list) else name == job["part"]
         straight_on(cam, job["o"], job["u"], job["v"], job["reach"])
         by = job.get("super", SUPER)
         # A picture fits its longer side to the camera, so the shorter one needs square pixels to come out whole.

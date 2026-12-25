@@ -15,7 +15,7 @@ class Chunk {
     // The paints of its floor's pieces and tiles, -1 where there is none, and whether nothing shows through a tile.
     var floor as Array<Number> = [] as Array<Number>;
     var tiles as Array<Number> = [] as Array<Number>;
-    var solid as Array<Number> = [] as Array<Number>;
+    var solid as ByteArray = []b;
     // Where each thing and then each sprite stands, packed by Town.
     var places as Array<Number> = [] as Array<Number>;
     var things as Array<Array<Face>> = [] as Array<Array<Face>>;
@@ -27,6 +27,8 @@ class Chunk {
     var groups as Array<Number> = [] as Array<Number>;
     // What Town draws of each face, and then of each sprite.
     var entries as Array<Entry> = [] as Array<Entry>;
+    // How much the fires that always burn light each entry (art/bake.py), or null where none do.
+    var warm as ByteArray?;
     private var mThings as Array<Array>;
     private var mStanding as Array<Array<Numeric>>;
     private var mNext as Number = 0;
@@ -40,16 +42,24 @@ class Chunk {
         reach = at[2].toFloat();
         mThings = book["things"] as Array<Array>;
         mStanding = book["standing"] as Array<Array<Numeric>>;
+        if (book.hasKey("warm")) { warm = bytesOf(book["warm"] as Array<Number>); }
         if (book.hasKey("light")) {
             light = book["light"] as Array<Number>;
             floor = book["floor"] as Array<Number>;
             tiles = book["tiles"] as Array<Number>;
-            solid = book["solid"] as Array<Number>;
+            solid = bytesOf(book["solid"] as Array<Number>);
         }
     }
 
     // Sets up one more thing, or all the sprites at the end. False when there is no more to do.
-    function grow(shapes as Array<Face>) as Boolean {
+    private function bytesOf(numbers as Array<Number>) as ByteArray {
+        var out = new [numbers.size()]b;
+        for (var i = 0; i < numbers.size(); i++) { out[i] = numbers[i]; }
+        return out;
+    }
+
+    // `listed` says that what is seen of the world is baked.
+    function grow(shapes as Array<Shape>, listed as Boolean) as Boolean {
         if (mNext > mThings.size()) { return false; }
         if (mNext == mThings.size()) {
             mNext++;
@@ -60,10 +70,12 @@ class Chunk {
                 var east = at[1].toFloat();
                 var north = at[2].toFloat();
                 var radius = (shape.metresWide * at[3] / 2).toFloat();
-                entries.add([0, east, north, 0.0, null, shape.glowWide > 0 ? packed | GLOWS : packed, 0, (shape.metresHigh * at[3]).toFloat(), at[4] < RAISED ? 0 : 1, 0, 0, shape, at[5] as Number, east, north, radius] as Entry);
+                entries.add([0, east, north, 0.0, null, shape.glowWide > 0 ? packed | GLOWS : packed, 0, (shape.metresHigh * at[3]).toFloat(), at[4] < RAISED ? 0 : 1, 0, 0, shape, at[5] as Number, east, north, radius, 0] as Entry);
                 put(at[1], at[2], radius);
                 groups.add(at[5] as Number);
             }
+            var warm = self.warm;
+            if (warm != null) { for (var i = 0; i < entries.size(); i++) { entries[i][ENTRY_WARM] = warm[i]; } }
             mThings = [];
             mStanding = [];
             mNext = 1;
@@ -79,6 +91,7 @@ class Chunk {
             var face = new Face(f[0], f[1], f[2], f[3], f[4] % 2 == 1, f.slice(5, 10), plane(f.slice(10, 19) as Array<Float>), false, f[19]);
             face.solid = f[4] >= 2;
             face.entry = entry(face, thing);
+            if (listed && face.shape.size() == WALL_SIZE) { face.shape = NO_SHAPE; }
             entries.add(face.entry as Entry);
             own.add(face);
             faces.add(face);
@@ -91,7 +104,7 @@ class Chunk {
 
     private function entry(face as Face, thing as Array) as Entry {
         var g = face.shape;
-        var out = [0, g[4], g[5], face.small, 0, 0, g[6], g[9], g[7], g[8], 0, face, thing[5] as Number, (thing[0] as Numeric).toFloat(), (thing[1] as Numeric).toFloat(), (thing[2] as Numeric).toFloat()] as Entry;
+        var out = [0, g[4], g[5], face.small, 0, 0, g[6], g[9], g[7], g[8], 0, face, thing[5] as Number, (thing[0] as Numeric).toFloat(), (thing[1] as Numeric).toFloat(), (thing[2] as Numeric).toFloat(), 0] as Entry;
         if (g.size() == WALL_SIZE) {
             out[ENTRY_KIND] = face.both ? WALL_BOTH : WALL;
         } else {

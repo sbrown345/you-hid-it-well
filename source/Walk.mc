@@ -47,6 +47,12 @@ const EYE_CLOSEST = 1.35;
 // Metres the camera sinks for each it comes nearer, so that the hero stays in the picture.
 const EYE_SINK = 0.45;
 const EYE_CLEAR = 0.5;
+// Metres between the steps that are looked at behind the hero, how much each is higher than the last, how far over the
+// steps the camera stays, and the most that it rises for them.
+const STAIR_LOOK = 0.5;
+const STAIR_LEAST = 0.12;
+const STAIR_CLEAR = 0.1;
+const STAIR_LIFT = 1.7;
 const EYE_STEPS = [0.45, 0.65, 0.8, 1.0];
 // At each of those, what is higher than this above the hero's feet hides them.
 const EYE_LOW = [1.2, 1.45, 9.0, 9.0];
@@ -66,7 +72,7 @@ const LIST_MS = 650;
 const LIST_METRES = 0.8;
 const LIST_LAST_MS = 900;
 // Where what is seen is baked it is listed again as soon as it changes, or this long after something was painted.
-const LIST_FRESH_MS = 300;
+const LIST_FRESH_MS = 600;
 const SIGHTS_EVERY = 5;
 // Seconds ahead that the list of what is seen has to last.
 const LIST_LEAD = 0.17;
@@ -129,6 +135,9 @@ class Walk {
     private var mBack as Float = HERO_AWAY;
     private var mRoom as Float = HERO_AWAY;
     private var mHigh as Float = 0.0;
+    // How much higher the camera is on the way down stairs, whose steps rise behind the hero.
+    private var mLift as Float = 0.0;
+    private var mLifts as Float = 0.0;
     private var mSpin as Float = 0.0;
     private var mTurn as Number = 0;
     // When and from where what is seen was listed last, and whether only the first half of that is done.
@@ -327,6 +336,8 @@ class Walk {
         animate(ms);
         look(ms);
         world.stream(hero.x, hero.y);
+        world.lights.lampX = hero.x;
+        world.lights.lampY = hero.y;
         world.floor.look(eye);
         world.floor.follow(eye);
         mTurn++;
@@ -468,6 +479,11 @@ class Walk {
         var high = mBounce > 0 ? hero.z * BOUNCE_VIEW : hero.z;
         mHigh += (high - mHigh) * (ms < 180 ? ms / 180.0 : 1.0);
         var z = mHigh + EYE_ABOVE;
+        if (world.stairs) {
+            if (mTurn % 2 == 0) { mLifts = lifts(z - EYE_CLEAR); }
+            mLift += ((mLifts - mLift) * (ms < 260 ? ms / 260.0 : 1.0)).toFloat();
+            z += mLift;
+        }
         if (mTurn % 2 == 0) { mRoom = room(z - EYE_CLEAR); }
         var room = mRoom;
         mBack += (room - mBack) * (room < mBack ? (ms < 60 ? ms / 60.0 : 1.0) : (ms < 400 ? ms / 400.0 : 1.0));
@@ -479,11 +495,31 @@ class Walk {
         eye.horizon = Math.round(horizon < HORIZON_HIGH ? HORIZON_HIGH : horizon).toFloat() + mFx.jolt();
     }
 
+    // How much higher than this the camera has to be over the steps behind the hero, or 0 where there are none.
+    private function lifts(z as Float) as Float {
+        var x = hero.x;
+        var y = hero.y;
+        var last = hero.z;
+        if (up) { return 0.0; }
+        for (var i = 1; i <= 2; i++) {
+            var ground = world.ground(x - eye.sin * STAIR_LOOK * i, y - eye.cos * STAIR_LOOK * i);
+            if (ground < last + STAIR_LEAST || ground > last + STEP_UP) { return 0.0; }
+            last = ground;
+        }
+        var out = 0.0;
+        for (var i = 1; i < EYE_STEPS.size(); i++) {
+            var back = EYE_STEPS[i] * HERO_AWAY;
+            var over = world.roomy(x - eye.sin * back, y - eye.cos * back) - z + STAIR_CLEAR;
+            if (over > out) { out = over; }
+        }
+        return out > STAIR_LIFT ? STAIR_LIFT : out;
+    }
+
     // How far behind the hero the camera can be at this height.
     private function room(z as Float) as Float {
         for (var i = 0; i < EYE_STEPS.size(); i++) {
             var back = EYE_STEPS[i] * HERO_AWAY;
-            var low = mHigh + EYE_LOW[i];
+            var low = mHigh + EYE_LOW[i] + mLift;
             if (world.roomy(hero.x - eye.sin * back, hero.y - eye.cos * back) > (low < z ? low : z)) {
                 world.town.buried = i == 0 && world.roomy(hero.x - eye.sin * EYE_CLOSEST, hero.y - eye.cos * EYE_CLOSEST) > z; return i == 0 ? EYE_CLOSEST : EYE_STEPS[i - 1] * HERO_AWAY; }
         }

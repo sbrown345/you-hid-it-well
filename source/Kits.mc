@@ -15,8 +15,13 @@ function worldKit(world as String) as Array {
 }
 
 // What is seen from where, for the worlds that art/sights.py has been run on.
-function sightsOf(world as String) as Array<ResourceId?>? {
-    return world.equals("house") ? houseSights() : null;
+function sightsOf(world as String) as SightRows? {
+    return world.equals("house") ? new Lang.Method($, :houseSights) as SightRows : null;
+}
+
+// Whether there are stairs, on which the camera has to keep above the steps behind the hero.
+function hasStairs(world as String) as Boolean {
+    return world.equals("house");
 }
 
 // What lies under a world's floor, if it has an edge.
@@ -34,7 +39,8 @@ function under(world as String) as Under? {
         return new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 18.0, 0.35, [0.16, 0.08, -0.14, 0.12] as Array<Float>, tints, fills, 6.4);
     }
     if (world.equals("house")) {
-        var tints = [0xC8F0D8, 0xF0B888, 0x8C66A0, 0x2C4878, 0x7A4438] as Array<Number>;
+        // The last three by the gain of their hours in art/worlds/house.py.
+        var tints = [0xC8F0D8, 0xF0B888, 0xAF80C8, 0x4774C0, 0x896354] as Array<Number>;
         var fills = [] as Array<Number>;
         for (var i = 0; i < tints.size(); i++) { fills.add(times(SEA_MEAN, tints[i])); }
         var nile = new Under(Rez.Drawables.Sea, Rez.Drawables.SeaTop, 14.0, 0.4, [0.05, -0.42, -0.08, -0.7] as Array<Float>, tints, fills, 6.4);

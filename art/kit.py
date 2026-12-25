@@ -323,6 +323,8 @@ def build(world):
         p.model(kit)
         kit.finish()
     for s in world.sprites:
+        if s.of:
+            continue
         for n, at in enumerate(world.stands(s)):
             x, y, scale, z = (*at, 1, 0)[:4] if len(at) == 2 else (*at, 0)[:4]
             kit = Kit(f"sprite-{s.kind}@{n}", Move((x, y, z)) @ Matrix.Scale(scale, 4), s.kind)

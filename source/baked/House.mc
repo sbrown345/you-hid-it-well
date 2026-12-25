@@ -39,7 +39,14 @@ function housePaints() as Array<ResourceId> {
     Rez.Drawables.House264, Rez.Drawables.House265, Rez.Drawables.House266, Rez.Drawables.House267, Rez.Drawables.House268, Rez.Drawables.House269, Rez.Drawables.House270, Rez.Drawables.House271,
     Rez.Drawables.House272, Rez.Drawables.House273, Rez.Drawables.House274, Rez.Drawables.House275, Rez.Drawables.House276, Rez.Drawables.House277, Rez.Drawables.House278, Rez.Drawables.House279,
     Rez.Drawables.House280, Rez.Drawables.House281, Rez.Drawables.House282, Rez.Drawables.House283, Rez.Drawables.House284, Rez.Drawables.House285, Rez.Drawables.House286, Rez.Drawables.House287,
-    Rez.Drawables.House288, Rez.Drawables.House289, Rez.Drawables.House290, Rez.Drawables.House291
+    Rez.Drawables.House288, Rez.Drawables.House289, Rez.Drawables.House290, Rez.Drawables.House291, Rez.Drawables.House292, Rez.Drawables.House293, Rez.Drawables.House294, Rez.Drawables.House295,
+    Rez.Drawables.House296, Rez.Drawables.House297, Rez.Drawables.House298, Rez.Drawables.House299, Rez.Drawables.House300, Rez.Drawables.House301, Rez.Drawables.House302, Rez.Drawables.House303,
+    Rez.Drawables.House304, Rez.Drawables.House305, Rez.Drawables.House306, Rez.Drawables.House307, Rez.Drawables.House308, Rez.Drawables.House309, Rez.Drawables.House310, Rez.Drawables.House311,
+    Rez.Drawables.House312, Rez.Drawables.House313, Rez.Drawables.House314, Rez.Drawables.House315, Rez.Drawables.House316, Rez.Drawables.House317, Rez.Drawables.House318, Rez.Drawables.House319,
+    Rez.Drawables.House320, Rez.Drawables.House321, Rez.Drawables.House322, Rez.Drawables.House323, Rez.Drawables.House324, Rez.Drawables.House325, Rez.Drawables.House326, Rez.Drawables.House327,
+    Rez.Drawables.House328, Rez.Drawables.House329, Rez.Drawables.House330, Rez.Drawables.House331, Rez.Drawables.House332, Rez.Drawables.House333, Rez.Drawables.House334, Rez.Drawables.House335,
+    Rez.Drawables.House336, Rez.Drawables.House337, Rez.Drawables.House338, Rez.Drawables.House339, Rez.Drawables.House340, Rez.Drawables.House341, Rez.Drawables.House342, Rez.Drawables.House343,
+    Rez.Drawables.House344, Rez.Drawables.House345, Rez.Drawables.House346, Rez.Drawables.House347, Rez.Drawables.House348, Rez.Drawables.House349
     ] as Array<ResourceId>;
 }
 
@@ -75,11 +82,15 @@ function houseChunks() as Array<ResourceId?> {
     ] as Array<ResourceId?>;
 }
 
+// The heights to stand at, and then those for the camera.
 function houseGrounds() as Array<ResourceId?> {
     return [
     null, Rez.JsonData.HouseGround1x0, Rez.JsonData.HouseGround2x0, Rez.JsonData.HouseGround3x0, null, null, Rez.JsonData.HouseGround1x1, Rez.JsonData.HouseGround2x1,
     Rez.JsonData.HouseGround3x1, null, Rez.JsonData.HouseGround0x2, Rez.JsonData.HouseGround1x2, Rez.JsonData.HouseGround2x2, Rez.JsonData.HouseGround3x2, Rez.JsonData.HouseGround4x2, null,
     Rez.JsonData.HouseGround1x3, Rez.JsonData.HouseGround2x3, Rez.JsonData.HouseGround3x3, null, null, Rez.JsonData.HouseGround1x4, Rez.JsonData.HouseGround2x4, Rez.JsonData.HouseGround3x4,
-    null
+    null, null, Rez.JsonData.HouseRoomy1x0, Rez.JsonData.HouseRoomy2x0, Rez.JsonData.HouseRoomy3x0, null, null, Rez.JsonData.HouseRoomy1x1,
+    Rez.JsonData.HouseRoomy2x1, Rez.JsonData.HouseRoomy3x1, null, Rez.JsonData.HouseRoomy0x2, Rez.JsonData.HouseRoomy1x2, Rez.JsonData.HouseRoomy2x2, Rez.JsonData.HouseRoomy3x2, Rez.JsonData.HouseRoomy4x2,
+    null, Rez.JsonData.HouseRoomy1x3, Rez.JsonData.HouseRoomy2x3, Rez.JsonData.HouseRoomy3x3, null, null, Rez.JsonData.HouseRoomy1x4, Rez.JsonData.HouseRoomy2x4,
+    Rez.JsonData.HouseRoomy3x4, null
     ] as Array<ResourceId?>;
 }

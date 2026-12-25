@@ -182,18 +182,26 @@
     <jsonData id="VaultChunks" filename="chunks.json"/>
     <jsonData id="VaultChunk2x0" filename="chunk2x0.json"/>
     <jsonData id="VaultGround2x0" filename="ground2x0.json"/>
+    <jsonData id="VaultRoomy2x0" filename="roomy2x0.json"/>
     <jsonData id="VaultChunk3x0" filename="chunk3x0.json"/>
     <jsonData id="VaultGround3x0" filename="ground3x0.json"/>
+    <jsonData id="VaultRoomy3x0" filename="roomy3x0.json"/>
     <jsonData id="VaultChunk2x1" filename="chunk2x1.json"/>
     <jsonData id="VaultGround2x1" filename="ground2x1.json"/>
+    <jsonData id="VaultRoomy2x1" filename="roomy2x1.json"/>
     <jsonData id="VaultChunk3x1" filename="chunk3x1.json"/>
     <jsonData id="VaultGround3x1" filename="ground3x1.json"/>
+    <jsonData id="VaultRoomy3x1" filename="roomy3x1.json"/>
     <jsonData id="VaultChunk0x4" filename="chunk0x4.json"/>
     <jsonData id="VaultGround0x4" filename="ground0x4.json"/>
+    <jsonData id="VaultRoomy0x4" filename="roomy0x4.json"/>
     <jsonData id="VaultChunk5x4" filename="chunk5x4.json"/>
     <jsonData id="VaultGround5x4" filename="ground5x4.json"/>
+    <jsonData id="VaultRoomy5x4" filename="roomy5x4.json"/>
     <jsonData id="VaultChunk0x5" filename="chunk0x5.json"/>
     <jsonData id="VaultGround0x5" filename="ground0x5.json"/>
+    <jsonData id="VaultRoomy0x5" filename="roomy0x5.json"/>
     <jsonData id="VaultChunk5x5" filename="chunk5x5.json"/>
     <jsonData id="VaultGround5x5" filename="ground5x5.json"/>
+    <jsonData id="VaultRoomy5x5" filename="roomy5x5.json"/>
 </resources>

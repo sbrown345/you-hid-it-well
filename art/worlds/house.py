@@ -790,6 +790,13 @@ class Precinct(Wall):
 
     kind, tall, thick, step = "precinct", 3.3, 0.9, 99
 
+    def things(self):
+        out = super().things()
+        w, d = self.long / 2, 0.47
+        for t in out:
+            t.face("top", (-w, d, self.tall), (2 * w, 0, 0), (0, -2 * d, 0), 1, (0.3, 0.3))
+        return out
+
     def model(self, kit):
         w, d, h = self.long, 0.7, self.tall
         kit.box("plaster", (w, d, h - 0.3), Move((0, 0, (h - 0.3) / 2)))
@@ -853,6 +860,202 @@ class Shrine(Block):
                     sign(kit, name, s * (wide / 2 - 0.55), 0.7 + 0.46 * k, 0.4, side, ("lapis", "ochre", "turquoise")[k % 3], 0.05)
             if turn:
                 figure(kit, side @ Move((0, 0, 0.5)), 2.3, "ibis" if turn == 180 else "star")
+
+
+class Flight(T.Piece):
+    """Stairs of solid stone. They rise towards the piece's own +x, from its foot, and end at a landing."""
+
+    # Metres it runs, is wide, and stands high at either end; then the landing's length.
+    run, wide, low, high, rest = 6.0, 1.4, 0.0, 3.3, 1.2
+    # Down to which height each long side is seen, or None: the one on the right of who climbs first.
+    sides = (None, 0.0)
+    tread = 0.42
+
+    def things(self):
+        r, w, top, end = self.run, self.wide, self.high, self.run + self.rest
+        t = self.thing()
+        t.face("steps", (r, w / 2, top + 0.03), (0, -w, 0), (-r, 0, self.low - top), 1, (0.5, 0.4))
+        t.face("rest", (r, w / 2, top), (end - r, 0, 0), (0, -w, 0), 1, (0.4, 0.3))
+        for sign_, foot in zip((-1, 1), self.sides):
+            if foot is not None:
+                # One long wall would be bent out of shape by whoever walks beside it, for a picture is drawn in two flat halves.
+                n = round(end / 2.4)
+                for k in range(n):
+                    left, right = (k, k + 1) if sign_ < 0 else (k + 1, k)
+                    low = max(foot, self.hidden((k + 1) * end / n) if sign_ < 0 else 0)
+                    t.face(f"{'right' if sign_ < 0 else 'left'}{k}", (left * end / n, sign_ * w / 2, top + 0.1), ((right - left) * end / n, 0, 0), (0, 0, low - top - 0.1), 1, (0.3, 0.25))
+        if self.end:
+            t.face("end", (end, -w / 2, top + 0.1), (0, w, 0), (0, 0, -top - 0.1), 1, (0.3, 0.25))
+        return [t]
+
+    end = False
+
+    def hidden(self, along):
+        """How high the right side is covered at that many metres from the foot."""
+        return 0
+
+    def solids(self):
+        out, n = [], round(self.run / 0.25)
+        spots = [((k + 0.5) * self.run / n, self.run / n, self.low + (k + 0.5) / n * (self.high - self.low)) for k in range(n)]
+        for x, long, high in [*spots, (self.run + self.rest / 2, self.rest, self.high)]:
+            at = T.turned(self.x, self.y, self.turn)((x, 0, 0))
+            out.append((at[0], at[1], self.turn, long, self.wide, high))
+        return out
+
+    def model(self, kit):
+        r, w, low, top, end = self.run, self.wide, self.low, self.high, self.run + self.rest
+        n = round(r / self.tread)
+        deep, rise = r / n, (top - low) / n
+        for k in range(n):
+            z = low + (k + 1) * rise
+            kit.box("sandstone", (deep, w - 0.06, z - 0.05), Move(((k + 0.5) * deep, 0, (z - 0.05) / 2)), kit.shade(0.94, 1.04))
+            kit.box("limestone", (deep + 0.06, w - 0.3, 0.08), Move(((k + 0.5) * deep - 0.03, 0, z - 0.04)), kit.shade(0.88, 1.08))
+            kit.box(("lapis", "ochre")[k % 2], (0.02, w - 0.34, 0.07), Move((k * deep - 0.065, 0, z - 0.05)))
+            for s in (-1, 1):
+                kit.box("ochre", (deep + 0.02, 0.15, 0.13), Move(((k + 0.5) * deep, s * (w / 2 - 0.08), z - 0.02)), kit.shade(0.95, 1.05))
+        kit.box("sandstone", (end - r, w - 0.06, top - 0.05), Move(((r + end) / 2, 0, (top - 0.05) / 2)))
+        for i in range(2):
+            for j in range(2):
+                kit.box("limestone", ((end - r) / 2 - 0.03, w / 2 - 0.03, 0.08), Move((r + (i + 0.5) * (end - r) / 2, (j - 0.5) * w / 2, top - 0.04)), kit.shade(0.88, 1.08))
+        # Courses of brick on the sides, a painted line under the steps, and signs that climb along with them.
+        for s in (-1, 1):
+            side = Move((0, s * (w / 2 - 0.03), 0)) @ spin(0 if s < 0 else 180)
+            across = lambda x: x if s < 0 else -x
+            for q in range(int(top / 0.36) + 1):
+                z = 0.18 + 0.36 * q
+                start = max(0.0, (z + 0.2 - low) / (top - low) * r) if z + 0.2 > low else 0.0
+                x = start + (0.35 if q % 2 else 0.0)
+                while x < end - 0.05 and z < top - 0.1:
+                    long = min(0.7, end - x)
+                    kit.box("sandstone", (long - 0.03, 0.08, 0.33), side @ Move((across(x + long / 2), 0, z)), kit.shade(0.84, 1.1))
+                    x += 0.7
+            tilt = (top - low) / r
+            for off, paint in ((-0.32, "lapis"), (-0.44, "gold")):
+                a, b = max(0.3, (0.1 - low - off) / tilt), r
+                bar(kit, paint, (across(a), low + a * tilt + off), (across(b), top + off), 0.08, side, 0.06)
+                bar(kit, paint, (across(r), top + off), (across(end), top + off), 0.08, side, 0.06)
+            for k in range(1, int(r / 0.95)):
+                x = k * 0.95 + 0.2
+                if low + x * tilt > 1.15:
+                    sign(kit, SIGNS[(k * 3 + int(top)) % 10], across(x), low + x * tilt - 0.92, 0.56, side, ("lapis", "ochre", "turquoise")[k % 3], 0.06)
+        if self.end:
+            side = Move((end - 0.03, 0, 0)) @ spin(90)
+            for q in range(int(top / 0.36)):
+                for k in range(2):
+                    kit.box("sandstone", (w / 2 - 0.03, 0.08, 0.33), side @ Move(((k - 0.5) * w / 2, 0, 0.18 + 0.36 * q)), kit.shade(0.84, 1.1))
+            for k, name in enumerate(("sun", "ibis", "scroll", "ankh", "eye")):
+                sign(kit, name, 0, top - 1.0 - 1.2 * k, 0.8, side, ("lapis", "ochre", "turquoise")[k % 3], 0.06)
+
+
+class LowFlight(Flight):
+    """From the library's floor to the top of its wall."""
+
+    kind, run, wide, low, high, rest = "lowflight", 6.2, 1.4, 0.0, 3.3, 1.25
+    sides = (None, 0.0)
+
+
+class HighFlight(Flight):
+    """From there back to the top of the tower."""
+
+    kind, run, wide, low, high, rest, end = "highflight", 7.5, 1.4, 3.3, 7.6, 1.9, True
+    sides = (0.0, 3.0)
+
+    def hidden(self, along):
+        return LowFlight.high * (HIGH_FLIGHT[0] - along - LOW_FLIGHT[0]) / LowFlight.run - 0.15
+
+
+class Rest(Block):
+    """Where the stairs turn, as high as the library's wall."""
+
+    kind, size = "rest", (1.25, 1.4, LowFlight.high)
+
+    def things(self):
+        w, d, h = self.size
+        t = self.thing()
+        t.face("top", (-w / 2, d / 2, h), (w, 0, 0), (0, -d, 0), 1, (0.4, 0.3))
+        return [t]
+
+    def model(self, kit):
+        w, d, h = self.size
+        kit.box("sandstone", (w, d, h - 0.05), Move((0, 0, (h - 0.05) / 2)))
+        for i in range(2):
+            for j in range(2):
+                kit.box("limestone", (w / 2 - 0.03, d / 2 - 0.03, 0.08), Move(((i - 0.5) * w / 2, (j - 0.5) * d / 2, h - 0.04)), kit.shade(0.88, 1.08))
+
+
+class Parapet(T.Piece):
+    """The low wall round the top of a tower, open where the stairs arrive. One looks over it, and leaps it if need be."""
+
+    kind, tall, thick = "parapet", 0.66, 0.24
+    # Middle, length and turn of each side.
+    lengths = dict(south=(0, -1.12, 4.7, 0), west=(-2.23, 0, 2.24, 90), north=(-0.75, 1.12, 3.2, 0), east=(2.23, -0.4, 1.44, 90))
+
+    def things(self):
+        t = self.thing()
+        for name, (x, y, long, turn) in self.lengths.items():
+            at = T.turned(x, y, turn)
+            c, s = (1, 0) if turn == 0 else (0, 1)
+            corner = at((-long / 2, 0, Pylon.size[2] + self.tall))
+            t.face(name, corner, (long * c, long * s, 0), (0, 0, -self.tall), 1, (0.35, 0.35), True, until=60)
+        return [t]
+
+    def solids(self):
+        out = []
+        for x, y, long, turn in self.lengths.values():
+            at = T.turned(self.x, self.y, self.turn)((x, y, 0))
+            out.append((at[0], at[1], self.turn + turn, long, self.thick, Pylon.size[2] + self.tall))
+        return out
+
+    def model(self, kit):
+        z = Pylon.size[2]
+        for x, y, long, turn in self.lengths.values():
+            at = Move((x, y, z)) @ spin(turn)
+            kit.box("limestone", (long, self.thick, 0.4), at @ Move((0, 0, 0.2)), 1.04)
+            for side in (0, 180):
+                kit.box("ochre", (long, 0.03, 0.08), at @ spin(side) @ Move((0, -self.thick / 2, 0.08)))
+                n = round(long / 0.32)
+                for k in range(n):
+                    kit.box(LEAVES[k % 6], (long / n - 0.03, 0.04, 0.19), at @ spin(side) @ Move(((k + 0.5) * long / n - long / 2, -self.thick / 2, 0.25)))
+            n = round(long / 0.46)
+            for k in range(n):
+                on = at @ Move(((k + 0.5) * long / n - long / 2, 0, 0.4))
+                kit.box("limestone", (long / n - 0.12, self.thick, 0.12), on @ Move((0, 0, 0.06)), 1.06)
+                kit.ball("limestone" if k % 2 else "gold", 0.15, on @ Move((0, 0, 0.12)), (1, 0.8, 0.9), rings=8, sides=14)
+
+
+class Beam(T.Piece):
+    """A painted beam on two columns, over the way through the library. Three in a row show how far it is to the shrine."""
+
+    kind, wide, deep, low, tall = "beam", 7.9, 0.56, 3.84, 0.94
+
+    def things(self):
+        w, d, low, top = self.wide, self.deep, self.low, self.low + self.tall
+        t = self.thing()
+        t.face("front", (-w / 2, -d / 2, top), (w, 0, 0), (0, 0, low - top), 2, (0.4, 0.3), until=60)
+        t.face("back", (w / 2, d / 2, top), (-w, 0, 0), (0, 0, low - top), 2, (0.4, 0.3), until=60)
+        t.face("under", (-w / 2, -d / 2, low), (w, 0, 0), (0, d, 0), 2, (0.1, 0.3), until=16)
+        return [t]
+
+    def model(self, kit):
+        w, d, low, tall = self.wide, self.deep, self.low, self.tall
+        up = Move((0, 0, low))
+        kit.box("limestone", (w - 0.3, d - 0.1, tall - 0.2), up @ Move((0, 0, tall / 2 - 0.1)))
+        kit.box("lapis", (w - 0.4, d - 0.16, 0.04), up @ Move((0, 0, 0.0)))
+        for k in range(46):
+            kit.ball("gold", 0.045, up @ Move((kit.rng.uniform(-w / 2 + 0.3, w / 2 - 0.3), kit.rng.uniform(-d / 2 + 0.12, d / 2 - 0.12), -0.02)), (1, 1, 0.5), rings=4, sides=5)
+        kit.box("limestone", (w, d + 0.06, 0.16), up @ Move((0, 0, tall - 0.08)), 1.08)
+        for turn in (0, 180):
+            side = up @ spin(turn) @ Move((0, -d / 2 + 0.05, 0))
+            kit.box("ochre", (w - 0.3, 0.06, 0.1), side @ Move((0, 0, 0.08)))
+            kit.box("gold", (w - 0.3, 0.06, 0.05), side @ Move((0, 0, 0.17)))
+            n = round(w / 0.32)
+            for k in range(n):
+                x = -w / 2 + 0.15 + (k + 0.5) * (w - 0.3) / n
+                kit.box(LEAVES[k % 6], ((w - 0.3) / n - 0.03, 0.08, 0.2), side @ Move((x, 0, tall - 0.29)))
+            winged_sun(kit, side @ Move((0, 0, 0.42)), 2.6, 0.06)
+            for s in (-1, 1):
+                for k, name in enumerate(("eye", "scroll", "ibis", "ankh")):
+                    sign(kit, name, s * (1.65 + 0.58 * k), 0.4, 0.4, side, ("lapis", "ochre", "turquoise")[k % 3], 0.05)
 
 
 class Unfinished(Block):
@@ -1538,26 +1741,44 @@ def clouds(at, rng):
 HOURS = [
     dict(name="day", hero=(255, 250, 236), morning=(1.04, 0.95, 0.78), evening=(0, 0, 0), sky=(0.38, 0.47, 0.62), lamps=0.0, air=(0x2A8ADF, 0x6CC0EE, 0xFBE9C4)),
     dict(name="gold", hero=(255, 212, 166), morning=(0, 0, 0), evening=(1.55, 0.88, 0.36), sky=(0.36, 0.34, 0.5), lamps=0.1, air=(0x4A78C0, 0xF2A874, 0xFFD67A)),
-    dict(name="dusk", hero=(206, 156, 182), morning=(0, 0, 0), evening=(0.4, 0.12, 0.11), sky=(0.24, 0.19, 0.42), lamps=0.8, air=(0x2A1E62, 0x8E4A92, 0xFF8A6A)),
-    dict(name="night", hero=(112, 130, 184), morning=(0.055, 0.085, 0.16), evening=(0, 0, 0), sky=(0.045, 0.07, 0.17), lamps=1.0, air=(0x060A26, 0x122254, 0x2C4A78)),
-    dict(name="last", hero=(214, 156, 130), morning=(0.07, 0.07, 0.13), evening=(0.62, 0.2, 0.05), sky=(0.15, 0.11, 0.18), lamps=1.0, air=(0x140A1E, 0x5A1E2A, 0xE8641E)),
+    dict(name="dusk", hero=(206, 156, 182), morning=(0, 0, 0), evening=(0.4, 0.12, 0.11), sky=(0.24, 0.19, 0.42), lamps=0.8, air=(0x2A1E62, 0x8E4A92, 0xFF8A6A), gain=(1.25, 1.25, 1.25)),
+    dict(name="night", hero=(112, 130, 184), morning=(0.055, 0.085, 0.16), evening=(0, 0, 0), sky=(0.045, 0.07, 0.17), lamps=1.0, air=(0x060A26, 0x122254, 0x2C4A78), gain=(1.6, 1.6, 1.6)),
+    dict(name="last", hero=(214, 156, 130), morning=(0.07, 0.07, 0.13), evening=(0.62, 0.2, 0.05), sky=(0.15, 0.11, 0.18), lamps=1.0, air=(0x140A1E, 0x5A1E2A, 0xE8641E), gain=(1.12, 1.45, 1.5)),
 ]
+
+def seen_from(kind, of, around, sizes, tall, px, until=99):
+    """Pictures of things as they stand, one from each side. `sizes` are how wide they are, from the south and on round by
+    the east."""
+    turn = 360 / len(sizes)
+    return [T.Sprite(f"far{kind}{k}", wide, tall, None, [], px, 0, until, of=of, around=around, view=k * turn, within=turn / 2) for k, wide in enumerate(sizes)]
+
 
 LOTUSES = [(4.3, -11.3, 1.15), (3.0, -12.2, 1.0), (4.9, -12.1, 0.85), (2.4, -11.2, 0.75)]
 BRAZIERS = [
     (-2.5, 10.3), (2.5, 10.3), (6.7, 4.9), (6.2, -4.4), (-8.6, 6.4), (-7.9, -0.9), (-8.3, -5.7), (-2.2, -9.6), (9.0, -9.9),
     (-3.0, 26.2), (3.0, 31.8), (-3.0, 40.6), (3.0, 40.6), (-9.4, 29.2), (9.4, 29.2), (-2.6, -42.0), (2.6, -42.0), (-2.5, -30.2), (2.5, -20.8),
     (-37.6, 2.6), (-28.6, 0.6), (-20.0, 6.8), (18.2, -0.6), (25.6, -5.6), (30.2, 6.6), (39.4, 4.0), (35.0, -8.4), (20.4, 14.6), (-9.8, -21.6),
+    (7.3, 16.6), (2.15, 13.25, 1, Pylon.size[2]),
 ]
 COLUMNS = [(sx * 2.7, y) for y in (3.3, -5.6) for sx in (-1, 1)] + [(-2.4, -13.6), (2.4, -15.0)]
-COLUMNS += [(sx * 2.0, -44.0 + sy * 1.8) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * x, y) for sx in (-1, 1) for x, y in ((4.4, 26.6), (4.4, 31.6), (8.0, 26.6), (8.0, 31.6))]
+COLUMNS += [(sx * 2.0, -44.0 + sy * 1.8) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * x, y) for sx in (-1, 1) for x, y in ((3.4, 18.4), (3.4, 28.9), (3.4, 39.6), (4.4, 26.6), (4.4, 31.6), (8.0, 26.6), (8.0, 31.6))]
 HOUSES = [(-12.0, -12.3, 136), (14.2, 7.0, -90), (10.0, -14.4, -146), (19.4, 2.9, 0), (26.4, 3.2, 0), (16.4, -9.4, 180), (22.2, -9.6, 180), (28.0, -12.2, 160), (44.6, 3.2, -90), (44.8, -5.2, -90)]
 WHITE = (2, 4, 5, 9)
+# The stairs from the library to the top of the east tower: the foot of each flight.
+LOW_FLIGHT, HIGH_FLIGHT = (8.2, 15.2), (14.45, 13.8)
+BEAMS = (18.4, 28.9, 39.6)
 TOWERS = [(-3.9, 12.6), (3.9, 12.6)]
 FLAGS = [(x + s * Pylon.pole, y - Pylon.foot[1] + 0.02, 1, Pylon.size[2] - 0.06) for x, y in TOWERS for s in (-1, 1)]
 GUARDS = [(s * 3.7, y) for y in (-37.6, -33.2, -28.8, -24.4, -20.0) for s in (-1, 1)]
 # The rows of shelves in the library, and how far from the middle they stand.
 SHELVES = [(s * x, y) for y in (18.4, 22.4, 35.6, 39.6) for x in (6.4, 12.9) for s in (-1, 1)]
+SPHINX = (-12.6, -4.1)
+FAR_GUARD = seen_from("guard", ("guard@5",), (GUARDS[5][0], GUARDS[5][1] - 0.45), (1.5, 2.9, 1.5, 2.9), 2.75, 23, 45)
+FAR_SHELVES = seen_from("shelves", ("shelves@5",), SHELVES[4], (5.0, 1.6, 5.0, 1.6), 3.4, 20, 60)
+FAR_OBELISK = seen_from("obelisk", ("obelisk@0",), OBELISK, (2.8,) * 4, 7.05, 14)
+FAR_TOWERS = seen_from("towers", ("pylon@0", "pylon@1", "gate@0", "parapet@0", *(f"sprite-flag@{k}" for k in range(4))), (0, 12.6), (15.0, 14.0, 6.4, 14.0, 15.0, 14.0, 6.4, 14.0), 10.5, 13)
+FAR_SPHINX = seen_from("sphinx", ("sphinx@0",), SPHINX, (6.8, 6.8, 4.4, 6.8, 6.8, 6.8, 4.4, 6.8), 3.6, 18)
+FAR_KIOSK = seen_from("kiosk", ("kiosk@0", *(f"sprite-column@{k}" for k in (6, 7, 8, 9))), (0, -44.0), (5.2, 4.8, 5.2, 4.8), 4.45, 20)
 GRANARIES = [(-20.6, 14.6), (-23.8, 17.2, 0.9), (-20.2, 18.4, 0.85), (-24.2, 13.2, 0.8)]
 
 
@@ -1595,6 +1816,7 @@ def world():
         Obelisk(*OBELISK), *[Pylon(x, y) for x, y in TOWERS], Gate(0, 12.6), Jars(-5.6, 9.4, 14), Sphinx(-10.6, -3.4, 107.8), *houses,
         Stall(34.2, 6.4, 0), FruitStall(39.4, -7.4, 200), *[Jars(x, y) for x, y in SHELVES], Shrine(0, 42.9), *round_precinct(),
         *[Guard(x, y) for x, y in GUARDS], Kiosk(0, -44.0), Unfinished(*YARD, 24),
+        LowFlight(*LOW_FLIGHT), HighFlight(*HIGH_FLIGHT, 180), Rest(HIGH_FLIGHT[0] + 0.625, HIGH_FLIGHT[1]), Parapet(*TOWERS[1]), *[Beam(0, y) for y in BEAMS],
     ]
     sprites = [
         T.Sprite("datepalm", 4.6, 6.0, date_palm, [
@@ -1620,10 +1842,11 @@ def world():
         T.Sprite("dune", 7.2, 1.7, dune, rim(), 24, 1.4, 70),
         T.Sprite("well", 2.4, 2.5, well, [MARKET], 42, 1.0, 50, solid=(1.1, 0.9)),
         T.Sprite("blocks", 2.9, 1.75, blocks, [(19.2, 21.8), (28.0, 18.2, 0.9), (21.4, 25.2, 0.85)], 36, 0.5, 40, solid=(1.0, 1.2)),
+        *FAR_GUARD, *FAR_SHELVES, *FAR_OBELISK, *FAR_TOWERS, *FAR_SPHINX, *FAR_KIOSK,
         T.Sprite("farhouse", 5.0, 4.3, far_house, [], 30, 2.0),
         T.Sprite("farwhite", 5.0, 4.3, far_white, [], 30, 2.0),
     ]
-    lamps = [(x, y, 2.9, 100, 0xFFA648, 0.25) for x, y in BRAZIERS]
+    lamps = [(x, y, 2.9 + (up[1] if up else 0), 100, 0xFFA648, 0.25) for x, y, *up in BRAZIERS]
     lamps += [(35.0, 5.2, 1.7, 26, 0xFFC26B, 0.2), (39.0, -6.2, 1.7, 26, 0xFFC26B, 0.2), (-5.2, 7.9, 1.9, 34, 0xFFC26B, 0.3), (0, 10.6, 3.2, 60, 0xFFC26B, 0.3), (0, 14.6, 3.2, 60, 0xFFC26B, 0.3), (-9.4, -3.0, 0.9, 24, 0xFFB55C, 0.2), (0, 40.6, 2.6, 60, 0xFFC26B, 0.3), (0, -44, 2.4, 60, 0xFFC26B, 0.3)]
     lamps += [(x + 0.58, y - 0.3, 1.2, 14, 0xFFC26B, 0.1) for x, y in [(-1.9, 24.3), (1.9, 24.3), (-6.2, 29.1), (6.2, 29.1), (-1.9, 33.6), (11.4, 32.0)]]
     # Somebody is reading late between each two rows.
@@ -1632,7 +1855,11 @@ def world():
         a = math.radians(turn)
         lamps.append((x + 2.9 * math.sin(a), y - 2.9 * math.cos(a), 1.8, 24, 0xFFB55C, 0.15))
     groups = [T.Group(x, y, 21, ("whitehouse",) if k in WHITE else ("house",), 1, "farwhite" if k in WHITE else "farhouse") for k, (x, y, _) in enumerate(HOUSES)]
-    lamps += [(T.STUDIO + 40 * k, -3.4, 2.4, 60, 0xFFB55C, 0.2) for k, sprite in enumerate(sprites) if not sprite.at]
+    views = lambda some: tuple(s.kind for s in some)
+    groups += [T.Group(x, y - 0.45, 10, ("guard",), 1, views(FAR_GUARD)) for x, y in GUARDS] + [T.Group(x, y, 13, ("shelves",), 1, views(FAR_SHELVES)) for x, y in SHELVES]
+    groups += [T.Group(*OBELISK, 20, ("obelisk",), 1, views(FAR_OBELISK)), T.Group(0, 12.6, 25, ("pylon", "gate", "flag", "parapet"), 7, views(FAR_TOWERS))]
+    groups += [T.Group(*SPHINX, 16, ("sphinx",), 4, views(FAR_SPHINX)), T.Group(0, -44.0, 17, ("kiosk", "column"), 3, views(FAR_KIOSK))]
+    lamps += [(T.STUDIO + 40 * k, -3.4, 2.4, 60, 0xFFB55C, 0.2) for k, sprite in enumerate(sprites) if not sprite.at and not sprite.of]
     return T.World(
         "house", pieces, sprites, HOURS, ground, far, lamps,
         paints=dict(
@@ -1650,6 +1877,7 @@ def world():
             (-10, 29, 5), (10, 29, 5), (-15, 5, 3), (-21, 5, 4), (-29, 3, 5), (-35, 3, 4), (-19, 12, 4), (-12, -23, 5), (-20, -24, 4), (15, -3.2, 3), (22, -3.2, 4), (30, -3, 4), (35, -1.6, 7), (22.8, 9, 2.5), (22, 18, 6)],
         fine=[(0, 0, 10.5), (0, 6, 7), (-9.4, 0, 3), (3.4, -10.4, 2.5), (0, -39, 3), (0, -28, 2.5), (0, 16, 2.5), (0, 24, 4), (0, 29, 6), (0, 39, 3), (-32.6, 3, 5), (35, -0.5, 6), (33.6, 3.4, 3), (22.6, 17.6, 3), (-6.4, 20.4, 3)],
         outside=lambda x, y: not on_map(x, y) or shore(x, y) < 0.5,
-        edge=(20.0, -44.0), half=HALF, away=200.0, landmarks=("pylon", "gate", "obelisk", "flag"), groups=groups,
+        edge=(20.0, -44.0), half=HALF, away=200.0, landmarks=("pylon", "gate", "obelisk", "flag", "parapet"), groups=groups,
+        lookouts=[(TOWERS[1][0] + dx, TOWERS[1][1] + dy, Pylon.size[2] + T.EYE) for dx in (-1.5, 0, 1.5) for dy in (-3, 0, 3)] + [(x, 14.5, 3.3 + T.EYE) for x in (9.0, 12.0, 14.8)],
         suns=dict(morning=sun_over(MORNING_TIP), evening=sun_over(EVENING_TIP)),
     )

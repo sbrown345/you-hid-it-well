@@ -63,11 +63,15 @@ function fellChunks() as Array<ResourceId?> {
     ] as Array<ResourceId?>;
 }
 
+// The heights to stand at, and then those for the camera.
 function fellGrounds() as Array<ResourceId?> {
     return [
     null, Rez.JsonData.FellGround1x0, Rez.JsonData.FellGround2x0, Rez.JsonData.FellGround3x0, null, null, Rez.JsonData.FellGround1x1, Rez.JsonData.FellGround2x1,
     Rez.JsonData.FellGround3x1, null, Rez.JsonData.FellGround0x2, Rez.JsonData.FellGround1x2, Rez.JsonData.FellGround2x2, Rez.JsonData.FellGround3x2, null, null,
     Rez.JsonData.FellGround1x3, Rez.JsonData.FellGround2x3, Rez.JsonData.FellGround3x3, null, null, Rez.JsonData.FellGround1x4, Rez.JsonData.FellGround2x4, Rez.JsonData.FellGround3x4,
-    null
+    null, null, Rez.JsonData.FellRoomy1x0, Rez.JsonData.FellRoomy2x0, Rez.JsonData.FellRoomy3x0, null, null, Rez.JsonData.FellRoomy1x1,
+    Rez.JsonData.FellRoomy2x1, Rez.JsonData.FellRoomy3x1, null, Rez.JsonData.FellRoomy0x2, Rez.JsonData.FellRoomy1x2, Rez.JsonData.FellRoomy2x2, Rez.JsonData.FellRoomy3x2, null,
+    null, Rez.JsonData.FellRoomy1x3, Rez.JsonData.FellRoomy2x3, Rez.JsonData.FellRoomy3x3, null, null, Rez.JsonData.FellRoomy1x4, Rez.JsonData.FellRoomy2x4,
+    Rez.JsonData.FellRoomy3x4, null
     ] as Array<ResourceId?>;
 }

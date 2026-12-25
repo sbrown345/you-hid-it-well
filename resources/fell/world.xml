@@ -334,34 +334,50 @@
     <jsonData id="FellChunks" filename="chunks.json"/>
     <jsonData id="FellChunk1x0" filename="chunk1x0.json"/>
     <jsonData id="FellGround1x0" filename="ground1x0.json"/>
+    <jsonData id="FellRoomy1x0" filename="roomy1x0.json"/>
     <jsonData id="FellChunk2x0" filename="chunk2x0.json"/>
     <jsonData id="FellGround2x0" filename="ground2x0.json"/>
+    <jsonData id="FellRoomy2x0" filename="roomy2x0.json"/>
     <jsonData id="FellChunk3x0" filename="chunk3x0.json"/>
     <jsonData id="FellGround3x0" filename="ground3x0.json"/>
+    <jsonData id="FellRoomy3x0" filename="roomy3x0.json"/>
     <jsonData id="FellChunk1x1" filename="chunk1x1.json"/>
     <jsonData id="FellGround1x1" filename="ground1x1.json"/>
+    <jsonData id="FellRoomy1x1" filename="roomy1x1.json"/>
     <jsonData id="FellChunk2x1" filename="chunk2x1.json"/>
     <jsonData id="FellGround2x1" filename="ground2x1.json"/>
+    <jsonData id="FellRoomy2x1" filename="roomy2x1.json"/>
     <jsonData id="FellChunk3x1" filename="chunk3x1.json"/>
     <jsonData id="FellGround3x1" filename="ground3x1.json"/>
+    <jsonData id="FellRoomy3x1" filename="roomy3x1.json"/>
     <jsonData id="FellChunk0x2" filename="chunk0x2.json"/>
     <jsonData id="FellGround0x2" filename="ground0x2.json"/>
+    <jsonData id="FellRoomy0x2" filename="roomy0x2.json"/>
     <jsonData id="FellChunk1x2" filename="chunk1x2.json"/>
     <jsonData id="FellGround1x2" filename="ground1x2.json"/>
+    <jsonData id="FellRoomy1x2" filename="roomy1x2.json"/>
     <jsonData id="FellChunk2x2" filename="chunk2x2.json"/>
     <jsonData id="FellGround2x2" filename="ground2x2.json"/>
+    <jsonData id="FellRoomy2x2" filename="roomy2x2.json"/>
     <jsonData id="FellChunk3x2" filename="chunk3x2.json"/>
     <jsonData id="FellGround3x2" filename="ground3x2.json"/>
+    <jsonData id="FellRoomy3x2" filename="roomy3x2.json"/>
     <jsonData id="FellChunk1x3" filename="chunk1x3.json"/>
     <jsonData id="FellGround1x3" filename="ground1x3.json"/>
+    <jsonData id="FellRoomy1x3" filename="roomy1x3.json"/>
     <jsonData id="FellChunk2x3" filename="chunk2x3.json"/>
     <jsonData id="FellGround2x3" filename="ground2x3.json"/>
+    <jsonData id="FellRoomy2x3" filename="roomy2x3.json"/>
     <jsonData id="FellChunk3x3" filename="chunk3x3.json"/>
     <jsonData id="FellGround3x3" filename="ground3x3.json"/>
+    <jsonData id="FellRoomy3x3" filename="roomy3x3.json"/>
     <jsonData id="FellChunk1x4" filename="chunk1x4.json"/>
     <jsonData id="FellGround1x4" filename="ground1x4.json"/>
+    <jsonData id="FellRoomy1x4" filename="roomy1x4.json"/>
     <jsonData id="FellChunk2x4" filename="chunk2x4.json"/>
     <jsonData id="FellGround2x4" filename="ground2x4.json"/>
+    <jsonData id="FellRoomy2x4" filename="roomy2x4.json"/>
     <jsonData id="FellChunk3x4" filename="chunk3x4.json"/>
     <jsonData id="FellGround3x4" filename="ground3x4.json"/>
+    <jsonData id="FellRoomy3x4" filename="roomy3x4.json"/>
 </resources>

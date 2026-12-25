@@ -65,17 +65,14 @@ const GROUNDS_HELD = 6;
 const SCAN_EVERY = 9;
 const PART_OPENED = 0.15;
 
-// The heights of a chunk.
+// The heights of a chunk, to stand at or for the camera.
 class Heights {
     var key as Number;
-    var ground as ByteArray;
-    var roomy as ByteArray;
+    var map as ByteArray;
 
     function initialize(which as Number, id as ResourceId) {
         key = which;
-        var book = WatchUi.loadResource(id) as Dictionary;
-        ground = unpack(book["ground"] as String);
-        roomy = unpack(book["roomy"] as String);
+        map = unpack((WatchUi.loadResource(id) as Dictionary<String, String>).values()[0] as String);
     }
 }
 
@@ -86,6 +83,8 @@ class World {
     var floor as Floor;
     var sky as Sky;
     var town as Town;
+    var lights as Lights;
+    var stairs as Boolean;
     var width as Number;
     var height as Number;
     // Metres from the middle to each edge, and how many chunks lie side by side.
@@ -97,8 +96,8 @@ class World {
     private var mGroundIds as Array<ResourceId?>;
     // The heights that were used last come first.
     private var mGrounds as Array<Heights> = [] as Array<Heights>;
-    // The one that was asked last.
-    private var mLatest as Heights?;
+    // Those that were asked last: one to stand at and one for the camera.
+    private var mLatest as Array<Heights?> = [null, null] as Array<Heights?>;
     private var mScan as Number = 0;
     private var mLoaded as Number = 0;
     // Where the hero was when there was nothing left to load.
@@ -108,6 +107,7 @@ class World {
 
     function initialize(which as String, wide as Number, tall as Number, hour as Number) {
         name = which;
+        stairs = $.hasStairs(which);
         width = wide;
         height = tall;
         var kit = $.worldKit(which);
@@ -118,10 +118,11 @@ class World {
         mGroundIds = kit[4] as Array<ResourceId?>;
         mChunks = new Array<Chunk?>[mIds.size()];
         shop = new Shop(book, kit[1] as Array<ResourceId>, kit[2] as Array<ResourceId>, hour);
-        floor = new Floor(wide, tall, shop, book, $.under(which), $.softOf(which), across);
+        lights = new Lights(shop, book["fires"] as Array<Array<Float>>?);
+        floor = new Floor(wide, tall, shop, lights, book, $.under(which), $.softOf(which), across);
         sky = new Sky(wide, tall, shop, (book["away"] as Numeric).toFloat());
         var sights = $.sightsOf(which);
-        town = new Town(wide, shop, book, sights == null ? null : new Sights(sights, half));
+        town = new Town(wide, shop, book, sights == null ? null : new Sights(sights, half), lights);
         shop.stock(floor, sky, town);
         floor.stand(self);
         // Landmarks are never let go of.
@@ -130,11 +131,12 @@ class World {
 
     function close() as Void {
         floor.stand(null);
+        town.close();
         shop.close();
     }
 
     private function grown(chunk as Chunk) as Void {
-        while (chunk.grow(town.shapes)) {}
+        while (chunk.grow(town.shapes, town.listed())) {}
         town.add(chunk);
     }
 
@@ -152,7 +154,7 @@ class World {
     private function step(x as Float, y as Float, reach as Float) as Boolean {
         var growing = mGrowing;
         if (growing != null) {
-            if (!growing.grow(town.shapes)) {
+            if (!growing.grow(town.shapes, town.listed())) {
                 town.add(growing);
                 mGrowing = null;
             }
@@ -208,9 +210,10 @@ class World {
             }
         }
         if (mScan % SCAN_EVERY != 3) { return; }
-        // The heights of the next chunk too, before anybody needs them.
+        // The heights of the next chunk too, before anybody needs them. The camera comes after the hero.
+        if (fetch(x, y, across * across)) { return; }
         for (var side = -1; side <= 1; side += 2) {
-            if (fetch(x + side * ARRIVE_REACH, y) || fetch(x, y + side * ARRIVE_REACH)) { return; }
+            if (fetch(x + side * ARRIVE_REACH, y, 0) || fetch(x, y + side * ARRIVE_REACH, 0)) { return; }
         }
     }
 
@@ -241,6 +244,8 @@ class World {
         if (mLoaded == 0 && gather(mEye.x, mEye.y, ms)) { return PART_OPENED / 2; }
         if (mLoaded == 0) { floor.look(mEye); }
         var first = floor.pieces();
+        // What the eyes open on comes before all else.
+        if (mLoaded >= first + FAR_PIECES && town.knows(mEye)) { town.list(mEye, 0.0); }
         while (System.getTimer() < until) {
             var k = mLoaded;
             if (k < first) {
@@ -248,7 +253,8 @@ class World {
             } else if (k < first + FAR_PIECES) {
                 sky.hang(k - first);
             } else {
-                var next = town.stale();
+                var next = town.dull();
+                if (next == null) { next = town.stale(); }
                 if (next == null) { return 1.0; }
                 shop.sketch(next);
             }
@@ -278,14 +284,16 @@ class World {
         var across = self.across;
         if (i >= across || j >= across) { return beyond; }
         var key = j * across + i;
-        var held = mLatest;
+        var kind = forCamera ? 1 : 0;
+        if (forCamera) { key += across * across; }
+        var held = mLatest[kind];
         if (held == null || held.key != key) {
             held = heights(key);
             if (held == null) { return beyond; }
-            mLatest = held;
+            mLatest[kind] = held;
         }
         var at = ((south - j * CHUNK_METRES) / GROUND_STEP).toNumber() * GROUND_ACROSS + ((east - i * CHUNK_METRES) / GROUND_STEP).toNumber();
-        return (forCamera ? held.roomy : held.ground)[at] * GROUND_UNIT;
+        return held.map[at] * GROUND_UNIT;
     }
 
     private function heights(key as Number) as Heights? {
@@ -298,18 +306,23 @@ class World {
             mGrounds[0] = one;
             return one;
         }
-        if (mGrounds.size() >= GROUNDS_HELD) { mGrounds = mGrounds.slice(0, GROUNDS_HELD - 1); }
+        if (mGrounds.size() >= GROUNDS_HELD) {
+            // What is in use stays, or it would be held as one more.
+            var last = GROUNDS_HELD - 1;
+            while (mLatest.indexOf(mGrounds[last]) >= 0) { last--; }
+            mGrounds.remove(mGrounds[last]);
+        }
         var fresh = new Heights(key, id);
         mGrounds = ([fresh] as Array<Heights>).addAll(mGrounds);
         return fresh;
     }
 
-    // True when a chunk's heights had to be loaded for this place.
-    private function fetch(x as Float, y as Float) as Boolean {
+    // True when a chunk's heights had to be loaded for this place. Those for the camera come after all others.
+    private function fetch(x as Float, y as Float, first as Number) as Boolean {
         var i = ((x + half) / CHUNK_METRES).toNumber();
         var j = ((half - y) / CHUNK_METRES).toNumber();
         if (!exists(i, j)) { return false; }
-        var key = j * across + i;
+        var key = first + j * across + i;
         for (var k = 0; k < mGrounds.size(); k++) { if (mGrounds[k].key == key) { return false; } }
         heights(key);
         return true;

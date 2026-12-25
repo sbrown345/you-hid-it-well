@@ -40,8 +40,9 @@ function betweenChunks() as Array<ResourceId?> {
     ] as Array<ResourceId?>;
 }
 
+// The heights to stand at, and then those for the camera.
 function betweenGrounds() as Array<ResourceId?> {
     return [
-    Rez.JsonData.BetweenGround0x0, Rez.JsonData.BetweenGround1x0, Rez.JsonData.BetweenGround0x1, Rez.JsonData.BetweenGround1x1
+    Rez.JsonData.BetweenGround0x0, Rez.JsonData.BetweenGround1x0, Rez.JsonData.BetweenGround0x1, Rez.JsonData.BetweenGround1x1, Rez.JsonData.BetweenRoomy0x0, Rez.JsonData.BetweenRoomy1x0, Rez.JsonData.BetweenRoomy0x1, Rez.JsonData.BetweenRoomy1x1
     ] as Array<ResourceId?>;
 }
