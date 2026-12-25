@@ -226,13 +226,13 @@ def load(name):
 
 def strips(near, far):
     """The strips' edges between two distances. One scale serves a whole strip, so at its ends what lies at the side of
-    the round screen is out of place by some pixels: 7 near the camera, and up to 19 where the floor is small."""
+    the round screen is out of place by some pixels: 5 near the camera, and up to 19 where the floor is small."""
     out = [near]
     while out[-1] < far:
         down = FOCAL / out[-1]
         y = min(HORIZON + down, SCREEN - 24)
         half = math.sqrt(max((SCREEN / 2) ** 2 - (y - SCREEN / 2) ** 2, 1))
-        off = 7 if down > 120 else 7 + (120 - down) / 100 * 12
+        off = 5 if down > 107 else 7 + (120 - down) / 100 * 12
         out.append(out[-1] * (1 + min(2 * off / half, 0.2)))
     fit = math.log(far / near) / math.log(out[-1] / near)
     return [near * (n / near) ** fit for n in out]

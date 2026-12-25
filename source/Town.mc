@@ -31,10 +31,9 @@ const VIEW_SLOPE = 0.73;
 const LIST_SLOPE = 0.9;
 // Metres of room round what is listed, for the steps until the next list.
 const LIST_SPARE = 1.0;
-// What is listed is a number: how far off, then which chunk, then which of its things. The last chunk is the actors'.
+// What is listed is a number: how far off, then which chunk, then which of its things.
 const SORT_BY = 4096;
 const SORT_EACH = 64;
-const ACTORS = 63;
 // Places are kept in one number each: 11 bits east and 11 north of the chunk's middle, and the radius, in sixteenths of a metre.
 const PLACE_UNIT = 16.0;
 const PLACE_HALF = 64.0;
@@ -42,11 +41,51 @@ const PLACE_HALF = 64.0;
 const ACTOR_REACH = 45.0;
 // How much of the pictures at half size is kept. The rest goes, what was seen longest ago first.
 const SMALL_BYTES = 650000;
-// What an entry of the draw list is. An actor is its own number.
+// Every face and every sprite has one entry, and what is seen is a list of those. It says what it is: one of these, or for
+// something round its picture's height and width in 8 bits each, how far its foot reaches forward in 5 and how high it
+// stands in 9, and GLOWS.
 const WALL = -2;
 const SLOPE = -3;
-const SHAPE = -4;
-const SHAPE_KIND = 0;
+// What art/sights.py lists may turn its back, and what has two sides mustn't be left out for that.
+const WALL_BOTH = -4;
+const SLOPE_BOTH = -5;
+const FOOT_UNIT = 10.0;
+const LIFT_UNIT = 32.0;
+const LIFT_LEAST = 1.0;
+const GLOWS = 0x40000000;
+const ENTRY_KIND = 0;
+const ENTRY_X = 1;
+const ENTRY_Y = 2;
+// Of a face its pictures, their width and height, the way right and its height, or for a slope half its longer diagonal.
+const ENTRY_PIECES = 3;
+const ENTRY_WIDE = 4;
+const ENTRY_HIGH = 5;
+const ENTRY_Z = 6;
+const ENTRY_TALL = 7;
+const ENTRY_RIGHT = 8;
+const ENTRY_UP = 9;
+// Of something round the metres to a pixel of its picture, that picture, what of its first number doesn't come from the
+// picture, how tall it is, and whether it is RAISED.
+const ENTRY_METRES = 3;
+const ENTRY_PICTURE = 4;
+const ENTRY_PACKED = 5;
+const ENTRY_RAISED = 8;
+// The light its small pictures were painted under, whose they are, its group, and the circle it stands in.
+const ENTRY_STAMP = 10;
+const ENTRY_FACE = 11;
+const ENTRY_GROUP = 12;
+const ENTRY_EAST = 13;
+const ENTRY_NORTH = 14;
+const ENTRY_RADIUS = 15;
+// Entries of art/sights.py.
+const SIGHT_NEAR = 0x8000000;
+const SIGHT_GROUPED = 0x10000000;
+const SIGHT_SLOTS = 32;
+// Somebody's half width in metres, and somebody's index in one number with how far off they are.
+const ACTOR_HALF = 0.5;
+const ACTOR_BITS = 6;
+// A list goes from far to near as seen from the middle of a cell, so its order can be this many metres out.
+const OUT_OF_ORDER = 1.2;
 const WALL_SIZE = 10;
 const ALL_HOURS = 31;
 const GLOW_FROM = 0.3;
@@ -68,7 +107,7 @@ const RAISED = 2.0;
 // Metres to the right of the camera, ahead of it and below it.
 typedef Corner as [Float, Float, Float];
 typedef Spot as [Float, Float];
-typedef Listed as Array<Float> or Array<Picture> or Picture or Number;
+typedef Entry as Array<Array<Picture> or Picture or Numeric or Face or Null>;
 
 // A rectangle of the world, or something round that always shows its front.
 class Face {
@@ -98,11 +137,13 @@ class Face {
     var metresWide as Float = 0.0;
     var metresHigh as Float = 0.0;
     var foot as Float = 0.0;
+    // Nothing shows through it.
+    var solid as Boolean = false;
+    // What Town draws of it, or for something round of each that looks like this.
+    var entry as Entry?;
+    var entries as Array<Entry> = [] as Array<Entry>;
     // Its chunk was let go of.
     var gone as Boolean = false;
-    // For something round: what the list that is being made shows of it, and its height.
-    var shown as Picture?;
-    var shownHigh as Number = 0;
     var glowHigh as Float = 0.0;
     var glowWide as Float = 0.0;
 
@@ -140,7 +181,7 @@ class Face {
     }
 
     function smallBytes() as Number {
-        return (whole ? 2 : 4) * smallWide * smallHigh;
+        return 2 * small.size() * smallWide * smallHigh;
     }
 }
 
@@ -155,17 +196,19 @@ class Town {
     var buried as Boolean = false;
     private var mShop as Shop;
     private var mChunks as Array<Chunk> = [] as Array<Chunk>;
+    // Their entries by their slots, and what is seen from where, if that is baked.
+    private var mTables as Array<Array<Entry>?> = new Array<Array<Entry>?>[SIGHT_SLOTS];
+    private var mSights as Sights?;
+    private var mSpot as Number = NO_SIGHT;
     private var mSmalls as Array<Face> = [] as Array<Face>;
     private var mSmallBytes as Number = 0;
-    // For each face: what it is, its numbers, its pictures and their width and height. For each shape: that it is one, its
-    // numbers, its picture and the picture's height. Else an actor.
-    private var mList as Array<Listed> = [] as Array<Listed>;
+    private var mList as Array<Entry> = [] as Array<Entry>;
     private var mOrder as Array<Number> = [] as Array<Number>;
     private var mLead as Float = 0.0;
     private var mLarge as Array<Face> = [] as Array<Face>;
     private var mReach as Float = LARGE_REACH;
     private var mFrame as Number = 1;
-    // Something on the list has got a picture, or a better one, since it was made.
+    // Something is there now that belongs on the list.
     var fresh as Boolean = false;
     // What was sorted is gone, because a chunk was let go of. It can't be picked from until it is sorted again.
     var torn as Boolean = false;
@@ -178,12 +221,15 @@ class Town {
     private var mNear as Array<Number> = [] as Array<Number>;
     // Something of it isn't painted yet.
     private var mUnready as Array<Boolean> = [] as Array<Boolean>;
+    // A group is near enough to show itself, but doesn't yet.
+    private var mArriving as Boolean = false;
     private var mWantedFar as Float = NOT_SEEN;
     private var mWidth as Number;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     private var mLook as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
 
-    function initialize(width as Number, height as Number, shop as Shop, book as Dictionary) {
+    function initialize(width as Number, shop as Shop, book as Dictionary, sights as Sights?) {
+        mSights = sights;
         mWidth = width;
         mShop = shop;
         mLook = {:transform => mMatrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
@@ -215,41 +261,57 @@ class Town {
 
     function add(chunk as Chunk) as Void {
         mChunks.add(chunk);
+        mTables[chunk.slot % SIGHT_SLOTS] = chunk.entries;
+        for (var i = chunk.faces.size(); i < chunk.entries.size(); i++) {
+            var entry = chunk.entries[i];
+            var shape = entry[ENTRY_FACE] as Face;
+            shape.entries.add(entry);
+            wear(entry);
+        }
+        fresh = true;
         mStale = [0, 0, 0] as Array<Number>;
     }
 
     // Lets go of a chunk. The list of what is seen may still have some of it until it is made again.
     function drop(chunk as Chunk) as Void {
         mChunks.remove(chunk);
+        mTables[chunk.slot % SIGHT_SLOTS] = null;
         mStale = [0, 0, 0] as Array<Number>;
         mOrder = [] as Array<Number>;
         torn = true;
+        for (var i = chunk.faces.size(); i < chunk.entries.size(); i++) {
+            var shape = chunk.entries[i][ENTRY_FACE] as Face;
+            shape.entries.remove(chunk.entries[i]);
+        }
         for (var i = 0; i < chunk.things.size(); i++) {
             var own = chunk.things[i];
             for (var k = 0; k < own.size(); k++) {
                 var face = own[k];
                 face.gone = true;
                 if (face.large != null) {
+                    face.large = null;
                     bytes -= face.bytes();
                     mLarge.remove(face);
                 }
-                if (face.small.size() > 0) { fold(face); }
+                if (face.small.size() > 0) {
+                    fold(face);
+                } else {
+                    dress(face);
+                }
                 if (wanted == face) { wanted = null; }
             }
         }
     }
 
-    // How many people, shapes, walls and slopes were on the last list.
+    // How many shapes, walls and slopes were on the last list.
     function seen() as String {
-        var many = [0, 0, 0, 0] as Array<Number>;
-        var i = 0;
-        while (i < mList.size()) {
-            var kind = mList[i] as Number;
-            var which = kind >= 0 ? 0 : kind == SHAPE ? 1 : kind == WALL ? 2 : 3;
+        var many = [0, 0, 0] as Array<Number>;
+        for (var i = 0; i < mList.size(); i++) {
+            var kind = mList[i][ENTRY_KIND] as Number;
+            var which = kind >= 0 ? 0 : kind == WALL || kind == WALL_BOTH ? 1 : 2;
             many[which] += 1;
-            i += kind >= 0 ? 1 : kind == SHAPE ? 4 : 5;
         }
-        return many[0] + "/" + many[1] + "/" + many[2] + "/" + many[3];
+        return many[0] + "/" + many[1] + "/" + many[2];
     }
 
     // How many faces there are to paint.
@@ -262,29 +324,67 @@ class Town {
         return out;
     }
 
+    // Puts a face's best pictures in its entry, or a shape's in the entries of all that look like it.
+    private function dress(face as Face) as Void {
+        var entry = face.entry;
+        if (entry != null) {
+            var pieces = face.large;
+            if (pieces == null) { pieces = face.small; }
+            entry[ENTRY_PIECES] = pieces;
+            entry[ENTRY_STAMP] = face.smallStamp;
+            if (pieces.size() > 0) {
+                entry[ENTRY_WIDE] = pieces[0].getWidth();
+                entry[ENTRY_HIGH] = pieces[0].getHeight();
+            }
+            return;
+        }
+        for (var i = 0; i < face.entries.size(); i++) { wear(face.entries[i]); }
+    }
+
+    private function wear(entry as Entry) as Void {
+        var shape = entry[ENTRY_FACE] as Face;
+        var pieces = shape.large;
+        if (pieces == null) { pieces = shape.small; }
+        entry[ENTRY_STAMP] = shape.smallStamp;
+        if (pieces.size() == 0 || shape.hours & (1 << mShop.hour) == 0) {
+            entry[ENTRY_PICTURE] = null;
+            return;
+        }
+        var picture = pieces[0];
+        var high = picture.getHeight();
+        entry[ENTRY_KIND] = (entry[ENTRY_PACKED] as Number) | high | (picture.getWidth() << 8);
+        entry[ENTRY_METRES] = (entry[ENTRY_TALL] as Float) / high;
+        entry[ENTRY_PICTURE] = picture;
+    }
+
     // Takes a face's pictures at half size.
     function hold(face as Face, pieces as Array<Picture>) as Void {
         if (face.gone) { return; }
-        if (face.small.size() == 0) {
-            mSmalls.add(face);
-            mSmallBytes += face.smallBytes();
-        }
+        if (face.small.size() == 0) { mSmalls.add(face); }
+        mSmallBytes -= face.smallBytes();
         face.small = pieces;
+        mSmallBytes += face.smallBytes();
         face.smallStamp = mShop.stamp;
-        if (face.seen == mFrame) { fresh = true; }
+        dress(face);
+        if (mSmallBytes <= SMALL_BYTES) { return; }
+        for (var i = 0; i < mList.size(); i++) {
+            var listed = mList[i][ENTRY_FACE] as Face;
+            listed.seen = mFrame;
+        }
         while (mSmallBytes > SMALL_BYTES) {
             var worst = mSmalls[0];
             for (var i = 1; i < mSmalls.size(); i++) { if (mSmalls[i].seen < worst.seen) { worst = mSmalls[i]; } }
-            if (worst.seen >= mFrame - 1) { return; }
+            if (worst.seen == mFrame) { return; }
             fold(worst);
         }
     }
 
     private function fold(face as Face) as Void {
+        mSmallBytes -= face.smallBytes();
         face.small = [] as Array<Picture>;
         face.smallStamp = 0;
-        mSmallBytes -= face.smallBytes();
         mSmalls.remove(face);
+        dress(face);
     }
 
     // Takes a face's full-size pictures, and lets go of others' when they get too many.
@@ -295,7 +395,7 @@ class Town {
             mLarge.add(face);
         }
         face.large = pieces;
-        fresh = true;
+        dress(face);
         while (bytes > LARGE_BYTES) {
             var worst = mLarge[0];
             var most = -1.0;
@@ -308,6 +408,7 @@ class Town {
                 }
             }
             worst.large = null;
+            dress(worst);
             bytes -= worst.bytes();
             mLarge.remove(worst);
             if (most < NOT_SEEN) { mReach = most * 0.95; }
@@ -344,9 +445,13 @@ class Town {
     function fade() as Void {
         mStale = [0, 0, 0] as Array<Number>;
         mDull = [] as Array<Face>;
-        for (var i = 0; i < mLarge.size(); i++) { mLarge[i].large = null; }
+        for (var i = 0; i < mLarge.size(); i++) {
+            mLarge[i].large = null;
+            dress(mLarge[i]);
+        }
         mLarge = [];
         bytes = 0;
+        for (var i = 0; i < shapes.size(); i++) { if (shapes[i].hours != ALL_HOURS) { dress(shapes[i]); } }
     }
 
     private function want(face as Face, large as Boolean, far as Float) as Void {
@@ -360,8 +465,90 @@ class Town {
     // Lists what the camera sees, farthest first. Little of that changes from one frame to the next.
     // It looks a little to the side the camera turns to, by `lead`.
     function list(eye as Eye, lead as Float) as Void {
+        if (recall(eye)) { return; }
         sort(eye, lead);
         pick(eye);
+    }
+
+    // Whether what is seen from here is baked.
+    function knows(eye as Eye) as Boolean {
+        var sights = mSights;
+        return sights != null && sights.spot(eye) != NO_SIGHT;
+    }
+
+    // Whether the camera sees something else than when that was listed last.
+    function moved(eye as Eye) as Boolean {
+        return (mSights as Sights).spot(eye) != mSpot;
+    }
+
+    function prepare(eye as Eye) as Void {
+        var sights = mSights;
+        if (sights != null) { sights.prepare(eye); }
+    }
+
+    // Lists what art/sights.py found is seen from here. False when it doesn't say.
+    function recall(eye as Eye) as Boolean {
+        var sights = mSights;
+        if (sights == null) { return false; }
+        var spot = sights.spot(eye);
+        var row = spot == NO_SIGHT ? null : sights.list(spot);
+        mSpot = spot;
+        if (row == null) { return false; }
+        begin(eye);
+        torn = false;
+        var bit = 1 << (spot % SIGHT_WAYS);
+        var stamp = mShop.stamp;
+        var out = [] as Array<Entry>;
+        var tables = mTables;
+        var count = row.size();
+        for (var n = 0; n < count; n++) {
+            var sight = row[n];
+            if (sight & bit == 0) { continue; }
+            var table = tables[sight >> 22 & 31];
+            if (table == null) { continue; }
+            var entry = table[sight >> 16 & 63];
+            if (sight >= SIGHT_NEAR) {
+                if (!near(entry, sight, eye)) { continue; }
+            } else if (entry[ENTRY_STAMP] != stamp) {
+                // Nothing is as far off as this. It only keeps the order.
+                want(entry[ENTRY_FACE] as Face, false, LARGE_REACH + count - n);
+                mDull.add(entry[ENTRY_FACE] as Face);
+            }
+            out.add(entry);
+        }
+        mList = out;
+        fresh = mArriving;
+        return true;
+    }
+
+    // Whether something shows that is near or belongs to a group. Asks for the pictures it lacks.
+    private function near(entry as Entry, sight as Number, eye as Eye) as Boolean {
+        var face = entry[ENTRY_FACE] as Face;
+        var dx = (entry[ENTRY_EAST] as Float) - eye.x;
+        var dy = (entry[ENTRY_NORTH] as Float) - eye.y;
+        var far = Math.sqrt(dx * dx + dy * dy).toFloat();
+        if (sight >= SIGHT_GROUPED) {
+            var group = entry[ENTRY_GROUP] as Number;
+            if (group < 0 && mNear[-group - 1] == GROUP_NEAR) { return false; }
+            if (group > 0 && mNear[group - 1] != GROUP_NEAR) {
+                if (mNear[group - 1] == GROUP_COMING && face.small.size() == 0) {
+                    want(face, false, far);
+                    mDull.add(face);
+                    mUnready[group - 1] = true;
+                }
+                return false;
+            }
+        }
+        var radius = entry[ENTRY_RADIUS] as Float;
+        // The camera is inside it, or brushes past it.
+        if (face.entry == null) {
+            if (radius < IN_THE_WAY && far < radius * 0.6 + CLOSEST) { return false; }
+        } else {
+            if (radius < POST_RADIUS && far < radius + CLOSEST) { return false; }
+            far -= radius;
+        }
+        pictures(face, far);
+        return true;
     }
 
     // The first half of listing, a frame before the second so that neither frame is a long one.
@@ -398,25 +585,39 @@ class Town {
                 order.add(Math.sqrt(dx * dx + dy * dy).toNumber() * SORT_BY + k * SORT_EACH + i);
             }
         }
-        for (var i = 0; i < actors.size(); i++) {
-            var dx = actors[i].x - eye.x;
-            var dy = actors[i].y - eye.y;
-            var ahead = dx * s + dy * c + 1;
-            var aside = (dx * c - dy * s).abs();
-            if (ahead < 0 || ahead > ACTOR_REACH || aside > ahead * slope + 1) { continue; }
-            order.add((Math.sqrt(dx * dx + dy * dy) * PLACE_UNIT).toNumber() * SORT_BY + ACTORS * SORT_EACH + i);
-        }
         order.sort(null);
         mOrder = order;
     }
 
-    // The second half: the faces of what was sorted.
-    function pick(eye as Eye) as Void {
+    // Starts a new list: which groups are near, and nothing wanted yet.
+    private function begin(eye as Eye) as Void {
         mFrame++;
         fresh = false;
         mWantedFar = NOT_SEEN;
         wanted = null;
         if (mReach < LARGE_REACH) { mReach += 0.06; }
+        mDull = [] as Array<Face>;
+        mArriving = false;
+        for (var i = 0; i < mGroups.size(); i++) {
+            var group = mGroups[i];
+            var dx = group[0] - eye.x;
+            var dy = group[1] - eye.y;
+            var far = Math.sqrt(dx * dx + dy * dy) - group[2];
+            if (far > (mNear[i] == GROUP_NEAR ? GROUP_SLACK : 0)) {
+                mNear[i] = far < GROUP_AHEAD ? GROUP_COMING : GROUP_FAR;
+            } else if (mNear[i] == GROUP_COMING && !mUnready[i]) {
+                mNear[i] = GROUP_NEAR;
+            } else if (mNear[i] != GROUP_NEAR) {
+                mNear[i] = GROUP_COMING;
+                mArriving = true;
+            }
+            mUnready[i] = false;
+        }
+    }
+
+    // The second half: the faces of what was sorted.
+    function pick(eye as Eye) as Void {
+        begin(eye);
         var s = Math.sin(eye.heading + mLead).toFloat();
         var c = Math.cos(eye.heading + mLead).toFloat();
         var slope = LIST_SLOPE + mLead.abs();
@@ -424,32 +625,12 @@ class Town {
         var y = eye.y;
         var z = eye.z;
         var chunks = mChunks;
-        for (var i = 0; i < mGroups.size(); i++) {
-            var group = mGroups[i];
-            var dx = group[0] - x;
-            var dy = group[1] - y;
-            var far = Math.sqrt(dx * dx + dy * dy) - group[2];
-            if (far > (mNear[i] == GROUP_NEAR ? GROUP_SLACK : 0)) {
-                mNear[i] = far < GROUP_AHEAD ? GROUP_COMING : GROUP_FAR;
-            } else if (mNear[i] == GROUP_COMING && !mUnready[i]) {
-                mNear[i] = GROUP_NEAR;
-            } else if (mNear[i] == GROUP_FAR) {
-                mNear[i] = GROUP_COMING;
-            }
-            mUnready[i] = false;
-        }
-        mDull = [] as Array<Face>;
-        var hour = 1 << mShop.hour;
         var order = mOrder;
-        var out = [] as Array<Listed>;
+        var out = [] as Array<Entry>;
         for (var k = order.size() - 1; k >= 0; k--) {
             var i = order[k] % SORT_EACH;
             var far = order[k] / SORT_BY / PLACE_UNIT;
             var which = order[k] / SORT_EACH % SORT_EACH;
-            if (which == ACTORS) {
-                out.add(i);
-                continue;
-            }
             var chunk = chunks[which];
             var group = chunk.groups[i];
             if (group < 0 && mNear[-group - 1] == GROUP_NEAR) { continue; }
@@ -482,7 +663,8 @@ class Town {
                     if (until < 0 ? reach <= -until : reach > until) { continue; }
                     if (g[0] * x + g[1] * y + g[2] * z < g[3] && !face.both) { continue; }
                     if (g.size() != WALL_SIZE) {
-                        show(out, SLOPE, g, pictures(face, far));
+                        pictures(face, far);
+                        out.add(face.entry as Entry);
                         continue;
                     }
                     var px = g[4] - x;
@@ -499,20 +681,16 @@ class Town {
                         var edgeLast = last * slope + LIST_SPARE;
                         if ((aside > edge && asideLast > edgeLast) || (aside < -edge && asideLast < -edgeLast)) { continue; }
                     }
-                    show(out, WALL, g, pictures(face, far));
+                    pictures(face, far);
+                    out.add(face.entry as Entry);
                 }
             } else {
-                var stand = chunk.standing[i - things];
-                var shape = shapes[stand[SHAPE_KIND].toNumber()];
-                if ((far > shape.until && stand[6] < RAISED) || shape.hours & hour == 0) { continue; }
+                var entry = chunk.entries[chunk.faces.size() + i - things];
+                var shape = entry[ENTRY_FACE] as Face;
+                if (far > shape.until && entry[ENTRY_RAISED] == 0) { continue; }
                 // Many stand about of the same shape, and near ones want better pictures.
-                if (shape.seen != mFrame || far < LARGE_REACH) {
-                    var some = pictures(shape, far);
-                    shape.shown = some.size() == 0 ? null : some[0];
-                    shape.shownHigh = some.size() == 0 ? 0 : some[0].getHeight();
-                }
-                var picture = shape.shown;
-                if (picture != null) { out.addAll([SHAPE, stand, picture, shape.shownHigh] as Array<Listed>); }
+                if (shape.seen != mFrame || far < LARGE_REACH) { pictures(shape, far); }
+                out.add(entry);
             }
         }
         mList = out;
@@ -532,10 +710,88 @@ class Town {
         return all;
     }
 
-    private function show(out as Array<Listed>, kind as Number, numbers as Array<Float>, pieces as Array<Picture>) as Void {
-        // It isn't painted yet.
-        if (pieces.size() == 0) { return; }
-        out.addAll([kind, numbers, pieces, pieces[0].getWidth(), pieces[0].getHeight()] as Array<Listed>);
+    // Who the camera sees, nearest first: a number each that ends in which of the actors it is and then where on mCast their
+    // place on the screen is. That is how far ahead they are, how far to the right and half their width.
+    private var mSeen as Array<Number> = [] as Array<Number>;
+    private var mCast as Array<Float> = [] as Array<Float>;
+    // How far off the farthest is who isn't drawn yet, or -1.
+    private var mWaits as Float = -1.0;
+
+    private function muster(x as Float, y as Float, s as Float, c as Float, clear as Float, clearLeft as Float, clearRight as Float) as Void {
+        var cast = actors;
+        var middle = mWidth / 2;
+        var order = [] as Array<Number>;
+        var places = [] as Array<Float>;
+        for (var i = cast.size() - 1; i >= 0; i--) {
+            var one = cast[i];
+            var dx = one.x - x;
+            var dy = one.y - y;
+            var ahead = dx * s + dy * c;
+            if (ahead < 0.6 || ahead > ACTOR_REACH) { continue; }
+            var aside = dx * c - dy * s;
+            var edge = ahead * VIEW_SLOPE + 1;
+            if (aside > edge || aside < -edge) { continue; }
+            var metre = FOCAL / ahead;
+            aside = middle + aside * metre;
+            metre *= ACTOR_HALF;
+            if (ahead < clear && aside + metre > clearLeft && aside - metre < clearRight) { continue; }
+            order.add(((ahead * PLACE_UNIT * PLACE_UNIT).toNumber() << ACTOR_BITS | i) << ACTOR_BITS | order.size());
+            places.addAll([ahead, aside, metre] as Array<Float>);
+        }
+        order.sort(null);
+        mSeen = order;
+        mCast = places;
+        mWaits = order.size() == 0 ? -1.0 : places[(order[order.size() - 1] & ((1 << ACTOR_BITS) - 1)) * 3];
+    }
+
+    // Draws who is behind something, before it covers them. It goes from one end to the other, and `from` is the first who
+    // isn't drawn yet. Returns the next who isn't.
+    private function pass(dc as Graphics.Dc, eye as Eye, fx as Fx, from as Number, ahead as Float, aside as Float, last as Float, asideLast as Float) as Number {
+        var cast = mCast;
+        var seen = mSeen;
+        var count = seen.size();
+        var middle = mWidth / 2;
+        var next = from;
+        for (var i = from; i < count; i++) {
+            var at = (seen[count - 1 - i] & ((1 << ACTOR_BITS) - 1)) * 3;
+            var far = cast[at];
+            if (far < ahead && far < last) { break; }
+            // Something much farther off may still come, but not something this much.
+            if (far > ahead + OUT_OF_ORDER && far > last + OUT_OF_ORDER) {
+                next = i + 1;
+                continue;
+            }
+            var across = cast[at + 1];
+            var half = cast[at + 2];
+            var left = middle + aside * FOCAL / (ahead < CLOSEST ? CLOSEST : ahead);
+            var right = middle + asideLast * FOCAL / (last < CLOSEST ? CLOSEST : last);
+            if ((left > across + half && right > across + half) || (left < across - half && right < across - half)) { continue; }
+            if (far < ahead || far < last) {
+                // Which side of the line between its ends they are on, against the camera's.
+                var wide = asideLast - aside;
+                var deep = last - ahead;
+                var side = (across - middle) * far / FOCAL - aside;
+                if ((wide * (far - ahead) - deep * side) * (deep * aside - wide * ahead) > 0) { continue; }
+            }
+            next = i + 1;
+        }
+        if (next > from) {
+            people(dc, eye, fx, from, next);
+            mWaits = next < count ? cast[(seen[count - 1 - next] & ((1 << ACTOR_BITS) - 1)) * 3] : -1.0;
+        }
+        return next;
+    }
+
+    private function people(dc as Graphics.Dc, eye as Eye, fx as Fx, from as Number, to as Number) as Void {
+        var seen = mSeen;
+        var last = seen.size() - 1;
+        var cast = mCast;
+        for (var i = from; i < to; i++) {
+            var who = seen[last - i];
+            var at = (who & ((1 << ACTOR_BITS) - 1)) * 3;
+            var ahead = cast[at];
+            actors[who >> ACTOR_BITS & ((1 << ACTOR_BITS) - 1)].paint(dc, eye, fx, cast[at + 1], FOCAL / ahead, ahead);
+        }
     }
 
     // What stands between the camera and this hero is left out.
@@ -551,7 +807,6 @@ class Town {
         var matrix = mMatrix;
         var look = mLook;
         var list = mList;
-        var cast = actors;
         var burning = mShop.lamps > GLOW_FROM;
         // How far off the hero is, less a little, and where on the screen they begin and end.
         var clear = 0.0;
@@ -564,87 +819,78 @@ class Town {
             clearLeft = middle + (aside - HERO_CLEAR) * FOCAL / ahead;
             clearRight = middle + (aside + HERO_CLEAR) * FOCAL / ahead;
         }
+        muster(x, y, s, c, clear, clearLeft, clearRight);
+        var met = 0;
+        var crowd = mSeen.size();
+        var waits = mWaits;
         var count = list.size();
-        var i = 0;
-        while (i < count) {
-            var kind = list[i] as Number;
+        for (var i = 0; i < count; i++) {
+            var entry = list[i];
+            var kind = entry[ENTRY_KIND] as Number;
             if (kind >= 0) {
-                i++;
-                // One can have left since the list was made.
-                if (kind < cast.size()) {
-                    var one = cast[kind];
-                    var ahead = (one.x - x) * s + (one.y - y) * c;
-                    if (ahead < clear) {
-                        var across = middle + ((one.x - x) * c - (one.y - y) * s) * FOCAL / ahead;
-                        var half = 0.3 * FOCAL / ahead;
-                        if (across + half > clearLeft && across - half < clearRight) { continue; }
-                    }
-                    one.draw(dc, eye, middle, fx);
-                }
-                continue;
-            }
-            var g = list[i + 1] as Array<Float>;
-            if (kind == SHAPE) {
-                var dx = g[1] - x;
-                var dy = g[2] - y;
+                var dx = (entry[ENTRY_X] as Float) - x;
+                var dy = (entry[ENTRY_Y] as Float) - y;
                 var ahead = dx * s + dy * c;
-                i += 4;
                 if (ahead < 0.6) { continue; }
                 var metre = FOCAL / ahead;
-                var across = middle + (dx * c - dy * s) * metre;
-                var half = g[3] * metre / 2;
+                var aside = dx * c - dy * s;
+                var across = middle + aside * metre;
+                var scale = (entry[ENTRY_METRES] as Float) * metre;
+                var half = (kind >> 8 & 255) * scale / 2;
                 var left = across - half;
                 if (left > width || across < -half) { continue; }
-                if (ahead < clear && half < NARROW / 2 * metre && across + half > clearLeft && left < clearRight) { continue; }
-                var high = list[i - 1] as Number;
-                var above = z - g[6];
+                var picture = entry[ENTRY_PICTURE] as Picture?;
+                if (picture == null || (ahead < clear && half < NARROW / 2 * metre && across + half > clearLeft && left < clearRight)) { continue; }
+                if (ahead < waits) {
+                    half /= metre;
+                    met = pass(dc, eye, fx, met, ahead, aside - half, ahead, aside + half);
+                    waits = mWaits;
+                }
+                var above = z + LIFT_LEAST - (kind >> 21 & 511) / LIFT_UNIT;
                 var foot = horizon + above * metre;
-                var tall = g[4] * metre;
-                var scale = tall / high;
+                var high = kind & 255;
                 var down = scale;
                 // Farther off, that its foot reaches forward is less than a pixel.
                 if (ahead < FOOT_AWAY) {
-                    var reach = g[5];
-                    if (reach > 0 && ahead > reach + 1) { down = (horizon + above * FOCAL / (ahead - reach) - foot + tall) / high; }
+                    var reach = (kind >> 16 & 31) / FOOT_UNIT;
+                    if (reach > 0 && ahead > reach + 1) { down += (horizon + above * FOCAL / (ahead - reach) - foot) / high; }
                 }
-                // Its second number stays 0: what is upright stays upright.
-                matrix.setMatrix([scale, 0.0, left, 0.0, down, foot - tall]);
-                dc.drawBitmap2(0, 0, list[i - 2] as Picture, look);
-                if (burning) {
-                    var shape = shapes[g[SHAPE_KIND].toNumber()];
-                    if (shape.glowWide > 0) { fx.glow(dc, across, horizon + (above - shape.glowHigh) * metre, shape.glowWide * metre); }
+                matrix.setToScale(scale, down);
+                dc.drawBitmap2(left, foot - scale * high, picture, look);
+                if (burning && kind >= GLOWS) {
+                    var shape = entry[ENTRY_FACE] as Face;
+                    fx.glow(dc, across, foot - shape.glowHigh * metre, shape.glowWide * metre);
                 }
                 continue;
             }
-            var pieces = list[i + 2] as Array<Picture>;
-            var wide = list[i + 3] as Number;
-            var high = list[i + 4] as Number;
-            i += 5;
-            if (kind == SLOPE) {
-                if (clear > 0) {
-                    // Its middle and half of its longer diagonal stand for it.
-                    var dx = g[4] + (g[7] + g[10]) / 2 - x;
-                    var dy = g[5] + (g[8] + g[11]) / 2 - y;
-                    var ahead = dx * s + dy * c;
-                    if (ahead < clear && ahead > CLOSEST) {
-                        var half = Math.sqrt(g[7] * g[7] + g[8] * g[8] + g[10] * g[10] + g[11] * g[11]) / 2;
-                        var across = middle + (dx * c - dy * s) * FOCAL / ahead;
-                        half = half * FOCAL / ahead;
-                        if ((buried || half * ahead < NARROW / 2 * FOCAL) && across + half > clearLeft && across - half < clearRight) { continue; }
-                    }
-                }
-                drawSlope(dc, g, pieces, wide, high, x, y, z, s, c, horizon, width);
-                continue;
-            }
-            var px = g[4] - x;
-            var py = g[5] - y;
+            var px = (entry[ENTRY_X] as Float) - x;
+            var py = (entry[ENTRY_Y] as Float) - y;
             var ahead = px * s + py * c;
             var aside = px * c - py * s;
-            px = g[7];
-            py = g[8];
+            if (kind == SLOPE || kind == SLOPE_BOTH) {
+                var g = (entry[ENTRY_FACE] as Face).shape;
+                if (kind == SLOPE && g[0] * x + g[1] * y + g[2] * z < g[3]) { continue; }
+                if (ahead < waits) {
+                    var half = entry[ENTRY_TALL] as Float;
+                    met = pass(dc, eye, fx, met, ahead, aside - half, ahead, aside + half);
+                    waits = mWaits;
+                }
+                if (ahead < clear && ahead > CLOSEST) {
+                    var half = (entry[ENTRY_TALL] as Float) * FOCAL / ahead;
+                    var across = middle + aside * FOCAL / ahead;
+                    if ((buried || half * ahead < NARROW / 2 * FOCAL) && across + half > clearLeft && across - half < clearRight) { continue; }
+                }
+                var pieces = entry[ENTRY_PIECES] as Array<Picture>;
+                if (pieces.size() == 0) { continue; }
+                drawSlope(dc, g, pieces, entry[ENTRY_WIDE] as Number, entry[ENTRY_HIGH] as Number, x, y, z, s, c, horizon, width);
+                continue;
+            }
+            px = entry[ENTRY_RIGHT] as Float;
+            py = entry[ENTRY_UP] as Float;
             var aheadRight = px * s + py * c;
             var asideRight = px * c - py * s;
             var last = ahead + aheadRight;
+            if (kind == WALL && asideRight * ahead <= aside * aheadRight) { continue; }
             if (ahead < BRUSH || last < BRUSH) {
                 if (ahead < CLOSEST && last < CLOSEST) { continue; }
                 // A post this near would fill the screen.
@@ -653,9 +899,18 @@ class Town {
                 continue;
             }
             if (ahead < clear && last < clear && covers(aside, ahead, aside + asideRight, last, clearLeft, clearRight)) { continue; }
-            var drop = z - g[6];
-            var tall = g[9];
+            if (ahead < waits || last < waits) {
+                met = pass(dc, eye, fx, met, ahead, aside, last, aside + asideRight);
+                waits = mWaits;
+            }
+            var drop = z - (entry[ENTRY_Z] as Float);
+            var tall = entry[ENTRY_TALL] as Float;
+            var pieces = entry[ENTRY_PIECES] as Array<Picture>;
             var columns = pieces.size() / 2;
+            var wide = entry[ENTRY_WIDE] as Number;
+            var high = entry[ENTRY_HIGH] as Number;
+            // It isn't painted yet.
+            if (columns == 0) { continue; }
             aheadRight /= columns;
             asideRight /= columns;
             var x0 = 0.0;
@@ -688,6 +943,7 @@ class Town {
                 y2 = y3;
             }
         }
+        people(dc, eye, fx, met, crowd);
     }
 
     // Whether a narrow face with these ends lies over this part of the screen.

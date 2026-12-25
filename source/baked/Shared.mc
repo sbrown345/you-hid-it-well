@@ -29,7 +29,7 @@ const PLAN_NEAREST = 0.9;
 const PLAN_MIDDLE = 3.0;
 const PLAN_FARTHEST = 17.0;
 // The edges of the floor's strips, in camera heights from the camera.
-const NEAR_STRIPS = [0.9, 1.0167, 1.1485, 1.2974, 1.4416, 1.5662, 1.6873, 1.8091, 1.9335, 2.0618, 2.1948, 2.3334, 2.4781, 2.6297, 2.7997, 3.0] as Array<Float>;
+const NEAR_STRIPS = [0.9, 0.9821, 1.0717, 1.1695, 1.2762, 1.3801, 1.47, 1.5557, 1.6403, 1.7249, 1.8104, 1.8974, 1.9863, 2.0774, 2.1709, 2.2673, 2.3666, 2.4692, 2.5751, 2.6847, 2.7981, 3.0] as Array<Float>;
 const FAR_STRIPS = [3.0, 3.2282, 3.4974, 3.8148, 4.1891, 4.6305, 5.1512, 5.7659, 6.4917, 7.3492, 8.3628, 9.5617, 10.98, 12.6588, 14.6463, 17.0] as Array<Float>;
 // Pixels of the floor's buffer to a camera height, across and along.
 const NEAR_SCALE = [100.7153, 114.2857] as Array<Float>;

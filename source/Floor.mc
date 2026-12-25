@@ -147,7 +147,7 @@ class Floor {
         k -= WINDOW * WINDOW;
         var one = mOverview[k];
         if (one == null || one[0] < 0) { return; }
-        tile(mWholeDc, k % mAcross * WHOLE_PIXELS, k / mAcross * WHOLE_PIXELS, WHOLE_PIXELS, one.slice(1, null), 0, 0, 1, one[0]);
+        tile(mWholeDc, k % mAcross * WHOLE_PIXELS, k / mAcross * WHOLE_PIXELS, WHOLE_PIXELS, one.slice(1, null), 0, 0, 1, one[0], !mShop.holes);
     }
 
     private function layPiece(slot as Number) as Void {
@@ -166,7 +166,7 @@ class Floor {
         var b = j % PIECES_ACROSS;
         var which = chunk.floor[b * PIECES_ACROSS + a];
         if (which < 0) { return; }
-        tile(mMapDc, slot % WINDOW * PIECE_PIXELS, slot / WINDOW * PIECE_PIXELS, PIECE_PIXELS, chunk.light, a, b, PIECES_ACROSS, which);
+        tile(mMapDc, slot % WINDOW * PIECE_PIXELS, slot / WINDOW * PIECE_PIXELS, PIECE_PIXELS, chunk.light, a, b, PIECES_ACROSS, which, whole(chunk, a, b));
         enlargeAll(i, j);
     }
 
@@ -227,8 +227,18 @@ class Floor {
         return mPieceStamps[best] != 0;
     }
 
+    // Whether nothing shows through a piece of the middle map.
+    private function whole(chunk as Chunk, i as Number, j as Number) as Boolean {
+        if (!mShop.holes) { return true; }
+        var each = TILES_ACROSS / PIECES_ACROSS;
+        for (var b = j * each; b < (j + 1) * each; b++) {
+            for (var a = i * each; a < (i + 1) * each; a++) { if (chunk.solid[b * TILES_ACROSS + a] == 0) { return false; } }
+        }
+        return true;
+    }
+
     // Paints a square that is part of a chunk's floor: the one in column i and row j of `across`.
-    private function tile(dc as Graphics.Dc, x as Number, y as Number, side as Number, light as Array<Number>, i as Number, j as Number, across as Number, which as Number) as Void {
+    private function tile(dc as Graphics.Dc, x as Number, y as Number, side as Number, light as Array<Number>, i as Number, j as Number, across as Number, which as Number, solid as Boolean) as Void {
         var part = CHUNK_METRES * FLOOR_LIGHT / across;
         var scale = side / part;
         var left = light[1] + i * part;
@@ -237,7 +247,7 @@ class Floor {
         var fromY = top.toNumber() - 1;
         var wide = part.toNumber() + 3;
         dc.setClip(x, y, side, side);
-        if (mShop.holes) {
+        if (!solid) {
             mShop.paintHoled(dc, x, y, side, i % SHEET_ACROSS * side, j % SHEET_ACROSS * side, which, [light[0], fromX, fromY, wide, wide] as Array<Number>, (fromX - left) * scale, (fromY - top) * scale, scale);
         } else {
             mShop.light(dc, light[0], fromX, fromY, wide, wide, x - (left - fromX) * scale, y - (top - fromY) * scale, scale, scale);
@@ -328,7 +338,10 @@ class Floor {
         mSlice[:bitmapWidth] = side;
         mSlice[:bitmapHeight] = side;
         dc.setClip(x, y, TILE_PIXELS, TILE_PIXELS);
-        if (mShop.holes) { clean(dc); }
+        if (mShop.holes) {
+            var chunk = chunkOf(i, j);
+            if (chunk == null || chunk.solid[j % TILES_ACROSS * TILES_ACROSS + i % TILES_ACROSS] == 0) { clean(dc); }
+        }
         dc.drawBitmap2(0, 0, bare ? mWhole : mMap, mSlice);
         dc.clearClip();
     }
@@ -401,7 +414,9 @@ class Floor {
         var key = mHeld[best];
         var i = key % all;
         var j = key / all;
-        tile(mPatchDc, best % PATCH_TILES * TILE_PIXELS, best / PATCH_TILES * TILE_PIXELS, TILE_PIXELS, (chunkOf(i, j) as Chunk).light, i % TILES_ACROSS, j % TILES_ACROSS, TILES_ACROSS, paints[best]);
+        var chunk = chunkOf(i, j) as Chunk;
+        tile(mPatchDc, best % PATCH_TILES * TILE_PIXELS, best / PATCH_TILES * TILE_PIXELS, TILE_PIXELS, chunk.light, i % TILES_ACROSS, j % TILES_ACROSS, TILES_ACROSS, paints[best],
+            !mShop.holes || chunk.solid[j % TILES_ACROSS * TILES_ACROSS + i % TILES_ACROSS] != 0);
         mHeldStamps[best] = stamp;
         return true;
     }

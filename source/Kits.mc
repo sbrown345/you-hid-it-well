@@ -14,6 +14,11 @@ function worldKit(world as String) as Array {
     return [Rez.JsonData.Between, betweenPaints(), betweenLights(), betweenChunks(), betweenGrounds(), Rez.JsonData.BetweenChunks];
 }
 
+// What is seen from where, for the worlds that art/sights.py has been run on.
+function sightsOf(world as String) as Array<ResourceId?>? {
+    return world.equals("house") ? houseSights() : null;
+}
+
 // What lies under a world's floor, if it has an edge.
 function under(world as String) as Under? {
     if (world.equals("school")) {

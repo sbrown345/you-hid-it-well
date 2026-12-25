@@ -120,11 +120,12 @@ class World {
         shop = new Shop(book, kit[1] as Array<ResourceId>, kit[2] as Array<ResourceId>, hour);
         floor = new Floor(wide, tall, shop, book, $.under(which), $.softOf(which), across);
         sky = new Sky(wide, tall, shop, (book["away"] as Numeric).toFloat());
-        town = new Town(wide, tall, shop, book);
+        var sights = $.sightsOf(which);
+        town = new Town(wide, shop, book, sights == null ? null : new Sights(sights, half));
         shop.stock(floor, sky, town);
         floor.stand(self);
         // Landmarks are never let go of.
-        grown(new Chunk(kit[5] as ResourceId));
+        grown(new Chunk(kit[5] as ResourceId, 0));
     }
 
     function close() as Void {
@@ -172,7 +173,7 @@ class World {
             }
         }
         if (best >= 0) {
-            var next = new Chunk(mIds[best] as ResourceId);
+            var next = new Chunk(mIds[best] as ResourceId, best + 1);
             mChunks[best] = next;
             mGrowing = next;
             return true;

@@ -6,7 +6,7 @@ import Toybox.WatchUi;
 const VIEWS = 8;
 const PALETTE = 256;
 // Bytes of painted figures to keep. The one that was drawn longest ago goes first.
-const CAST_BYTES = 320000;
+const CAST_BYTES = 480000;
 // Drawn at less than this part of their own size, figures have pictures of half the size, which take a quarter of the room.
 const HALF_BELOW = 0.5;
 // The side of a square that any model's picture fits in.
@@ -87,7 +87,7 @@ class Painted {
 
 class Cast {
     private var mWorld as String;
-    private var mShop as Shop;
+    var shop as Shop;
     private var mPlain as Array<Number> = new Array<Number>[PALETTE];
     private var mModels as Dictionary<String, Model> = {} as Dictionary<String, Model>;
     private var mPainted as Array<Painted> = [] as Array<Painted>;
@@ -97,9 +97,9 @@ class Cast {
     private var mBytes as Number = 0;
     private var mStamp as Number = 0;
 
-    function initialize(world as String, shop as Shop) {
+    function initialize(world as String, light as Shop) {
         mWorld = world;
-        mShop = shop;
+        shop = light;
         var matrix = new Graphics.AffineTransform();
         matrix.setMatrix([0.5, 0.0, 0.0, 0.0, 0.5, 0.0]);
         mHalve = {:transform => matrix, :filterMode => Graphics.FILTER_MODE_BILINEAR};
@@ -118,8 +118,8 @@ class Cast {
 
     // A model's picture, at half its size if it is to be `small`.
     function picture(model as Model, which as Number, small as Boolean) as Picture {
-        if (mStamp != mShop.stamp) {
-            mStamp = mShop.stamp;
+        if (mStamp != shop.stamp) {
+            mStamp = shop.stamp;
             while (mPainted.size() > 0) { drop(mPainted[mPainted.size() - 1]); }
         }
         mUses++;
@@ -152,7 +152,7 @@ class Cast {
         // The numbers only match while the buffer has the files' own palette.
         model.numbers.setPalette(mPlain);
         model.numbers.getDc().drawBitmap(0, -(which % CAST_SHEET) * model.high, WatchUi.loadResource(model.ids[which / CAST_SHEET]) as WatchUi.BitmapResource);
-        model.numbers.setPalette(model.table(mShop.hour));
+        model.numbers.setPalette(model.table(shop.hour));
         if (!small) {
             var out = newPicture(model.wide, model.high);
             var dc = out.getDc();
@@ -199,15 +199,6 @@ class Actor {
         return Math.sqrt(toX * toX + toY * toY).toFloat();
     }
 
-    function draw(dc as Graphics.Dc, eye as Eye, middle as Number, fx as Fx) as Void {
-        var dx = x - eye.x;
-        var dy = y - eye.y;
-        var ahead = dx * eye.sin + dy * eye.cos;
-        if (ahead < 0.6) { return; }
-        var metre = FOCAL / ahead;
-        paint(dc, eye, fx, middle + (dx * eye.cos - dy * eye.sin) * metre, metre, ahead);
-    }
-
     // `across` is where it is on the screen and `metre` how many pixels a metre has there.
     function paint(dc as Graphics.Dc, eye as Eye, fx as Fx, across as Float, metre as Float, ahead as Float) as Void {
     }
@@ -226,6 +217,10 @@ class Figure extends Actor {
     var squash as Float = 0.0;
     var breathes as Boolean = false;
     protected var mCast as Cast;
+    // The picture it showed last, and which that was under which light.
+    private var mPicture as Picture?;
+    private var mPictureKey as Number = -1;
+    private var mPictureStamp as Number = 0;
     private var mMatrix as Graphics.AffineTransform = new Graphics.AffineTransform();
     protected var mLook as { :transform as Graphics.AffineTransform, :filterMode as Graphics.FilterMode };
 
@@ -279,8 +274,17 @@ class Figure extends Actor {
             scale *= 1 - squash;
         }
         if (mirrored) { wide = -wide; }
-        mMatrix.setMatrix([wide, 0.0, across - wide * middle, 0.0, scale, foot - low * scale] as Six);
-        dc.drawBitmap2(0, 0, mCast.picture(one, which, small), mLook);
+        mMatrix.setToScale(wide, scale);
+        var key = small ? -2 - which : which;
+        var stamp = mCast.shop.stamp;
+        var picture = mPicture;
+        if (picture == null || key != mPictureKey || stamp != mPictureStamp) {
+            picture = mCast.picture(one, which, small);
+            mPicture = picture;
+            mPictureKey = key;
+            mPictureStamp = stamp;
+        }
+        dc.drawBitmap2(across - wide * middle, foot - low * scale, picture, mLook);
     }
 }
 

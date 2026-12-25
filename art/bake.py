@@ -191,12 +191,13 @@ def main():
         save_paint(folder / f"{name}.png", colour, alpha)
         return index[name]
 
-    sharers = {}
+    sharers, opaque = {}, {}
     for j in jobs:
         sharers.setdefault(j["paint"], []).append(j["name"])
     for kind, copies in sharers.items():
         if kind != "floor":
             paint(kind, np.mean([done[n][0] for n in copies], 0), done[copies[0]][1])
+            opaque[kind] = done[copies[0]][1].min() > 0.99
 
     ground = heights(world, True)
     roomy = maximum_filter(heights(world, False), round(2 * EYE_ROOM / STEP) + 1)
@@ -264,7 +265,7 @@ def main():
     for t in things:
         chunk = always if home[t["name"]] is None else chunks[home[t["name"]]]
         reach = max(math.dist((t["x"], t["y"]), [f["o"][k] + f["u"][k] * a + f["v"][k] * b for k in (0, 1)]) for f in t["faces"] for a in (0, 1) for b in (0, 1))
-        faces = [[index[f["paint"]], f["columns"], f["cell"], f["high"], int(f["both"]), *places[f["name"]], *r(f["o"]), *r(f["u"]), *r(f["v"]), farthest(f)] for f in t["faces"]]
+        faces = [[index[f["paint"]], f["columns"], f["cell"], f["high"], int(f["both"]) + 2 * int(opaque[f["paint"]]), *places[f["name"]], *r(f["o"]), *r(f["u"]), *r(f["v"]), farthest(f)] for f in t["faces"]]
         chunk["things"].append([round(t["x"], 3), round(t["y"], 3), round(reach, 3), faces, f"{t['name'].split('/')[0]}/{t['head']}" if t["head"] else "", t["name"]])
     for chunk in (always, *chunks.values()):
         order = [t[5] for t in chunk["things"]]

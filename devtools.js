@@ -3,6 +3,8 @@ const CHUNK_METRES = 20, PIECE_METRES = 5, TILE_METRES = 2.5;
 const WINDOW = 7, PIECE_PIXELS = 100, PIECES_ACROSS = 4, PATCH_TILES = 5, TILE_PIXELS = 100, TILES_ACROSS = 8;
 const WHOLE_PIXELS = 64, PLAN_WIDE = 448, NEAR_ROWS = 240, PLAN_HIGH = 448;
 const VIEW_SLOPE = 0.73, HIDE_REACH = 2.5;
+// As in source/Town.mc.
+const ENTRY_FACE = 11;
 const HOURS = ["DAY", "GOLD", "DUSK", "NIGHT", "LAST"];
 
 const INK = "#c9d4e8", DIM = "#7f8db0", GOLD = "#ffc94a", NEW = "#7dffb0", HERO = "#ff5fa8", CAT = "#ffb35c", BAD = "#ff7a6b", WAY = "#8fd0ff";
@@ -143,14 +145,14 @@ function drawChunks(ctx, px, world) {
 
 /** Walls and roofs. An upright face's shape has 10 numbers: normal, distance, corner, way right (2), height. A slope's has 13. */
 function drawFaces(ctx, px, town) {
-  const seen = { all: 0, large: 0, small: 0 }, drawn = [];
+  const seen = { all: 0, large: 0, small: 0 }, drawn = [], listed = new Set(town.mList.map((entry) => entry[ENTRY_FACE]));
   for (const { things } of town.mChunks) for (const face of things.flat()) {
     seen.all++;
     const g = face.shape, [x, y] = [g[4], -g[5]];
     const points = g.length === 10
       ? [[x, y], [x + g[7], y - g[8]]]
       : [[x, y], [x + g[7], y - g[8]], [x + g[7] + g[10], y - g[8] - g[11]], [x + g[10], y - g[11]], [x, y]];
-    if (face.seen !== town.mFrame) line(ctx, points, "#e8d8b058", px);
+    if (!listed.has(face)) line(ctx, points, "#e8d8b058", px);
     else {
       seen[face.large ? "large" : "small"]++;
       drawn.push([points, face.large ? GOLD : "#ff8a5c"]);

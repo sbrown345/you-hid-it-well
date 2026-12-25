@@ -56,6 +56,9 @@ class Shop {
     private var mLarge as Boolean = false;
     private var mPart as Number = 0;
     private var mPieces as Array<Picture> = [] as Array<Picture>;
+    // A picture that is painted where it stays.
+    private var mOut as Picture?;
+    private var mOutDc as Graphics.Dc?;
 
     function initialize(book as Dictionary, pictures as Array<ResourceId>, sheets as Array<ResourceId>, start as Number) {
         hour = start;
@@ -90,6 +93,7 @@ class Shop {
         shine();
         (mTown as Town).fade();
         mFace = null;
+        mOut = null;
     }
 
     // Another hour without shutting the eyes: the light spreads as each thing is painted again.
@@ -240,18 +244,32 @@ class Shop {
         mLarge = large;
         mPart = 0;
         mPieces = [] as Array<Picture>;
+        // Of a single picture at its full size nothing else is needed.
+        var direct = large && face.whole;
         var wide = face.columns * face.cell;
         var l = face.light;
-        light(mLitDc, l[0], l[1], l[2], l[3], l[4], 0.0, 0.0, wide.toFloat() / l[3], face.high.toFloat() / l[4]);
-        mTempDc.setClip(0, 0, wide, face.high);
-        paintCut(mTempDc, 0, 0, WatchUi.loadResource(paints[face.paint]) as WatchUi.BitmapResource);
-        mTempDc.clearClip();
-        if (!large) {
+        if (direct) {
+            mOut = newPicture(wide, face.high);
+            mOutDc = (mOut as Picture).getDc();
+        }
+        var dc = direct ? mOutDc as Graphics.Dc : mTempDc;
+        var picture = WatchUi.loadResource(paints[face.paint]) as WatchUi.BitmapResource;
+        if (!direct) { dc.setClip(0, 0, wide, face.high); }
+        light(face.solid ? dc : mLitDc, l[0], l[1], l[2], l[3], l[4], 0.0, 0.0, wide.toFloat() / l[3], face.high.toFloat() / l[4]);
+        if (face.solid) {
+            dc.setBlendMode(Graphics.BLEND_MODE_MULTIPLY);
+            dc.drawBitmap(0, 0, picture);
+            dc.setBlendMode(Graphics.BLEND_MODE_DEFAULT);
+        } else {
+            paintCut(dc, 0, 0, picture);
+        }
+        if (!direct) { dc.clearClip(); }
+        if (!large) { mMatrix.setMatrix([face.smallWide.toFloat() / wide, 0.0, 0.0, 0.0, face.smallHigh.toFloat() / face.high, 0.0]); }
+        if (!large && !face.whole) {
             // A texture repeats past its end, so what lies there has to be clear too.
             mPlainDc.setClip(0, 0, face.smallWide + 2, face.smallHigh + 2);
             clean(mPlainDc);
             mPlainDc.clearClip();
-            mMatrix.setMatrix([face.smallWide.toFloat() / wide, 0.0, 0.0, 0.0, face.smallHigh.toFloat() / face.high, 0.0]);
             mPlainDc.drawBitmap2(0, 0, mTemp, mWhole);
         }
     }
@@ -261,13 +279,18 @@ class Shop {
         var columns = mLarge ? face.columns : 1;
         var wide = mLarge ? face.cell : face.smallWide;
         var high = mLarge ? face.high : face.smallHigh;
-        var triangles = face.whole ? 1 : columns * 2;
-        var out = newPicture(wide, high);
-        var dc = out.getDc();
-        clean(dc);
-        if (face.whole) {
-            dc.drawBitmap(0, 0, mLarge ? mTemp : mPlain);
-        } else {
+        var single = face.whole;
+        var pieces = single ? 1 : columns * 2;
+        var out = mOut;
+        if (out == null) {
+            out = newPicture(wide, high);
+            var dc = out.getDc();
+            if (!single || !face.solid) { clean(dc); }
+            if (single) { dc.drawBitmap2(0, 0, mTemp, mWhole); }
+        }
+        mOut = null;
+        if (!single) {
+            var dc = out.getDc();
             if (mLarge && mPart % 2 == 0) {
                 clean(mPlainDc);
                 mPlainDc.drawBitmap(-mPart / 2 * wide, 0, mTemp);
@@ -285,7 +308,7 @@ class Shop {
         }
         mPieces.add(out);
         mPart++;
-        if (mPart < triangles) { return; }
+        if (mPart < pieces) { return; }
         if (mLarge) {
             (mTown as Town).keep(face, mPieces);
         } else {
