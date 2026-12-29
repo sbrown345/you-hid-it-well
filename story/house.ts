@@ -59,7 +59,7 @@ export const house: Life = {
     { needs: ["khay"], text: "WHEN DOES IT POINT?", at: "meret" },
     { needs: ["khay", "geese"], text: "FOLLOW THE SHADOW", at: "tip", hours: ["gold"] },
     { needs: ["whistle"], text: "WHO CAN UNSTOP IT?", at: "hori" },
-    { needs: ["line"], text: "THE QUAY, AT DUSK", at: "setna" },
+    { needs: ["line"], text: "THE QUAY, AT DUSK", at: "setna", hours: ["dusk"] },
     { needs: ["line", "met"], text: "THE LIBRARY, AT NIGHT", at: "setna", hours: ["night"] },
     { needs: ["line", "burns"], text: "TELL IPUT", at: "iput" },
     { needs: ["ready"], text: "TAP THE SKY: LAST HOUR" },
