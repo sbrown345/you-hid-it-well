@@ -541,9 +541,10 @@ class Play {
         var w = walk as Walk;
         if (w.held || mCalmMs > 0) { return; }
         mSpring = BOUNCE;
-        // Whoever presses on through what is asked of them hasn't chosen a place yet. In the air a press is a flap.
-        if (mCount != null && mToastMs > 0 && !w.up) {
+        // Whoever presses on through what is asked of them hasn't chosen a place yet, but in the air they flap.
+        if (mCount != null && mToastMs > 0) {
             mToastMs = 0;
+            if (w.up) { w.leap(); }
             return;
         }
         look(w);
