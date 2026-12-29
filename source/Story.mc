@@ -44,7 +44,7 @@ class Story {
         finished = saved["finished"] as Boolean;
         page = saved.hasKey("page") ? saved["page"] as Number : 0;
         place = saved["place"] as Array<Float>?;
-        inside = saved.hasKey("inside");
+        inside = saved.hasKey("inside") ? saved["inside"] as Boolean : false;
         // Older versions didn't say.
         mJumped = saved.hasKey("jumped") ? saved["jumped"] as Boolean : jumped();
         mFacts = {} as Dictionary<String, Boolean>;

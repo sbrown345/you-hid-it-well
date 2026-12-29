@@ -62,7 +62,7 @@ export const between: Life = {
   },
   people: [
     { id: "cat", model: "cat", face: "cat", name: "The Cat", at: { day: [0, -2.4, 180] } },
-    { id: "sael", model: "sael", face: "sael", name: "Sael", at: { day: [-6.6, 1.6, 100] } },
+    { id: "sael", model: "sael", face: "sael", name: "Sael", at: { day: [-6.6, 0.6, 100] } },
     { id: "senbi", model: "senbi", face: "senbi", name: "Senbi", at: { day: [7.4, 0.6, 260] } },
     { id: "nan", model: "nan", face: "nan", name: "Nan", at: { day: [0.4, 7.6, 180] } },
     { id: "teague", model: "teague", face: "teague", name: "Winifred Teague", at: { day: [0, -14.4, 0] } },

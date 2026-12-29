@@ -52,12 +52,13 @@ typedef Lines as Array<Array<String>>;
 // Somebody in a life, who is in another place at each hour.
 class Person {
     var spot as Number;
-    var figure as Figure;
+    // Null for whoever is never in this one of the life's worlds: the cast has no light for them there.
+    var figure as Figure?;
     var at as Array<Array<Numeric>?>;
     var name as String;
     var here as Boolean = false;
 
-    function initialize(which as Number, one as Figure, places as Array<Array<Numeric>?>, called as String) {
+    function initialize(which as Number, one as Figure?, places as Array<Array<Numeric>?>, called as String) {
         spot = which;
         figure = one;
         at = places;
@@ -195,10 +196,12 @@ class Play {
         var people = mLife["people"] as Array<Dictionary>;
         for (var i = 0; i < people.size(); i++) {
             var one = people[i];
-            var person = new Person(i, new Figure(mCast, one["model"] as String, 0, 0, 0), one["at"] as Array<Array<Numeric>?>, one["name"] as String);
-            mPeople.add(person);
-            person.figure.breathes = true;
-            if ("cat".equals(one["model"] as String)) { cat = person.figure; }
+            var at = one["at"] as Array<Array<Numeric>?>;
+            var figure = comesHere(at) ? new Figure(mCast, one["model"] as String, 0, 0, 0) : null;
+            mPeople.add(new Person(i, figure, at, one["name"] as String));
+            if (figure == null) { continue; }
+            figure.breathes = true;
+            if ("cat".equals(one["model"] as String)) { cat = figure; }
         }
         if (cat == null) { cat = new Figure(mCast, "cat", start[0], start[1], 0); }
         cat.shadow = 0.2;
@@ -226,7 +229,7 @@ class Play {
         if (mIndex == BETWEEN) {
             for (var i = 0; i < mPeople.size(); i++) {
                 var at = mPeople[i].at[0];
-                if (at != null && mPeople[i].figure.model.name.equals("teague")) {
+                if (at != null && (mPeople[i].figure as Figure).model.name.equals("teague")) {
                     mLamps = lampsRound(mCast, at[0].toFloat(), at[1].toFloat());
                     for (var k = 0; k < mLamps.size(); k++) { mLamps[k].lit = mStory.knows(mId, "morning"); }
                 }
@@ -242,6 +245,15 @@ class Play {
     // Whether something is in this one of the life's worlds, by the mark on it.
     private function isHere(mark as Object?) as Boolean {
         return (mark == 1) == mInside;
+    }
+
+    // Whether somebody is in this world at any hour.
+    private function comesHere(places as Array<Array<Numeric>?>) as Boolean {
+        for (var i = 0; i < places.size(); i++) {
+            var at = places[i];
+            if (at != null && isHere(at[3])) { return true; }
+        }
+        return false;
     }
 
     // Saves all that is needed to go on from here.
@@ -277,7 +289,7 @@ class Play {
             var at = person.at[mIndex == BETWEEN ? 0 : hour];
             person.here = at != null && isHere(at[3]);
             if (at == null || !person.here) { continue; }
-            var f = person.figure;
+            var f = person.figure as Figure;
             f.x = at[0].toFloat();
             f.y = at[1].toFloat();
             f.z = world.ground(f.x, f.y);
@@ -319,7 +331,9 @@ class Play {
     private function spotAt(spot as Number) as Array<Float>? {
         if (spot < mPeople.size()) {
             var person = mPeople[spot];
-            return person.here ? [person.figure.x, person.figure.y, TALK_REACH] as Array<Float> : null;
+            if (!person.here) { return null; }
+            var f = person.figure as Figure;
+            return [f.x, f.y, TALK_REACH] as Array<Float>;
         }
         var place = mPlaces[spot - mPeople.size()];
         if (!isHere(place[4] as Number)) { return null; }
@@ -527,9 +541,10 @@ class Play {
         var w = walk as Walk;
         if (w.held || mCalmMs > 0) { return; }
         mSpring = BOUNCE;
-        // Whoever presses on through what is asked of them hasn't chosen a place yet.
+        // Whoever presses on through what is asked of them hasn't chosen a place yet, but in the air they flap.
         if (mCount != null && mToastMs > 0) {
             mToastMs = 0;
+            if (w.up) { w.leap(); }
             return;
         }
         look(w);
@@ -614,7 +629,7 @@ class Play {
         var beat = happens(spot);
         if (beat == null) { return; }
         if (spot < mPeople.size()) {
-            var figure = mPeople[spot].figure;
+            var figure = mPeople[spot].figure as Figure;
             figure.lookAt(w.hero.x, w.hero.y);
             w.aside = ASIDE;
         } else {
@@ -832,8 +847,9 @@ class Play {
         var people = mPeople;
         for (var i = 0; i < people.size(); i++) {
             var person = people[i];
-            var f = person.figure;
-            if (!person.here || f == cat) { continue; }
+            if (!person.here) { continue; }
+            var f = person.figure as Figure;
+            if (f == cat) { continue; }
             var far = f.near(x, y);
             if (far < least) {
                 least = far;
@@ -911,8 +927,9 @@ class Play {
         var many = mPeople.size();
         var spots = many + mPlaces.size();
         for (var i = 0; i < spots; i++) {
+            if (i < many && !mPeople[i].here) { continue; }
             // Most are far away, and dropped before anything has to be made for them.
-            var aside = (i < many ? mPeople[i].figure.x : mPlaces[i - many][1] as Numeric) - x;
+            var aside = (i < many ? (mPeople[i].figure as Figure).x : mPlaces[i - many][1] as Numeric) - x;
             if (aside > SPOT_REACH || aside < -SPOT_REACH) { continue; }
             var at = spotAt(i);
             if (at == null) { continue; }

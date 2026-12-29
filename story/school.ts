@@ -351,7 +351,7 @@ export const school: Life = {
     { x: -49.6, y: 8.6, z: 3.8, say: "Asking what was under the floor, and being told not to be tiresome." },
     { x: -32.2, y: -15.0, z: 0.6, say: "Running on the planks to hear them answer." },
     { x: -55.4, y: -47.5, z: 0.6, say: "Whispering something into a shell, and the wax still warm.", inside: true },
-    { x: 57.0, y: -33.2, z: 0.6, say: "Being sent down for oil, and stopping to sit in the only bright place in the School.", inside: true },
+    { x: 57.0, y: -33.2, z: 0.6, say: "Sent down for oil, and stopping to sit in the only bright place in the School.", inside: true },
     { x: -14.0, y: 36.6, z: 0.6, say: "Paddling. On the ninth floor. Not telling anyone.", inside: true },
   ],
   after: [

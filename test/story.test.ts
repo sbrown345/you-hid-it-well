@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { give, keep, LIVES, opening } from "../story/index";
 import { heights } from "../story/stand";
 import { type Echo, type Hide, HOURS, type Place, type Stand, type Ways } from "../story/types";
@@ -48,6 +49,18 @@ for (const life of LIVES) {
     for (const hour of ["day", "gold", "dusk", "night", "last"] as const) {
       const there = life.people.flatMap((p) => (p.at[hour] ? [p.at[hour]] : []));
       for (const [i, a] of there.entries()) for (const b of there.slice(i + 1)) if (a[3] === b[3]) expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(1.2);
+    }
+  });
+
+  test(`${life.id} has ground under everybody, and light for them in every world they are in`, () => {
+    const outside = heights(life.id), inside = life.inside && heights(life.inside.id);
+    for (const p of life.people) {
+      const { light } = JSON.parse(readFileSync(new URL(`../resources/cast/${p.model}.json`, import.meta.url), "utf8")) as { light: Record<string, string> };
+      for (const at of Object.values(p.at)) {
+        expect(Object.keys(light), p.id).toContain(at[3] ? life.inside!.id : life.id);
+        // Those who stand in the middle of a solid thing are on top of it. Off the edge of the world it is 15.
+        expect((at[3] ? inside! : outside)(at[0], at[1]), `${p.id} at ${at}`).toBeLessThan(15);
+      }
     }
   });
 

@@ -101,7 +101,10 @@ class Words {
     }
 
     private function ends(word as String, marks as String) as Boolean {
-        return marks.find(word.substring(word.length() - 1, word.length()) as String) != null;
+        var last = word.length() - 1;
+        // What somebody else said ends inside its quotes.
+        if (last > 0 && "'".equals(word.substring(last, last + 1))) { last--; }
+        return marks.find(word.substring(last, last + 1) as String) != null;
     }
 
     // Whether the page stops in the middle of a sentence. `text` is all that was written.
