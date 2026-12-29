@@ -14,7 +14,7 @@ function wordsAt(top as Float) as Words {
     return new Words(width, (width * top).toNumber(), Graphics.FONT_XTINY);
 }
 
-// Finds every line under a "say" that a page would break in the middle of a sentence.
+// Finds every line under a "say" or a "then" that a page would break in the middle of a sentence.
 (:debug)
 function longLines(from as Object?, words as Words, out as Array<String>) as Void {
     if (from instanceof Dictionary) {
@@ -22,7 +22,7 @@ function longLines(from as Object?, words as Words, out as Array<String>) as Voi
         var keys = book.keys() as Array<Object>;
         for (var i = 0; i < keys.size(); i++) {
             var value = book[keys[i]] as Object?;
-            if (!"say".equals(keys[i])) {
+            if (!"say".equals(keys[i]) && !"then".equals(keys[i])) {
                 longLines(value, words, out);
                 continue;
             }
@@ -68,10 +68,19 @@ function schoolSentencesStayWhole(logger as Test.Logger) as Boolean {
     return allWhole(book, logger);
 }
 
-(:test)
-function schoolBeatsStayWhole(logger as Test.Logger) as Boolean {
-    return allWhole((WatchUi.loadResource($.lifeBook("school")) as Dictionary)["beats"] as Object?, logger);
+// All of the School's beats at once are close to the most code one callback may run.
+(:debug)
+function schoolHalfStaysWhole(half as Number, logger as Test.Logger) as Boolean {
+    var beats = (WatchUi.loadResource($.lifeBook("school")) as Dictionary)["beats"] as Array;
+    var middle = beats.size() / 2;
+    return allWhole(half == 0 ? beats.slice(0, middle) : beats.slice(middle, null), logger);
 }
+
+(:test)
+function schoolFirstBeatsStayWhole(logger as Test.Logger) as Boolean { return schoolHalfStaysWhole(0, logger); }
+
+(:test)
+function schoolLastBeatsStayWhole(logger as Test.Logger) as Boolean { return schoolHalfStaysWhole(1, logger); }
 
 (:test)
 function houseSentencesStayWhole(logger as Test.Logger) as Boolean { return sentencesStayWhole($.lifeBook("house"), logger); }
