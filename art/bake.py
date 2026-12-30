@@ -17,7 +17,7 @@ from scipy.ndimage import maximum_filter, minimum_filter
 
 import plan as T
 from develop import LIGHTS, develop, gamma
-from develop_paint import save_paint
+from develop_paint import corner, even, save_paint, solid_part
 
 # Pictures' pixels to one of light. The floor's makes 6.4 to a metre.
 LIGHT_STEP, SPRITE_LIGHT_STEP, FLOOR_LIGHT_STEP, FAR_LIGHT_STEP = 5, 7, 6.25, 6
@@ -123,7 +123,7 @@ def light_pages(world, light, groups, folder):
         whole = (np.clip(sheet, 0, 1) * 255).round().astype(np.uint8)
         sheets.append(whole)
         for n in range(pages.count):
-            Image.fromarray(whole[n]).save(folder / f"light{k}x{n}.png", optimize=True)
+            Image.fromarray(even(whole[n])).save(folder / f"light{k}x{n}.png", optimize=True)
     return places, pages.count, sheets
 
 
@@ -183,12 +183,14 @@ def main():
         (common if home[t["name"]] is None else own[home[t["name"]]]).extend(f["name"] for f in t["faces"])
     places, pages, sheets = light_pages(world, light, [common, *own.values()], folder)
 
-    index, names = {}, []
+    index, names, corners = {}, [], []
 
     def paint(name, colour, alpha):
         index[name] = len(names)
         names.append(name)
-        save_paint(folder / f"{name}.png", colour, alpha)
+        part = solid_part(alpha >= 0.5)
+        corners.append(corner(part))
+        save_paint(folder / f"{name}.png", colour[part], alpha[part])
         return index[name]
 
     sharers = {}
@@ -291,7 +293,7 @@ def main():
         assert all(abs(a - x) < PLACE_HALF and abs(b - y) < PLACE_HALF for a, b in spots), f"chunk {at} reaches too far"
         (folder / f"chunk{'s' if at is None else f'{at[0]}x{at[1]}'}.json").write_text(json.dumps(chunk, separators=(",", ":")))
     book = dict(
-        sprites=kinds, groups=[[g.x, g.y, g.until] for g in world.groups], holes=holes, overview=overview, half=world.half, away=world.away, far=first_far, farLight=[places[f"far{i}"] for i in range(FAR_PIECES)], sky=places["sky"], border=grounds,
+        corners=corners, sprites=kinds, groups=[[g.x, g.y, g.until] for g in world.groups], holes=holes, overview=overview, half=world.half, away=world.away, far=first_far, farLight=[places[f"far{i}"] for i in range(FAR_PIECES)], sky=places["sky"], border=grounds,
         tint=[word(np.array(h["hero"]) / 255) for h in world.hours], lamps=[h["lamps"] for h in world.hours], air=[h["air"][2] for h in world.hours])
     (folder / "world.json").write_text(json.dumps(book, separators=(",", ":")))
     write_resources(world, names, lands, pages, folder)

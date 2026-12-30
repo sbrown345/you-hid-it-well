@@ -22,6 +22,7 @@ from scipy.spatial import cKDTree
 
 import plan as T
 from develop import blocks, gamma, read
+from develop_paint import solid_part
 
 GROUPS = ("sky", "key", "rim", "fire", "glow")
 CELL, FOOT, SUPER, PAINTS = 128, 116, 3, 255
@@ -38,6 +39,18 @@ FIRE = np.array((1.0, 0.46, 0.16))
 def number_colour(i):
     """The colour that stands for a number in the files, which source/Cast.mc turns back."""
     return (i >> 5 << 5, (i >> 2 & 7) << 5, (i & 3) << 6)
+
+
+def sheet(pictures):
+    """Pictures one below another without their empty rows, and without the columns that are empty in all of them.
+
+    Also where each goes in its own box: its left, its top and its rows, as source/Cast.mc reads them.
+    """
+    solid = [p.any(-1) for p in pictures]
+    columns = solid_part(np.any(solid, 0))[1]
+    rows = [solid_part(s)[0] for s in solid]
+    cuts = [(columns.start or 0) << 16 | (r.start or 0) << 8 | r.stop - (r.start or 0) for r in rows]
+    return np.concatenate([p[r, columns] for p, r in zip(pictures, rows)]), cuts
 
 
 def cell(path):
@@ -68,7 +81,7 @@ def bake(job):
     whole = np.max([c[0] for c in cells], 0) > 0.5
     rows, columns = np.where(whole.any(1))[0], np.where(whole.any(0))[0]
     half = int(max(CELL // 2 - columns[0], columns[-1] + 1 - CELL // 2)) + 1
-    left, top, low = CELL // 2 - half, int(max(rows[0] - 1, 0)), int(rows[-1]) + 2
+    left, top, low = CELL // 2 - half, int(max(rows[0] - 1, 0)), min(int(rows[-1]) + 2, CELL)
     cut = np.s_[top:low, left:left + 2 * half]
     solid = [c[0][cut] > 0.5 for c in cells]
     # A flame looks the same at every hour.
@@ -95,8 +108,11 @@ def bake(job):
         index[s] = which[at:at + n] + 1
         at += n
         pictures.append(table[index])
+    cuts = []
     for k in range(0, len(pictures), SHEET):
-        Image.fromarray(np.concatenate(pictures[k:k + SHEET])).save(out / f"{name}-{k // SHEET:02d}.png", optimize=True)
+        whole, some = sheet(pictures[k:k + SHEET])
+        cuts += some
+        Image.fromarray(whole).save(out / f"{name}-{k // SHEET:02d}.png", optimize=True)
     light = {}
     for world, days in hours.items():
         rows_ = []
@@ -109,7 +125,7 @@ def bake(job):
             light = {"all": light[world]}
             break
     views = 1 if folder.parent.name == "props" else len({f.stem.split("-")[0] for f in files})
-    (out / f"{name}.json").write_text(json.dumps(dict(box=[2 * half, int(low - top), FOOT - int(top), half], poses=len(files) // views, light=light), separators=(",", ":")))
+    (out / f"{name}.json").write_text(json.dumps(dict(box=[2 * half, int(low - top), FOOT - int(top), half], poses=len(files) // views, cuts=cuts, light=light), separators=(",", ":")))
     return name, len(range(0, len(files), SHEET)), 2 * half * int(low - top) * len(files)
 
 

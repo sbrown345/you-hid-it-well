@@ -29,6 +29,8 @@ class Model {
     var middle as Number;
     var poses as Number;
     var numbers as Picture;
+    // The part of its box that each picture fills: its left, its top and its rows (art/bake_cast.py).
+    var cuts as Array<Number>;
     // Its painted pictures: all at full size, then all at half size.
     var held as Array<Painted?>;
     private var mLight as ByteArray;
@@ -46,6 +48,7 @@ class Model {
         foot = box[2];
         middle = box[3];
         poses = book["poses"] as Number;
+        cuts = book["cuts"] as Array<Number>;
         var light = book["light"] as Dictionary<String, String>;
         mLight = unpack((light.hasKey(world) ? light[world] : light["all"]) as String);
         numbers = Graphics.createBufferedBitmap({:width => wide, :height => high, :palette => plain}).get() as Picture;
@@ -151,7 +154,17 @@ class Cast {
     private function paint(model as Model, which as Number, small as Boolean) as Picture {
         // The numbers only match while the buffer has the files' own palette.
         model.numbers.setPalette(mPlain);
-        model.numbers.getDc().drawBitmap(0, -(which % CAST_SHEET) * model.high, WatchUi.loadResource(model.ids[which / CAST_SHEET]) as WatchUi.BitmapResource);
+        var cut = model.cuts[which];
+        var left = cut >> 16;
+        var top = cut >> 8 & 255;
+        var above = 0;
+        for (var i = which - which % CAST_SHEET; i < which; i++) { above += model.cuts[i] & 255; }
+        var numbersDc = model.numbers.getDc();
+        numbersDc.setColor(mPlain[0], mPlain[0]);
+        numbersDc.clear();
+        numbersDc.setClip(left, top, model.wide - left, cut & 255);
+        numbersDc.drawBitmap(left, top - above, WatchUi.loadResource(model.ids[which / CAST_SHEET]) as WatchUi.BitmapResource);
+        numbersDc.clearClip();
         model.numbers.setPalette(model.table(mShop.hour));
         if (!small) {
             var out = newPicture(model.wide, model.high);
